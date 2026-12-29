@@ -45,14 +45,15 @@ essentials only (posts, tags, archives, search, RSS/sitemap/robots, theme).
 - [Decide Cloudflare deployment topology and CI](issues/10-grilling-deployment.md): single Workers Static Assets Worker `raenzo-blog` (no R2/Pages/Docker); directory format + trailing slash always + force-trailing-slash; www Custom Domain + apex 301; workers_dev false + preview_urls true for PR Version URL previews; GitHub Actions with Node 26 + npm ci + checks + wrangler deploy; clean build + separate checks; immutable `_headers` + basic security headers, no CSP v1; PUBLIC_COMMIT_ID kept.
 - [Decide content model, routes, and page inventory](issues/11-grilling-content-model.md): folder-per-post `src/content/posts/<slug>/index.mdx`; lean frontmatter (title/description/pubDate/updatedDate?/tags/draft/slug?); `/posts/<slug>/`; draft + future-date filtering; Zed home + archives/tags/search/about/404/rss/sitemap/robots (no /posts/ index); home paginated 10/page; tags optional normalized Latin-kebab + CJK; TOC/prev-next/reading time/related posts; RSS description only; About as `src/pages/about.mdx`.
 - [Decide search and discovery behavior](issues/12-grilling-search.md): Pagefind 1.6.0 extended post-build, posts-only index; custom JS API UI (header zed-style trigger + ⌘K/Ctrl+K modal + `/search/`), lazy Pagefind load on first open; results title/excerpt/date/tags; dev notice; `/tags/` list with counts; RSS/sitemap/robots standard metadata excluding 404/search.
+- [Prototype homepage and article page](issues/13-prototype-pages.md): validated on branch `prototype/pages` (`prototype/`, commit `e75b89b`); symmetrical CSS Grid shell + text-first latest-3 cards + quiet unified footer; critical Catppuccin fix (inline script resolves `.latte`/`.mocha` + `matchMedia` listener to bypass `@catppuccin/tailwindcss` bug #37, pure Mocha `base`/`mantle` surfaces); CLS `0.00005`–`0.00014`; `42em` measure preserved at `1024px` via `xl` TOC rail + collapsible `<details>` below `xl`; `16px/1.72` body, `13.5px` Maple Mono + Shiki `catppuccin-latte`/`mocha`; Sätteri `hastPlugins` Pele verified; Mermaid static SVG default + lazy click-to-load `enableZoom` when shrunk `<90%`.
 
 ## Not yet specified
 
-- shadcn/ui component inventory and which parts need client-side islands/hydration (hinges on prototype and interaction needs).
-- Article-page extensions: code highlighting theme, footnotes, image rendering conventions, callouts/custom MDX components (hinges on prototype).
-- Homepage visual composition and About page layout (hinges on prototype/content authoring).
-- Performance/accessibility acceptance criteria and concrete test cases (hinges on stack + visual system).
-- Final spec/ADR outline and handoff packaging (hinges on the decisions above).
+- shadcn/ui component inventory and which parts need client-side islands/hydration (interactive search modal, mobile drawer, etc.).
+- Remaining article-page extensions: callouts/custom MDX components (if any beyond standard MDX + code/figure/footnotes validated in prototype).
+- About page layout details (`src/pages/about.mdx` reusing article layout).
+- Performance/accessibility acceptance criteria and concrete test cases (Vitest + Playwright smoke suite).
+- Final spec/ADR outline and handoff packaging (ready to synthesize from resolved tickets 01–13).
 
 ## Out of scope
 
