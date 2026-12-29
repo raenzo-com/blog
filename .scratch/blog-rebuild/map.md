@@ -40,11 +40,12 @@ essentials only (posts, tags, archives, search, RSS/sitemap/robots, theme).
 - [Research zed.dev/blog layout and zed-design tokens](issues/05-research-zed-blog.md): live zed.dev/blog differs from DESIGN.md — use live skeleton (1120px container, 57px header, rails, 3-card latest + 4-col list, 740px article + TOC, 4px/2px radii, blueprint shadows) mapped to Catppuccin; findings on branch `research/zed-blog`.
 - [Research Cloudflare deployment and old blog pipeline](issues/06-research-cloudflare-deploy.md): old blog already uses Workers Static Assets (not Pages); R2 split half-wired and unnecessary for fresh blog; comparison of Workers vs Pages, Workers Builds vs Actions, build/Pagefind/_headers; findings on branch `research/cloudflare-deploy`.
 - [Lock stack versions and integration setup](issues/07-grilling-stack-integration.md): Node/npm only; Astro 7.5.4 static + MDX 8.2.1 + React 7.1.11 + RSS/Sitemap; default Sätteri processor; Tailwind 4.3.5 via Vite plugin + Catppuccin 1.0.0 wiring; shadcn Base UI with minimal React islands (theme toggle plain Astro script); Prettier+ESLint+astro check, Vitest+Playwright smoke, caret ranges + lockfile.
+- [Decide Mermaid rendering approach](issues/08-grilling-mermaid.md): build-time Sätteri `hastPlugins` renders ` ```mermaid ` fences with pele to inline SVG (zero reader JS); standard fences only; fail build on invalid diagrams; Catppuccin blue + accent series via `--pele-*` vars; hidden collapsible source; unique idPrefix + figure accessibility; zoom deferred to prototype.
 
 ## Not yet specified
 
 - shadcn/ui component inventory and which parts need client-side islands/hydration (hinges on prototype and interaction needs).
-- Article-page extensions: code highlighting theme, TOC, footnotes, image handling, callouts/custom MDX components, Mermaid block authoring syntax (hinges on stack decisions and prototype).
+- Article-page extensions: code highlighting theme, TOC, footnotes, image handling, callouts/custom MDX components (hinges on prototype).
 - About page structure and homepage content sections (hinges on prototype).
 - Performance/accessibility acceptance criteria and test strategy (hinges on stack + visual system).
 - Final spec/ADR outline and handoff packaging (hinges on the decisions above).
