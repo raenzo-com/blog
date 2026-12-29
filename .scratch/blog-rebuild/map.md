@@ -33,6 +33,13 @@ essentials only (posts, tags, archives, search, RSS/sitemap/robots, theme).
 
 <!-- one line per resolved ticket: - [Ticket title](issues/NN-slug.md): gist -->
 
+- [Research latest Astro stack and integrations](issues/01-research-astro-stack.md): Astro 7.5.4 + MDX 8.2.1 + React 7.1.11, Tailwind 4.3.5 via @tailwindcss/vite, shadcn 4.24.1 (React islands, Base UI default), Pagefind 1.6.0 zh-CN segmentation, bun 1.5.0; findings on branch `research/astro-stack`.
+- [Research Catppuccin theming with Tailwind v4 and Astro](issues/02-research-catppuccin-theming.md): @catppuccin/tailwindcss@1.0.0 CSS import (mocha.css contains Latte), html class `latte|mocha` with no class = system, two-branch `dark` variant, zed→shadcn→ctp token map, inline no-flash + `astro:before-swap`; compile-verified; findings on branch `research/catppuccin-theming`.
+- [Research pele Mermaid rendering in Astro/MDX](issues/03-research-pele-mermaid.md): build-time rehype plugin in `unified()` using Pele `render()` → SVG `<figure>`, zero client JS, Catppuccin via `--pele-*` CSS vars; results on branch `research/pele-mermaid`.
+- [Research ixiaocai fonts and heti typography](issues/04-research-typography.md): system sans body, self-hosted Noto Serif SC headings, Maple Mono NF CN code, LXGW WenKai GB quotes, cn-font-split sharding + swap; heti v0.9.6 and Tailwind v4 port at `/root/clone/tailwindcss-heti`; findings on branch `research/typography`.
+- [Research zed.dev/blog layout and zed-design tokens](issues/05-research-zed-blog.md): live zed.dev/blog differs from DESIGN.md — use live skeleton (1120px container, 57px header, rails, 3-card latest + 4-col list, 740px article + TOC, 4px/2px radii, blueprint shadows) mapped to Catppuccin; findings on branch `research/zed-blog`.
+- [Research Cloudflare deployment and old blog pipeline](issues/06-research-cloudflare-deploy.md): old blog already uses Workers Static Assets (not Pages); R2 split half-wired and unnecessary for fresh blog; comparison of Workers vs Pages, Workers Builds vs Actions, build/Pagefind/_headers; findings on branch `research/cloudflare-deploy`.
+
 ## Not yet specified
 
 - shadcn/ui component inventory and which parts need client-side islands/hydration (hinges on prototype and interaction needs).

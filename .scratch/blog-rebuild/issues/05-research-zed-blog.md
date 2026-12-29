@@ -1,7 +1,7 @@
 # Research zed.dev/blog layout and zed-design tokens
 
 Type: research
-Status: open
+Status: resolved
 
 ## Question
 
@@ -15,3 +15,12 @@ Investigate primary sources:
 - Produce a concrete page-structure inventory (home, article, list/tag/archive, about) and token mapping notes usable by a UI prototype.
 
 Capture findings with citations on a throwaway `research/zed-blog` branch (no PR). Note file path and branch pointer here.
+
+## Answer
+
+Findings: `research/zed-blog.md` on branch `research/zed-blog` (local).
+
+- Use live zed.dev/blog, not `zed-design/DESIGN.md` alone, as UI blueprint: DESIGN.md is a marketing-page extraction. Live blog has 1120px max container, 57px sticky header, warm off-white/dark canvas with side rails, 3-card latest row, 1-col categories + 4-col post list, article ~740px content with two-column TOC, 4px cards / 2px badges, hairline borders, blueprint offset shadows.
+- Borrow paint-level rules that survive: single blue accent, editorial light serif headings, compact spacing, sharp radii, no gradients.
+- Don't copy marketing nav/footer content, CTAs, brand assets, 152-post single list, Latin-only fonts, or raw light-mode hex values.
+- Findings include measured page-structure inventory for home/list/article/about, Zed→Catppuccin Latte/Mocha token mapping starting points, typography conflicts with heti/ixiaocai Chinese choices, and open decisions for the prototype.
