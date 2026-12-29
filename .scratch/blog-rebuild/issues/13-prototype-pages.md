@@ -11,6 +11,7 @@ Build a throwaway UI prototype of the homepage/post-list and an article page tha
 - zed.dev/blog page structure, grid, spacing, borders and type scale (from the zed research),
 - Catppuccin Latte/Mocha colors (system + manual toggle, no flash),
 - the chosen typography system + heti article body styling,
+- validate font loading/preload and CLS, heading scale/weights/tracking, line-height, 42em measure, prose overrides, and autoSpacing behavior,
 - sample MDX post content including a pele-rendered Mermaid diagram and code block.
 - Evaluate whether diagrams need zoom/pan interaction (a lazy Pele `enableZoom` script) or static SVG is sufficient.
 
