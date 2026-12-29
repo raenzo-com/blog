@@ -1,0 +1,61 @@
+---
+import { getTagUrl, type TagSummary } from "../lib/posts";
+
+interface Props {
+  tags: TagSummary[];
+  totalCount: number;
+  activeTagSlug?: string;
+}
+
+const { tags, totalCount, activeTagSlug = "all" } = Astro.props;
+---
+
+<aside
+  id="tags"
+  aria-label="按标签浏览"
+  class="zed-border border-b py-4 lg:sticky lg:top-[57px] lg:col-span-1 lg:self-start lg:border-b-0 lg:py-8"
+>
+  <div class="zed-subheader zed-border flex items-center justify-between border-b px-4 pb-2.5 lg:border-b-0 lg:px-5">
+    <span>标签 · Tags</span>
+    <span class="text-[10px] opacity-70 lg:hidden">左右滑动</span>
+  </div>
+
+  <ul class="flex overflow-x-auto px-2 pt-2 text-sm lg:flex-col lg:px-0 lg:pt-1">
+    <li class="shrink-0 lg:w-full">
+      <a
+        href="/"
+        aria-current={activeTagSlug === "all" ? "page" : undefined}
+        class:list={[
+          "flex w-full items-center justify-between gap-2 border-b-2 px-3 py-1.5 text-left whitespace-nowrap transition-colors lg:border-b-0 lg:border-l-2 lg:px-5 lg:py-1.5",
+          activeTagSlug === "all"
+            ? "border-primary bg-primary/8 text-primary font-medium"
+            : "text-body hover:bg-primary/8 hover:text-primary border-transparent",
+        ]}
+      >
+        <span>全部文章</span>
+        <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
+          {totalCount}
+        </span>
+      </a>
+    </li>
+    {tags.map((tag) => (
+      <li class="shrink-0 lg:w-full">
+        <a
+          href={getTagUrl(tag.slug)}
+          aria-current={activeTagSlug === tag.slug ? "page" : undefined}
+          class:list={[
+            "flex w-full items-center justify-between gap-2 border-b-2 px-3 py-1.5 text-left whitespace-nowrap transition-colors lg:border-b-0 lg:border-l-2 lg:px-5 lg:py-1.5",
+            activeTagSlug === tag.slug
+              ? "border-primary bg-primary/8 text-primary font-medium"
+              : "text-body hover:bg-primary/8 hover:text-primary border-transparent",
+          ]}
+        >
+          <span>{tag.label}</span>
+          <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
+            {tag.count}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</aside>

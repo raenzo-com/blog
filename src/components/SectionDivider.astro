@@ -1,0 +1,21 @@
+---
+interface Props {
+  showNodes?: boolean;
+}
+
+const { showNodes = true } = Astro.props;
+---
+
+<div
+  aria-hidden="true"
+  class="zed-border bg-background relative h-3.5 w-full border-y"
+>
+  {showNodes && (
+    <>
+      <span class="zed-node -top-[4px] -left-[4px] hidden md:block" />
+      <span class="zed-node -top-[4px] -right-[4px] hidden md:block" />
+      <span class="zed-node -bottom-[4px] -left-[4px] hidden md:block" />
+      <span class="zed-node -right-[4px] -bottom-[4px] hidden md:block" />
+    </>
+  )}
+</div>

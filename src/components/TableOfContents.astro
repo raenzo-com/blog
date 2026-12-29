@@ -1,0 +1,84 @@
+---
+import type { MarkdownHeading } from "astro";
+import { ChevronDown, List } from "lucide-react";
+
+interface Props {
+  headings: MarkdownHeading[];
+  variant: "rail" | "collapsible";
+}
+
+const { headings, variant } = Astro.props;
+const tocItems = headings.filter(
+  (h) => (h.depth === 2 || h.depth === 3) && h.slug !== "footnote-label",
+);
+---
+
+{tocItems.length > 0 && variant === "rail" && (
+  <aside
+    aria-label="文章目录"
+    data-pagefind-ignore
+    class="sticky top-24 hidden w-[240px] flex-none flex-col gap-2 xl:flex"
+  >
+    <div class="zed-subheader flex items-center gap-1.5">
+      <List className="text-primary size-3.5" strokeWidth={2} />
+      <span>目录 · On This Page</span>
+    </div>
+    <nav>
+      <ul class="zed-border ml-0.5 space-y-1.5 border-l pl-3.5">
+        {tocItems.map((heading) => (
+          <li class={heading.depth === 3 ? "pl-3" : ""}>
+            <a
+              href={`#${heading.slug}`}
+              data-toc-link={heading.slug}
+              class="text-muted-foreground hover:text-primary block py-0.5 text-[0.8125rem] leading-[1.45] transition-colors"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </aside>
+)}
+
+{tocItems.length > 0 && variant === "collapsible" && (
+  <details
+    data-pagefind-ignore
+    class="zed-border-strong bg-card/65 group mb-8 rounded-[4px] border xl:hidden"
+  >
+    <summary class="text-foreground flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 text-sm font-medium select-none">
+      <span class="inline-flex items-center gap-2">
+        <List className="text-primary size-4" strokeWidth={2} />
+        <span>文章目录</span>
+        <span class="text-muted-foreground font-mono text-[11px]">
+          ({tocItems.length})
+        </span>
+      </span>
+      <ChevronDown
+        className="text-muted-foreground size-4 transition-transform group-open:rotate-180"
+        strokeWidth={2}
+      />
+    </summary>
+    <nav aria-label="文章目录" class="zed-border border-t px-4 py-3">
+      <ul class="space-y-1.5">
+        {tocItems.map((heading) => (
+          <li class={heading.depth === 3 ? "pl-4" : ""}>
+            <a
+              href={`#${heading.slug}`}
+              class="text-body hover:text-primary block text-sm leading-relaxed transition-colors"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+)}
+
+<style>
+  a[data-toc-link][data-active="true"] {
+    color: var(--catppuccin-color-blue);
+    font-weight: 500;
+  }
+</style>

@@ -1,0 +1,11 @@
+dist/
+.astro/
+node_modules/
+.scratch/
+.pi/
+docs/
+public/assets/fonts/
+package-lock.json
+SPEC.md
+GLOSSARY.md
+PLAN.md

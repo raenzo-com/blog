@@ -1,0 +1,190 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { getCriticalHeadingShards } from "../lib/fonts";
+import { SITE } from "../lib/site";
+
+interface Props {
+  title: string;
+  description?: string;
+  currentPath?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  currentPath = "/",
+  noindex = false,
+} = Astro.props;
+
+const preloadFontShards = getCriticalHeadingShards();
+const fontSheets = [
+  "/assets/fonts/NotoSerifSC/result.css",
+  "/assets/fonts/MapleMonoNormalNFCN/result.css",
+  "/assets/fonts/LXGWWenKaiGB/result.css",
+];
+
+const canonicalUrl =
+  !noindex && Astro.site ? new URL(currentPath, Astro.site).href : null;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE.title} RSS`}
+      href="/rss.xml"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#eff1f5"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#1e1e2e"
+    />
+
+    <!-- Render-blocking inline theme bootstrap: 3-state (system / latte / mocha), zero FOUC -->
+    <script is:inline>
+      (function () {
+        const STORAGE_KEY = "theme";
+        const LATTE_BG = "#eff1f5";
+        const MOCHA_BG = "#1e1e2e";
+
+        function getStoredPreference() {
+          try {
+            const v = localStorage.getItem(STORAGE_KEY);
+            if (v === "latte" || v === "mocha") return v;
+          } catch {
+            // ignore storage access errors
+          }
+          return "system";
+        }
+
+        function resolveFlavour(pref) {
+          if (pref === "latte" || pref === "mocha") return pref;
+          const prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          return prefersDark ? "mocha" : "latte";
+        }
+
+        function applyTheme(doc) {
+          const root = doc.documentElement;
+          const pref = getStoredPreference();
+          const resolved = resolveFlavour(pref);
+
+          root.classList.remove("latte", "mocha");
+          root.classList.add(resolved);
+          root.dataset.theme = pref;
+          root.dataset.flavour = resolved;
+
+          let meta = doc.querySelector(
+            'meta[name="theme-color"][data-dynamic-theme-color]',
+          );
+          if (!meta) {
+            meta = doc.createElement("meta");
+            meta.name = "theme-color";
+            meta.setAttribute("data-dynamic-theme-color", "true");
+            doc.head.appendChild(meta);
+          }
+          meta.setAttribute(
+            "content",
+            resolved === "mocha" ? MOCHA_BG : LATTE_BG,
+          );
+        }
+
+        applyTheme(document);
+        window.__applyKongyujiTheme = applyTheme;
+
+        if (!window.__kongyujiMediaBound && window.matchMedia) {
+          window.__kongyujiMediaBound = true;
+          const mq = window.matchMedia("(prefers-color-scheme: dark)");
+          const onSystemChange = function () {
+            if (getStoredPreference() === "system") {
+              applyTheme(document);
+            }
+          };
+          if (mq.addEventListener) {
+            mq.addEventListener("change", onSystemChange);
+          }
+        }
+
+        document.addEventListener("astro:before-swap", function (event) {
+          if (event && event.newDocument) {
+            applyTheme(event.newDocument);
+          }
+        });
+      })();
+    </script>
+
+    <!-- Preload critical Noto Serif SC heading shards to minimize CLS -->
+    {preloadFontShards.map((href) => (
+      <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
+    ))}
+
+    <!-- Non-blocking sharded web-font stylesheets + noscript fallback -->
+    {fontSheets.map((href) => (
+      <link rel="stylesheet" href={href} media="print" data-async-font />
+    ))}
+    <script is:inline>
+      (function () {
+        document
+          .querySelectorAll("link[data-async-font]")
+          .forEach(function (link) {
+            const activate = function () {
+              link.media = "all";
+            };
+            if (link.sheet) {
+              activate();
+            } else {
+              link.addEventListener("load", activate, { once: true });
+            }
+          });
+      })();
+    </script>
+    <noscript>
+      {fontSheets.map((href) => (
+        <link rel="stylesheet" href={href} />
+      ))}
+    </noscript>
+
+    <slot name="head" />
+  </head>
+  <body class="bg-background text-foreground flex min-h-screen flex-col antialiased">
+    <Header currentPath={currentPath} />
+
+    <!-- Outer Zed-style shell: symmetrical CSS Grid rails flanking the centered 1120px container -->
+    <div class="zed-shell-grid relative flex-1">
+      <!-- Left rail (visible on md+) -->
+      <div aria-hidden="true" class="hidden justify-end md:flex">
+        <div class="zed-border zed-rail-pattern h-full w-6 border-l opacity-80 lg:w-10"></div>
+      </div>
+
+      <!-- Main centered container -->
+      <main class="zed-container zed-border bg-background relative border-x">
+        <slot />
+      </main>
+
+      <!-- Right rail (visible on md+) -->
+      <div aria-hidden="true" class="hidden justify-start md:flex">
+        <div class="zed-border zed-rail-pattern h-full w-6 border-r opacity-80 lg:w-10"></div>
+      </div>
+    </div>
+
+    <Footer />
+  </body>
+</html>

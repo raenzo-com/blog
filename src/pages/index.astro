@@ -1,0 +1,107 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Pagination from "../components/Pagination.astro";
+import PostCard from "../components/PostCard.astro";
+import PostRow from "../components/PostRow.astro";
+import SectionDivider from "../components/SectionDivider.astro";
+import TagSidebar from "../components/TagSidebar.astro";
+import {
+  collectTags,
+  getPostSlug,
+  getVisibleSortedPosts,
+  paginatePosts,
+} from "../lib/posts";
+import { SITE } from "../lib/site";
+
+const allPosts = getVisibleSortedPosts(await getCollection("posts"));
+const latestThree = allPosts.slice(0, 3);
+const tags = collectTags(allPosts);
+const newestSlug = latestThree[0] ? getPostSlug(latestThree[0]) : "";
+const firstPage = paginatePosts(allPosts, SITE.postsPerPage)[0];
+---
+
+<BaseLayout
+  title={`${SITE.title} — ${SITE.tagline}`}
+  description={SITE.description}
+  currentPath="/"
+>
+  <!-- 1. Zed-style compact centered hero -->
+  <section class="relative isolate px-4 py-9 lg:pt-12 lg:pb-14">
+    <hgroup class="mx-auto flex max-w-lg flex-col items-center gap-2 text-center">
+      <h1 class="text-primary font-serif text-[1.75rem] leading-[1.25] font-semibold tracking-[0.02em]">
+        {SITE.title}
+      </h1>
+      <p class="text-body text-[0.9375rem] leading-relaxed text-balance">
+        {SITE.description}
+      </p>
+    </hgroup>
+  </section>
+
+  <SectionDivider />
+
+  <!-- 2. Latest 3 post cards (text-first Zed card variant) -->
+  <section aria-label="最新文章" class="px-4 py-5 lg:px-8 lg:py-8">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="zed-subheader">最新文章 · Latest</h2>
+      <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
+        共 {allPosts.length} 篇
+      </span>
+    </div>
+    {latestThree.length > 0 ? (
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        {latestThree.map((post, idx) => (
+          <PostCard post={post} isNewest={idx === 0} />
+        ))}
+      </div>
+    ) : (
+      <div class="zed-card text-muted-foreground p-6 text-center text-sm">
+        尚未发布文章。
+      </div>
+    )}
+  </section>
+
+  <SectionDivider />
+
+  <!-- 3. Zed 5-column Browse section: 1-col sticky tags + 4-col paginated post rows -->
+  <section
+    id="browse"
+    aria-label="全部文章"
+    class="relative grid w-full grid-cols-1 lg:grid-cols-5"
+  >
+    <TagSidebar tags={tags} totalCount={allPosts.length} activeTagSlug="all" />
+
+    <div class="zed-border flex flex-col justify-between gap-6 p-4 lg:col-span-4 lg:border-l lg:p-8">
+      <div>
+        <div class="mb-3 flex items-center justify-between px-2.5">
+          <h2 class="zed-subheader">全部文章 · All Posts</h2>
+          <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
+            显示 {firstPage.items.length} / {allPosts.length} 篇
+          </span>
+        </div>
+
+        {firstPage.items.length > 0 ? (
+          <div class="divide-y divide-[var(--hairline)] space-y-0.5 lg:divide-y-0">
+            {firstPage.items.map((post) => (
+              <PostRow
+                post={post}
+                isNewest={getPostSlug(post) === newestSlug}
+              />
+            ))}
+          </div>
+        ) : (
+          <p class="text-muted-foreground px-2.5 py-8 text-sm">
+            暂无文章，敬请期待。
+          </p>
+        )}
+      </div>
+
+      <Pagination
+        page={firstPage.page}
+        totalPages={firstPage.totalPages}
+        prevUrl={firstPage.prevUrl}
+        nextUrl={firstPage.nextUrl}
+      />
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,73 @@
+---
+title: "你好，空雨集：重建笔记与架构概览"
+description: "记录空雨集博客的全新起点：以 Astro 7、Catppuccin Latte/Mocha 双主题、赫蹏中文排版、Pele 构建期 Mermaid 图表与 Pagefind 搜索构成的极简静态站点。"
+pubDate: 2026-12-28T09:00:00+08:00
+updatedDate: 2026-12-29T10:00:00+08:00
+tags: ["Astro", "排版", "Catppuccin"]
+draft: false
+---
+
+这是全新重建后的**空雨集**第一篇文章。比起堆砌炫酷但易碎的交互，我更在意<q>结构秩序</q>与<q>阅读呼吸感</q>——无论是中文长文、代码片段还是架构示意图，都应该在浅色与深色模式下保持同样的克制与清晰[^1]。
+
+> 好的版式不会喧宾夺主，它让视线自然地穿过标题、正文、代码与图表。
+
+## 为什么采用静态优先的架构
+
+在Node 26环境下运行Astro 7.5与Tailwind CSS v4时，绝大多数页面根本不需要向浏览器运送前端框架运行时。首页零外部脚本包、文章页仅按需加载赫蹏间距与目录联动，让首屏渲染保持轻快。
+
+### 色彩与无闪烁主题切换
+
+站点全量语义色板映射到 Catppuccin 的 **Latte** 与 **Mocha** 双主题。在 `<head>` 顶部通过阻塞内联脚本提前解析系统偏好或本地持久化设置，并直接为 `<html>` 写入 `.latte` 或 `.mocha`，因此刷新页面或切换系统暗色模式时不会出现白屏闪烁。
+
+```ts
+// 示例：构建期确定性 Mermaid 图表配置
+export interface DiagramConfig {
+  maxWidth: number; // 对齐 42em 中文阅读栏宽
+  idPrefix: string; // 避免多图 ARIA 标识符冲突
+}
+
+export function createConfig(ordinal: number): DiagramConfig {
+  return {
+    maxWidth: 672,
+    idPrefix: `m-${ordinal}`,
+  };
+}
+```
+
+## 构建期 Mermaid 图表与按需缩放
+
+借助 Astro 7 默认的 Sätteri 管线，所有 `mermaid` 代码块都会在构建期经由 Pele 渲染为内联 SVG，并通过 `--pele-*` 变量响应主题切换，无需客户端重绘。
+
+### 纵向结构图（100% 原始尺寸）
+
+对于宽度不超过正文栏宽的纵向图，直接以 100% 比例静态展示即可，不需要额外缩放控件：
+
+```mermaid
+flowchart TD
+  accTitle: 主题解析流程
+  accDescr: 展示读取本地存储偏好并应用 Catppuccin 主题的纵向流程
+  Start["读取 localStorage.theme"] --> Check{"是否手动指定"}
+  Check -->|是| Apply["应用 latte 或 mocha"]
+  Check -->|否| Media["检测系统 prefers-color-scheme"]
+  Media --> Apply
+```
+
+### 宽幅横向管线图（超宽按需缩放）
+
+当横向流程图自然宽度显著大于正文栏宽时，页面会自动检测到缩放比低于 90%，并在图注栏提供按需缩放按钮，仅在点击时才懒加载 `pele/core`：
+
+```mermaid
+flowchart LR
+  accTitle: 空雨集静态构建流水线
+  accDescr: 从 MDX 源码到 Sätteri、Shiki、Pele、Pagefind 索引与 Cloudflare 静态部署的横向流程图
+  A["MDX 文章源码与共置资源"] --> B["Sätteri AST 与内容集合校验"]
+  B --> C{"代码块语言分流"}
+  C -->|常规代码| D["Shiki Latte/Mocha 双主题高亮"]
+  C -->|mermaid| E["Pele 构建期生成内联 SVG"]
+  D --> F["Astro 静态 HTML 输出"]
+  E --> F
+  F --> G["Pagefind 中文分词静态索引"]
+  G --> H["Cloudflare Workers Static Assets"]
+```
+
+[^1]: 本文同时作为站点的基础功能与排版基准样本，覆盖目录、脚注、代码复制、赫蹏混排间距与 Mermaid 双图模式。

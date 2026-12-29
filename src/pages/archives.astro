@@ -1,0 +1,97 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SectionDivider from "../components/SectionDivider.astro";
+import {
+  formatDate,
+  getPostUrl,
+  getVisibleSortedPosts,
+  groupPostsByYear,
+} from "../lib/posts";
+import { SITE } from "../lib/site";
+
+const allPosts = getVisibleSortedPosts(await getCollection("posts"));
+const yearGroups = groupPostsByYear(allPosts);
+---
+
+<BaseLayout
+  title={`归档 · ${SITE.title}`}
+  description={`按年份归档浏览${SITE.title}的全部已发布文章。`}
+  currentPath="/archives/"
+>
+  <header class="relative px-4 py-8 lg:px-12 lg:py-12">
+    <div class="flex flex-col gap-2">
+      <span class="zed-subheader">Archives · 按年归档</span>
+      <h1 class="text-primary font-serif text-[1.875rem] leading-[1.25] font-semibold tracking-[0.01em]">
+        归档
+      </h1>
+      <p class="text-body text-sm">
+        共收录 {allPosts.length} 篇文章，按发布时间倒序排列。
+      </p>
+    </div>
+  </header>
+
+  <SectionDivider />
+
+  <section class="px-4 py-8 lg:px-12 lg:py-10">
+    {yearGroups.length > 0 ? (
+      <div class="space-y-10">
+        {yearGroups.map((group) => (
+          <section aria-labelledby={`year-${group.year}`}>
+            <div class="zed-border mb-3 flex items-baseline justify-between border-b pb-2">
+              <h2
+                id={`year-${group.year}`}
+                class="text-foreground font-serif text-xl font-semibold tabular-nums"
+              >
+                {group.year}
+              </h2>
+              <span class="text-muted-foreground font-mono text-xs tabular-nums">
+                {group.posts.length} 篇
+              </span>
+            </div>
+
+            <ul class="space-y-1">
+              {group.posts.map((post) => {
+                const fullDate = formatDate(post.data.pubDate);
+                const monthDay = fullDate.slice(5);
+                return (
+                  <li>
+                    <a
+                      href={getPostUrl(post)}
+                      class="zed-post-row group flex flex-col gap-1.5 px-2.5 py-2 no-underline sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div class="flex min-w-0 items-baseline gap-3">
+                        <time
+                          datetime={post.data.pubDate.toISOString()}
+                          class="text-muted-foreground shrink-0 font-mono text-xs tabular-nums"
+                        >
+                          {monthDay}
+                        </time>
+                        <span class="text-foreground decoration-primary/25 group-hover:text-primary group-hover:decoration-primary/85 text-[0.9375rem] font-medium underline underline-offset-[3px] transition-colors">
+                          {post.data.title}
+                        </span>
+                      </div>
+                      {post.data.tags.length > 0 && (
+                        <div class="flex shrink-0 flex-wrap items-center gap-1.5 pl-12 sm:pl-0">
+                          {post.data.tags.slice(0, 3).map((tag) => (
+                            <span class="zed-badge zed-badge-neutral">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+    ) : (
+      <div class="zed-card text-muted-foreground p-6 text-center text-sm">
+        暂无归档文章。
+      </div>
+    )}
+  </section>
+</BaseLayout>

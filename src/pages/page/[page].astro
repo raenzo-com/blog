@@ -1,0 +1,82 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Pagination from "../../components/Pagination.astro";
+import PostRow from "../../components/PostRow.astro";
+import SectionDivider from "../../components/SectionDivider.astro";
+import TagSidebar from "../../components/TagSidebar.astro";
+import {
+  collectTags,
+  getPostSlug,
+  getVisibleSortedPosts,
+  paginatePosts,
+} from "../../lib/posts";
+import { SITE } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const allPosts = getVisibleSortedPosts(await getCollection("posts"));
+  const slices = paginatePosts(allPosts, SITE.postsPerPage);
+  const tags = collectTags(allPosts);
+  const newestSlug = allPosts[0] ? getPostSlug(allPosts[0]) : "";
+
+  return slices.slice(1).map((slice) => ({
+    params: { page: String(slice.page) },
+    props: {
+      slice,
+      tags,
+      totalCount: allPosts.length,
+      newestSlug,
+    },
+  }));
+}
+
+const { slice, tags, totalCount, newestSlug } = Astro.props;
+---
+
+<BaseLayout
+  title={`第 ${slice.page} 页 · ${SITE.title}`}
+  description={`${SITE.title}全部文章列表第 ${slice.page} 页。`}
+  currentPath={slice.url}
+>
+  <section class="relative isolate px-4 py-8 lg:px-8 lg:py-10">
+    <div class="flex flex-col gap-1.5">
+      <span class="zed-subheader">文章列表 · Page {slice.page}</span>
+      <h1 class="text-primary font-serif text-[1.75rem] leading-[1.25] font-semibold tracking-[0.02em]">
+        {SITE.title} · 第 {slice.page} 页
+      </h1>
+    </div>
+  </section>
+
+  <SectionDivider />
+
+  <section
+    aria-label="全部文章"
+    class="relative grid w-full grid-cols-1 lg:grid-cols-5"
+  >
+    <TagSidebar tags={tags} totalCount={totalCount} activeTagSlug="all" />
+
+    <div class="zed-border flex flex-col justify-between gap-6 p-4 lg:col-span-4 lg:border-l lg:p-8">
+      <div>
+        <div class="mb-3 flex items-center justify-between px-2.5">
+          <h2 class="zed-subheader">全部文章 · All Posts</h2>
+          <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
+            第 {slice.page} / {slice.totalPages} 页 · 共 {totalCount} 篇
+          </span>
+        </div>
+
+        <div class="divide-y divide-[var(--hairline)] space-y-0.5 lg:divide-y-0">
+          {slice.items.map((post) => (
+            <PostRow post={post} isNewest={getPostSlug(post) === newestSlug} />
+          ))}
+        </div>
+      </div>
+
+      <Pagination
+        page={slice.page}
+        totalPages={slice.totalPages}
+        prevUrl={slice.prevUrl}
+        nextUrl={slice.nextUrl}
+      />
+    </div>
+  </section>
+</BaseLayout>

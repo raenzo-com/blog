@@ -1,0 +1,71 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import { SITE } from "../lib/site";
+
+interface Props {
+  frontmatter?: {
+    title?: string;
+    description?: string;
+  };
+  title?: string;
+  description?: string;
+  currentPath?: string;
+}
+
+const {
+  frontmatter,
+  title,
+  description,
+  currentPath = "/about/",
+} = Astro.props;
+const resolvedTitle = title ?? frontmatter?.title ?? SITE.title;
+const resolvedDescription =
+  description ?? frontmatter?.description ?? SITE.description;
+---
+
+<BaseLayout
+  title={`${resolvedTitle} · ${SITE.title}`}
+  description={resolvedDescription}
+  currentPath={currentPath}
+>
+  <header class="relative px-4 py-7 lg:px-12 lg:py-12">
+    <div class="flex max-w-[850px] flex-col gap-3">
+      <h1 class="text-primary font-serif text-[1.875rem] leading-[1.25] font-semibold tracking-[0.01em] text-balance sm:text-[2rem]">
+        {resolvedTitle}
+      </h1>
+      {resolvedDescription && (
+        <p class="text-body max-w-[68ch] text-[0.96875rem] leading-[1.65]">
+          {resolvedDescription}
+        </p>
+      )}
+    </div>
+  </header>
+
+  <div aria-hidden="true" class="relative h-px w-full bg-[var(--hairline)]">
+    <span class="zed-node -top-[3px] -left-[4px] hidden md:block"></span>
+    <span class="zed-node -top-[3px] -right-[4px] hidden md:block"></span>
+  </div>
+
+  <section class="relative px-4 py-8 lg:px-12 lg:py-12">
+    <div class="mx-auto w-full max-w-[42em] min-w-0 xl:mx-0">
+      <article id="article-body" class="article-body heti">
+        <slot />
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { Heti } from "tailwindcss-heti/addon";
+
+  function enhancePageProse() {
+    const article = document.getElementById("article-body");
+    if (!article || article.dataset.hetiSpaced === "true") return;
+    article.dataset.hetiSpaced = "true";
+    const heti = new Heti("#article-body");
+    heti.spacingElement(article);
+  }
+
+  enhancePageProse();
+  document.addEventListener("astro:page-load", enhancePageProse);
+</script>

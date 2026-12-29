@@ -1,0 +1,39 @@
+---
+import { ArrowLeft } from "lucide-react";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../lib/site";
+---
+
+<BaseLayout
+  title={`404 页面未找到 · ${SITE.title}`}
+  description="你访问的页面不存在或已被移除。"
+  currentPath="/404/"
+  noindex={true}
+>
+  <section class="px-4 py-20 lg:px-12 lg:py-28">
+    <div class="mx-auto flex max-w-md flex-col items-center gap-4 text-center">
+      <span class="zed-badge">404 · Not Found</span>
+      <h1 class="text-primary font-serif text-3xl font-semibold tracking-[0.02em]">
+        页面未找到
+      </h1>
+      <p class="text-body text-sm leading-relaxed">
+        你访问的路径不存在，可能已被移动或链接有误。可以返回首页，或使用顶部搜索查找相关文章。
+      </p>
+      <div class="pt-2 flex items-center gap-3">
+        <a
+          href="/"
+          class="border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 inline-flex h-9 items-center gap-1.5 rounded-[4px] border px-4 text-sm font-medium transition-colors"
+        >
+          <ArrowLeft className="size-4" strokeWidth={2} />
+          <span>返回首页</span>
+        </a>
+        <a
+          href="/archives/"
+          class="zed-border-strong text-body hover:border-primary/45 hover:text-primary inline-flex h-9 items-center rounded-[4px] border px-4 text-sm transition-colors"
+        >
+          浏览归档
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

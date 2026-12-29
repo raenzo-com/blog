@@ -1,0 +1,66 @@
+---
+import {
+  estimateReadingTime,
+  formatDate,
+  getPostUrl,
+  normalizeTagSlug,
+  type PostLike,
+} from "../lib/posts";
+
+interface Props {
+  post: PostLike;
+  isNewest?: boolean;
+}
+
+const { post, isNewest = false } = Astro.props;
+const postUrl = getPostUrl(post);
+const dateStr = formatDate(post.data.pubDate);
+const stats = estimateReadingTime(post.body);
+const tagSlugs = post.data.tags.map(normalizeTagSlug);
+---
+
+<a
+  href={postUrl}
+  data-post-row
+  data-tags={tagSlugs.join(",")}
+  class="zed-post-row group flex flex-col items-start justify-between gap-2 px-2.5 py-2.5 no-underline lg:min-h-[44px] lg:flex-row lg:items-center"
+>
+  <!-- Title -->
+  <div class="flex min-w-0 items-center gap-2">
+    <h3 class="text-foreground decoration-primary/25 group-hover:text-primary group-hover:decoration-primary/85 text-[0.9375rem] leading-snug font-medium underline underline-offset-[3px] transition-colors">
+      {post.data.title}
+    </h3>
+    {isNewest && <span class="zed-badge shrink-0">最新</span>}
+  </div>
+
+  <!-- Desktop flexible hairline leader -->
+  <span
+    aria-hidden="true"
+    class="mx-3 hidden h-px min-w-6 flex-1 bg-[var(--hairline)] opacity-60 transition-opacity group-hover:opacity-0 lg:block"
+  ></span>
+
+  <!-- Right metadata: tags + reading time + mono date -->
+  <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+    {post.data.tags.slice(0, 2).map((tag) => (
+      <span class="zed-badge zed-badge-neutral">{tag}</span>
+    ))}
+    <span
+      aria-hidden="true"
+      class="text-muted-foreground/35 hidden text-xs sm:inline"
+    >
+      |
+    </span>
+    <span class="text-muted-foreground font-mono text-[0.6875rem] tabular-nums">
+      {stats.minutes} min
+    </span>
+    <span aria-hidden="true" class="text-muted-foreground/35 text-xs">
+      ·
+    </span>
+    <time
+      datetime={post.data.pubDate.toISOString()}
+      class="text-muted-foreground font-mono text-[0.6875rem] tabular-nums"
+    >
+      {dateStr}
+    </time>
+  </div>
+</a>

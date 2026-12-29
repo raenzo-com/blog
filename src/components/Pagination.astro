@@ -1,0 +1,76 @@
+---
+import { getPageUrl } from "../lib/posts";
+import { SITE } from "../lib/site";
+
+interface Props {
+  page: number;
+  totalPages: number;
+  prevUrl: string | null;
+  nextUrl: string | null;
+}
+
+const { page, totalPages, prevUrl, nextUrl } = Astro.props;
+const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+---
+
+<nav
+  aria-label="分页导航"
+  class="zed-border text-muted-foreground flex flex-wrap items-center justify-between gap-3 border-t pt-4 font-mono text-xs"
+>
+  <span>
+    第 {page} / {totalPages} 页 · 每页 {SITE.postsPerPage} 篇
+  </span>
+  <div class="flex items-center gap-1.5">
+    {prevUrl ? (
+      <a
+        href={prevUrl}
+        rel="prev"
+        class="zed-border-strong text-foreground hover:border-primary/45 hover:text-primary inline-flex h-7 items-center rounded-[4px] border px-2.5 transition-colors"
+      >
+        上一页
+      </a>
+    ) : (
+      <span
+        aria-disabled="true"
+        class="zed-border inline-flex h-7 items-center rounded-[4px] border px-2.5 opacity-45"
+      >
+        上一页
+      </span>
+    )}
+
+    {pageNumbers.map((num) =>
+      num === page ? (
+        <span
+          aria-current="page"
+          class="border-primary/40 bg-primary/10 text-primary inline-flex h-7 min-w-7 items-center justify-center rounded-[4px] border px-2 font-medium"
+        >
+          {num}
+        </span>
+      ) : (
+        <a
+          href={getPageUrl(num)}
+          class="zed-border-strong text-body hover:border-primary/45 hover:text-primary inline-flex h-7 min-w-7 items-center justify-center rounded-[4px] border px-2 transition-colors"
+        >
+          {num}
+        </a>
+      ),
+    )}
+
+    {nextUrl ? (
+      <a
+        href={nextUrl}
+        rel="next"
+        class="zed-border-strong text-foreground hover:border-primary/45 hover:text-primary inline-flex h-7 items-center rounded-[4px] border px-2.5 transition-colors"
+      >
+        下一页
+      </a>
+    ) : (
+      <span
+        aria-disabled="true"
+        class="zed-border inline-flex h-7 items-center rounded-[4px] border px-2.5 opacity-45"
+      >
+        下一页
+      </span>
+    )}
+  </div>
+</nav>
