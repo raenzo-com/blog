@@ -20,6 +20,7 @@ essentials only (posts, tags, archives, search, RSS/sitemap/robots, theme).
   - Mermaid: `/root/clone/pele`; colors: `/root/clone/catppuccin-palette`, `/root/clone/catppuccin-tailwindcss`, `/root/clone/catppuccin-website`.
   - Tailwind: `/root/clone/tailwindcss`; components: `/root/clone/shadcn-ui`; typography: `/root/clone/heti`; design: `/root/clone/zed-design`.
   - Font reference: https://blog.ixiaocai.net/about/#字体
+- Final handoff assembled: `SPEC.md`, `GLOSSARY.md`, and `docs/adr/0001`–`0010` (validated prototype reference on branch `prototype/pages`, path `prototype/`).
 - Locked at charting (round 1 grilling):
   - Destination artifact: build-ready spec + ADRs.
   - Content: fresh empty blog; no old-post migration.
@@ -49,11 +50,7 @@ essentials only (posts, tags, archives, search, RSS/sitemap/robots, theme).
 
 ## Not yet specified
 
-- shadcn/ui component inventory and which parts need client-side islands/hydration (interactive search modal, mobile drawer, etc.).
-- Remaining article-page extensions: callouts/custom MDX components (if any beyond standard MDX + code/figure/footnotes validated in prototype).
-- About page layout details (`src/pages/about.mdx` reusing article layout).
-- Performance/accessibility acceptance criteria and concrete test cases (Vitest + Playwright smoke suite).
-- Final spec/ADR outline and handoff packaging (ready to synthesize from resolved tickets 01–13).
+<!-- Cleared: all fog graduated/resolved and packaged into SPEC.md + docs/adr/. -->
 
 ## Out of scope
 
