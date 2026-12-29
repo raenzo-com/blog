@@ -42,6 +42,7 @@ essentials only (posts, tags, archives, search, RSS/sitemap/robots, theme).
 - [Lock stack versions and integration setup](issues/07-grilling-stack-integration.md): Node/npm only; Astro 7.5.4 static + MDX 8.2.1 + React 7.1.11 + RSS/Sitemap; default Sätteri processor; Tailwind 4.3.5 via Vite plugin + Catppuccin 1.0.0 wiring; shadcn Base UI with minimal React islands (theme toggle plain Astro script); Prettier+ESLint+astro check, Vitest+Playwright smoke, caret ranges + lockfile.
 - [Decide Mermaid rendering approach](issues/08-grilling-mermaid.md): build-time Sätteri `hastPlugins` renders ` ```mermaid ` fences with pele to inline SVG (zero reader JS); standard fences only; fail build on invalid diagrams; Catppuccin blue + accent series via `--pele-*` vars; hidden collapsible source; unique idPrefix + figure accessibility; zoom deferred to prototype.
 - [Decide typography system and font loading](issues/09-grilling-typography.md): system sans body/UI + self-hosted Noto Serif SC headings, Maple Mono NF CN code, LXGW WenKai GB quotes (async sharded CSS + swap + critical heading preload); `tailwindcss-heti@^0.1.0` npm plugin with `fonts:false`, article body only, autoSpacing on article pages; zed heading scale, 42em measure, justified zh-CN, `cn` quotes, zed-style prose overrides, drop @tailwindcss/typography.
+- [Decide Cloudflare deployment topology and CI](issues/10-grilling-deployment.md): single Workers Static Assets Worker `raenzo-blog` (no R2/Pages/Docker); directory format + trailing slash always + force-trailing-slash; www Custom Domain + apex 301; workers_dev false + preview_urls true for PR Version URL previews; GitHub Actions with Node 26 + npm ci + checks + wrangler deploy; clean build + separate checks; immutable `_headers` + basic security headers, no CSP v1; PUBLIC_COMMIT_ID kept.
 
 ## Not yet specified
 
@@ -57,3 +58,4 @@ essentials only (posts, tags, archives, search, RSS/sitemap/robots, theme).
 - Giscus comments, page-view counts, share links, PagesCMS edit links, dynamic OG images (dropped from essentials).
 - Bilingual/i18n content and UI.
 - Reusing astro-paper-v6 architecture or its extras.
+- R2 asset split and large-asset optimisation for v1 (deferred until Workers file-count/25 MiB limits require it); no Cloudflare Pages or Docker deploy path.
