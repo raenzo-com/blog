@@ -43,13 +43,14 @@ essentials only (posts, tags, archives, search, RSS/sitemap/robots, theme).
 - [Decide Mermaid rendering approach](issues/08-grilling-mermaid.md): build-time Sätteri `hastPlugins` renders ` ```mermaid ` fences with pele to inline SVG (zero reader JS); standard fences only; fail build on invalid diagrams; Catppuccin blue + accent series via `--pele-*` vars; hidden collapsible source; unique idPrefix + figure accessibility; zoom deferred to prototype.
 - [Decide typography system and font loading](issues/09-grilling-typography.md): system sans body/UI + self-hosted Noto Serif SC headings, Maple Mono NF CN code, LXGW WenKai GB quotes (async sharded CSS + swap + critical heading preload); `tailwindcss-heti@^0.1.0` npm plugin with `fonts:false`, article body only, autoSpacing on article pages; zed heading scale, 42em measure, justified zh-CN, `cn` quotes, zed-style prose overrides, drop @tailwindcss/typography.
 - [Decide Cloudflare deployment topology and CI](issues/10-grilling-deployment.md): single Workers Static Assets Worker `raenzo-blog` (no R2/Pages/Docker); directory format + trailing slash always + force-trailing-slash; www Custom Domain + apex 301; workers_dev false + preview_urls true for PR Version URL previews; GitHub Actions with Node 26 + npm ci + checks + wrangler deploy; clean build + separate checks; immutable `_headers` + basic security headers, no CSP v1; PUBLIC_COMMIT_ID kept.
+- [Decide content model, routes, and page inventory](issues/11-grilling-content-model.md): folder-per-post `src/content/posts/<slug>/index.mdx`; lean frontmatter (title/description/pubDate/updatedDate?/tags/draft/slug?); `/posts/<slug>/`; draft + future-date filtering; Zed home + archives/tags/search/about/404/rss/sitemap/robots (no /posts/ index); home paginated 10/page; tags optional normalized Latin-kebab + CJK; TOC/prev-next/reading time/related posts; RSS description only; About as `src/pages/about.mdx`.
 
 ## Not yet specified
 
 - shadcn/ui component inventory and which parts need client-side islands/hydration (hinges on prototype and interaction needs).
-- Article-page extensions: code highlighting theme, TOC, footnotes, image handling, callouts/custom MDX components (hinges on prototype).
-- About page structure and homepage content sections (hinges on prototype).
-- Performance/accessibility acceptance criteria and test strategy (hinges on stack + visual system).
+- Article-page extensions: code highlighting theme, footnotes, image rendering conventions, callouts/custom MDX components (hinges on prototype).
+- Homepage visual composition and About page layout (hinges on prototype/content authoring).
+- Performance/accessibility acceptance criteria and concrete test cases (hinges on stack + visual system).
 - Final spec/ADR outline and handoff packaging (hinges on the decisions above).
 
 ## Out of scope
