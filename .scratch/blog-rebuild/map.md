@@ -3,7 +3,7 @@
 ## Destination
 
 A build-ready spec + ADRs for a fresh, empty Astro blog repo at `/root/clone/blog`:
-bun + latest Astro + MDX, Tailwind CSS v4 + shadcn/ui, Catppuccin Latte/Mocha,
+Node/npm + latest Astro + MDX, Tailwind CSS v4 + shadcn/ui, Catppuccin Latte/Mocha,
 zed.dev/blog page structure, ixiaocai fonts, heti Chinese typography, pele-rendered
 Mermaid, deployed to Cloudflare like the old blog. No old content migration;
 essentials only (posts, tags, archives, search, RSS/sitemap/robots, theme).
@@ -16,7 +16,7 @@ essentials only (posts, tags, archives, search, RSS/sitemap/robots, theme).
 - Skills every session should consult: `wayfinder`, `grilling`, `domain-modeling`, and `research` / `prototype` as the ticket type requires.
 - Reference repos (read-only inputs):
   - Old site (feature reference only): `/root/clone/astro-v6-blog` — Astro 6.4.2, astro-paper-v6, bun, Cloudflare wrangler + R2.
-  - Framework: `/root/clone/astro`; runtime: bun; content: MDX.
+  - Framework: `/root/clone/astro`; runtime: Node >=22.23.4 + npm (ticket 07 overrode PLAN.md's bun); content: MDX.
   - Mermaid: `/root/clone/pele`; colors: `/root/clone/catppuccin-palette`, `/root/clone/catppuccin-tailwindcss`, `/root/clone/catppuccin-website`.
   - Tailwind: `/root/clone/tailwindcss`; components: `/root/clone/shadcn-ui`; typography: `/root/clone/heti`; design: `/root/clone/zed-design`.
   - Font reference: https://blog.ixiaocai.net/about/#字体
@@ -39,6 +39,7 @@ essentials only (posts, tags, archives, search, RSS/sitemap/robots, theme).
 - [Research ixiaocai fonts and heti typography](issues/04-research-typography.md): system sans body, self-hosted Noto Serif SC headings, Maple Mono NF CN code, LXGW WenKai GB quotes, cn-font-split sharding + swap; heti v0.9.6 and Tailwind v4 port at `/root/clone/tailwindcss-heti`; findings on branch `research/typography`.
 - [Research zed.dev/blog layout and zed-design tokens](issues/05-research-zed-blog.md): live zed.dev/blog differs from DESIGN.md — use live skeleton (1120px container, 57px header, rails, 3-card latest + 4-col list, 740px article + TOC, 4px/2px radii, blueprint shadows) mapped to Catppuccin; findings on branch `research/zed-blog`.
 - [Research Cloudflare deployment and old blog pipeline](issues/06-research-cloudflare-deploy.md): old blog already uses Workers Static Assets (not Pages); R2 split half-wired and unnecessary for fresh blog; comparison of Workers vs Pages, Workers Builds vs Actions, build/Pagefind/_headers; findings on branch `research/cloudflare-deploy`.
+- [Lock stack versions and integration setup](issues/07-grilling-stack-integration.md): Node/npm only; Astro 7.5.4 static + MDX 8.2.1 + React 7.1.11 + RSS/Sitemap; default Sätteri processor; Tailwind 4.3.5 via Vite plugin + Catppuccin 1.0.0 wiring; shadcn Base UI with minimal React islands (theme toggle plain Astro script); Prettier+ESLint+astro check, Vitest+Playwright smoke, caret ranges + lockfile.
 
 ## Not yet specified
 
