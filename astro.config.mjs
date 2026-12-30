@@ -6,6 +6,7 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
+import { createFootnotesPlugin } from "./src/lib/satteri-footnotes";
 import { createPeleMermaidPlugin } from "./src/lib/satteri-pele-mermaid";
 
 function resolveCommitId() {
@@ -85,6 +86,8 @@ export default defineConfig({
       wrap: false,
       transformers: [shikiLatteContrastTransformer],
     },
-    processor: satteri({ hastPlugins: [createPeleMermaidPlugin()] }),
+    processor: satteri({
+      hastPlugins: [createPeleMermaidPlugin(), createFootnotesPlugin()],
+    }),
   },
 });

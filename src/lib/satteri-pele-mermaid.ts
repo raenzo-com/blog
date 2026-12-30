@@ -107,6 +107,7 @@ export function createPeleMermaidPlugin(
             tagName: "figure",
             properties: {
               className: ["mermaid-figure", "not-heti"],
+              "data-pagefind-ignore": "all",
               "data-diagram-type": rendered.type,
               "data-natural-width": String(Math.round(rendered.width)),
               "data-natural-height": String(Math.round(rendered.height)),

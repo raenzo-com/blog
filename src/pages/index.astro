@@ -15,9 +15,10 @@ import {
 import { SITE } from "../lib/site";
 
 const allPosts = getVisibleSortedPosts(await getCollection("posts"));
-const latestThree = allPosts.slice(0, 3);
+const showLatestBand = allPosts.length > 3;
+const latestThree = showLatestBand ? allPosts.slice(0, 3) : [];
 const tags = collectTags(allPosts);
-const newestSlug = latestThree[0] ? getPostSlug(latestThree[0]) : "";
+const newestSlug = allPosts[0] ? getPostSlug(allPosts[0]) : "";
 const firstPage = paginatePosts(allPosts, SITE.postsPerPage)[0];
 ---
 
@@ -26,50 +27,94 @@ const firstPage = paginatePosts(allPosts, SITE.postsPerPage)[0];
   description={SITE.description}
   currentPath="/"
 >
-  <!-- 1. Zed-style compact centered hero -->
-  <section class="relative isolate px-4 py-9 lg:pt-12 lg:pb-14">
-    <hgroup class="mx-auto flex max-w-xl flex-col items-center gap-2.5 text-center">
-      <h1 class="flex items-baseline gap-2 font-serif text-[1.875rem] leading-[1.2] font-semibold tracking-[0.02em]">
-        <span class="text-foreground">RaeN</span>
-        <span class="text-primary font-mono text-[1.65rem] font-semibold tracking-[-0.02em]">
-          0L
-        </span>
-      </h1>
-      <p class="text-body font-mono text-[0.8125rem] leading-relaxed tracking-[0.01em] text-balance sm:text-sm">
-        {SITE.tagline}
-      </p>
-      <p class="text-body max-w-md text-[0.875rem] leading-relaxed text-balance">
-        {SITE.description}
-      </p>
-    </hgroup>
-  </section>
+  <!-- 1. RaeN 0L Unit 0L Hero: registration brackets + two-tone green/lavender divider (echoes docs/brand/og.png) -->
+  <section class="relative isolate px-4 py-8 lg:px-8 lg:py-12">
+    <div class="relative mx-auto max-w-2xl px-5 py-6 sm:px-8 sm:py-7">
+      <!-- Subtle YoRHa corner registration ticks -->
+      <span
+        aria-hidden="true"
+        class="border-brand-lavender/55 pointer-events-none absolute top-0 left-0 size-2.5 border-t border-l"
+      ></span>
+      <span
+        aria-hidden="true"
+        class="border-brand-lavender/55 pointer-events-none absolute top-0 right-0 size-2.5 border-t border-r"
+      ></span>
+      <span
+        aria-hidden="true"
+        class="border-brand-lavender/55 pointer-events-none absolute bottom-0 left-0 size-2.5 border-b border-l"
+      ></span>
+      <span
+        aria-hidden="true"
+        class="border-brand-lavender/55 pointer-events-none absolute right-0 bottom-0 size-2.5 border-r border-b"
+      ></span>
 
-  <SectionDivider />
+      <div class="flex flex-col items-center gap-3 text-center">
+        <h1 class="flex items-baseline gap-2.5 font-serif text-[2rem] leading-[1.2] font-semibold tracking-[0.02em] sm:text-[2.25rem]">
+          <span class="text-foreground">RaeN</span>
+          <span class="text-primary font-mono text-[1.75rem] font-semibold tracking-[-0.02em] sm:text-[1.95rem]">
+            0L
+          </span>
+        </h1>
 
-  <!-- 2. Latest 3 post cards (text-first Zed card variant) -->
-  <section aria-label="最新文章" class="px-4 py-5 lg:px-8 lg:py-8">
-    <div class="mb-4 flex items-center justify-between">
-      <h2 class="zed-subheader">最新文章 · Latest</h2>
-      <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
-        共 {allPosts.length} 篇
-      </span>
+        <!-- Two-tone green / lavender brand divider with diamond terminal -->
+        <div
+          aria-hidden="true"
+          class="flex w-full max-w-[260px] items-center justify-center gap-2"
+        >
+          <span class="bg-primary/65 h-px flex-1"></span>
+          <span class="bg-primary size-1.5 rotate-45"></span>
+          <span class="bg-brand-lavender/65 h-px flex-1"></span>
+        </div>
+
+        <p class="text-foreground/90 font-mono text-[0.8125rem] leading-relaxed tracking-[0.01em] text-balance sm:text-sm">
+          {SITE.tagline}
+        </p>
+
+        <p class="text-body max-w-md text-[0.875rem] leading-relaxed text-balance">
+          {SITE.description}
+        </p>
+
+        <div class="text-muted-foreground mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.04em] uppercase">
+          <span class="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              class="bg-primary inline-block size-1.5 rounded-full"
+            ></span>
+            <span>UNIT 0L // PERSONAL ARCHIVE</span>
+          </span>
+          <span aria-hidden="true" class="opacity-45">
+            ·
+          </span>
+          <span class="tabular-nums">{allPosts.length} LOGS INDEXED</span>
+        </div>
+      </div>
     </div>
-    {latestThree.length > 0 ? (
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {latestThree.map((post, idx) => (
-          <PostCard post={post} isNewest={idx === 0} />
-        ))}
-      </div>
-    ) : (
-      <div class="zed-card text-muted-foreground p-6 text-center text-sm">
-        尚未发布文章。
-      </div>
-    )}
   </section>
+
+  {showLatestBand && (
+    <>
+      <SectionDivider />
+
+      <!-- 2. Latest 3 post cards (only shown once post count exceeds 3 so posts are never duplicated back-to-back) -->
+      <section aria-label="最新文章" class="px-4 py-5 lg:px-8 lg:py-8">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="zed-subheader">最新文章 · Latest</h2>
+          <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
+            共 {allPosts.length} 篇
+          </span>
+        </div>
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {latestThree.map((post, idx) => (
+            <PostCard post={post} isNewest={idx === 0} />
+          ))}
+        </div>
+      </section>
+    </>
+  )}
 
   <SectionDivider />
 
-  <!-- 3. Zed 5-column Browse section: 1-col sticky tags + 4-col paginated post rows -->
+  <!-- 3. 5-column Browse section: 1-col sticky tags + 4-col posts -->
   <section
     id="browse"
     aria-label="全部文章"
@@ -79,22 +124,40 @@ const firstPage = paginatePosts(allPosts, SITE.postsPerPage)[0];
 
     <div class="zed-border flex flex-col justify-between gap-6 p-4 lg:col-span-4 lg:border-l lg:p-8">
       <div>
-        <div class="mb-3 flex items-center justify-between px-2.5">
-          <h2 class="zed-subheader">全部文章 · All Posts</h2>
+        <div class="mb-4 flex items-center justify-between px-1">
+          <h2 class="zed-subheader">
+            {showLatestBand ? "全部文章 · All Posts" : "最新与全部文章 · Posts"}
+          </h2>
           <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
-            显示 {firstPage.items.length} / {allPosts.length} 篇
+            共 {allPosts.length} 篇
           </span>
         </div>
 
         {firstPage.items.length > 0 ? (
-          <div class="divide-y divide-[var(--hairline)] space-y-0.5 lg:divide-y-0">
-            {firstPage.items.map((post) => (
-              <PostRow
-                post={post}
-                isNewest={getPostSlug(post) === newestSlug}
-              />
-            ))}
-          </div>
+          showLatestBand ? (
+            <div class="divide-y divide-[var(--hairline)] space-y-0.5 lg:divide-y-0">
+              {firstPage.items.map((post) => (
+                <PostRow
+                  post={post}
+                  isNewest={getPostSlug(post) === newestSlug}
+                />
+              ))}
+            </div>
+          ) : (
+            <div
+              class:list={[
+                "grid grid-cols-1 gap-4",
+                firstPage.items.length >= 2 && "md:grid-cols-2",
+              ]}
+            >
+              {firstPage.items.map((post) => (
+                <PostCard
+                  post={post}
+                  isNewest={getPostSlug(post) === newestSlug}
+                />
+              ))}
+            </div>
+          )
         ) : (
           <p class="text-muted-foreground px-2.5 py-8 text-sm">
             暂无文章，敬请期待。

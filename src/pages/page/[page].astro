@@ -40,10 +40,12 @@ const { slice, tags, totalCount, newestSlug } = Astro.props;
 >
   <section class="relative isolate px-4 py-8 lg:px-8 lg:py-10">
     <div class="flex flex-col gap-1.5">
-      <span class="zed-subheader">文章列表 · Page {slice.page}</span>
-      <h1 class="text-primary font-serif text-[1.75rem] leading-[1.25] font-semibold tracking-[0.02em]">
+      <h1 class="text-foreground font-serif text-[1.75rem] leading-[1.25] font-semibold tracking-[0.02em]">
         {SITE.title} · 第 {slice.page} 页
       </h1>
+      <p class="text-muted-foreground font-mono text-xs tabular-nums">
+        第 {slice.page} / {slice.totalPages} 页 · 共 {totalCount} 篇文章
+      </p>
     </div>
   </section>
 

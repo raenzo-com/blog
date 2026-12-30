@@ -34,11 +34,11 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
 
         <div class="flex flex-col gap-2">
           <h2 class="zed-subheader">导航</h2>
-          <ul class="space-y-1.5 text-sm">
+          <ul class="space-y-0 text-sm md:space-y-1.5">
             <li>
               <a
                 href="/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 underline underline-offset-3"
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
               >
                 首页
               </a>
@@ -46,7 +46,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
             <li>
               <a
                 href="/archives/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 underline underline-offset-3"
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
               >
                 归档
               </a>
@@ -54,7 +54,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
             <li>
               <a
                 href="/tags/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 underline underline-offset-3"
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
               >
                 标签
               </a>
@@ -62,7 +62,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
             <li>
               <a
                 href="/about/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 underline underline-offset-3"
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
               >
                 关于
               </a>
@@ -70,7 +70,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
             <li>
               <a
                 href="/search/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 underline underline-offset-3"
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
               >
                 搜索
               </a>
@@ -78,7 +78,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
             <li>
               <a
                 href="/rss.xml"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 underline underline-offset-3"
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
               >
                 RSS 订阅
               </a>

@@ -91,6 +91,7 @@ describe("satteri-pele-mermaid plugin", () => {
     };
     expect(figure.tagName).toBe("figure");
     expect(figure.properties.className).toEqual(["mermaid-figure", "not-heti"]);
+    expect(figure.properties["data-pagefind-ignore"]).toBe("all");
     expect(figure.properties["data-diagram-type"]).toBe("flowchart");
     expect(figure.children[0].tagName).toBe("div");
     expect(figure.children[1].tagName).toBe("div");

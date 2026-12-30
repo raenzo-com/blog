@@ -94,12 +94,40 @@
   height: auto;
 }
 
+/* Keep wide horizontal diagrams legible via horizontal scroll instead of squashing to 18% */
+.mermaid-figure[data-wide-diagram="true"]
+  .mermaid-stage:not([data-zoom-active="true"]) {
+  justify-content: flex-start;
+}
+
+.mermaid-figure[data-wide-diagram="true"]
+  .mermaid-stage:not([data-zoom-active="true"])
+  svg.pele {
+  flex: 0 0 auto;
+  width: 960px !important;
+  max-width: none !important;
+  height: auto !important;
+}
+
+.mermaid-figure[data-wide-diagram="true"]
+  .mermaid-stage[data-zoom-active="true"] {
+  min-height: 220px;
+  justify-content: center;
+  padding: 1.25rem 3.5rem 1.25rem 1rem;
+  overflow: hidden;
+}
+
+.mermaid-stage button[data-pele-zoom-btn="true"] {
+  width: 32px !important;
+  height: 32px !important;
+}
+
 .mermaid-meta-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
+  gap: 0.4rem 0.75rem;
   padding: 0.45rem 0.75rem;
   border-top: 1px solid var(--hairline);
   background-color: color-mix(
@@ -110,6 +138,13 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--muted-fg);
+}
+
+.mermaid-meta-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
 }
 
 .mermaid-meta-label {
@@ -402,9 +437,21 @@
 
 @media (pointer: coarse) {
   .article-body.heti .code-copy-btn,
-  .mermaid-source-summary {
+  .mermaid-source-summary,
+  .mermaid-meta-bar [data-mermaid-zoom-btn] {
     min-height: 36px;
     padding-inline: 0.75rem;
+  }
+
+  .mermaid-stage button[data-pele-zoom-btn="true"] {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .mermaid-figure[data-wide-diagram="true"]
+    .mermaid-stage[data-zoom-active="true"] {
+    min-height: 240px;
+    padding-right: 4rem;
   }
 }
 
@@ -533,7 +580,21 @@
   background-color: var(--hairline);
 }
 
-.article-body.heti sup:target,
+.article-body.heti
+  :is(a[id^="user-content-fnref-"], li[id^="user-content-fn-"]) {
+  scroll-margin-top: 5.5rem;
+}
+
+.article-body.heti a[id^="user-content-fnref-"] {
+  display: inline-block;
+}
+
+.article-body.heti sup:has(a[id^="user-content-fnref-"]) {
+  scroll-margin-top: 5.5rem;
+}
+
+.article-body.heti a[id^="user-content-fnref-"]:target,
+.article-body.heti sup:has(:target),
 .article-body.heti li[id^="user-content-fn-"]:target {
   background-color: color-mix(in oklab, var(--brand-accent) 16%, transparent);
   border-radius: 2px;

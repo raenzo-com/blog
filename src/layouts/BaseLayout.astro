@@ -74,11 +74,13 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
       name="theme-color"
       media="(prefers-color-scheme: light)"
       content="#eff1f5"
+      data-static-theme-color
     />
     <meta
       name="theme-color"
       media="(prefers-color-scheme: dark)"
       content="#1e1e2e"
+      data-static-theme-color
     />
 
     <!-- Render-blocking inline theme bootstrap: 3-state (system / latte / mocha), zero FOUC -->
@@ -115,6 +117,14 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
           root.classList.add(resolved);
           root.dataset.theme = pref;
           root.dataset.flavour = resolved;
+
+          doc
+            .querySelectorAll(
+              'meta[name="theme-color"][data-static-theme-color]',
+            )
+            .forEach(function (el) {
+              el.remove();
+            });
 
           let meta = doc.querySelector(
             'meta[name="theme-color"][data-dynamic-theme-color]',

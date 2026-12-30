@@ -8,3 +8,5 @@ playwright-report/
 .env
 .env.*
 !.env.example
+!src/pages/tags/
+!src/pages/tags/**

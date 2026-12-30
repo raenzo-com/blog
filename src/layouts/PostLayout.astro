@@ -62,7 +62,7 @@ const updatedDateStr = post.data.updatedDate
 
       <h1
         data-pagefind-meta="title"
-        class="text-primary font-serif text-[1.875rem] leading-[1.25] font-semibold tracking-[0.01em] text-balance sm:text-[2rem]"
+        class="text-foreground font-serif text-[1.875rem] leading-[1.25] font-semibold tracking-[0.01em] text-balance sm:text-[2rem]"
       >
         {post.data.title}
       </h1>
@@ -238,11 +238,12 @@ const updatedDateStr = post.data.updatedDate
       heti.spacingElement(article);
     }
 
-    // 2. Zed-style hover anchor links on h2 / h3 + localize footnote label
+    // 2. Zed-style hover anchor links on h2 / h3 + fallback footnote localization
     article
       .querySelectorAll<HTMLElement>("h2[id], h3[id]")
       .forEach((heading) => {
         if (heading.id === "footnote-label") {
+          heading.classList.remove("sr-only");
           heading.textContent = "脚注";
           return;
         }
@@ -348,7 +349,26 @@ const updatedDateStr = post.data.updatedDate
       if (headingEls[0]) setActive(headingEls[0].id);
     }
 
-    // 5. Lazy Pele enableZoom ONLY when diagram shrinks below 90% of natural width
+    // 5. Lazy Pele enableZoom ONLY when diagram shrinks below 90% of natural width (resize-aware + error-safe)
+    const PELE_LABEL_MAP: Record<string, string> = {
+      "Zoom in": "放大图表",
+      "Zoom out": "缩小图表",
+      "Reset zoom": "重置缩放",
+    };
+
+    const localizePeleControls = (stageEl: HTMLElement) => {
+      stageEl
+        .querySelectorAll<HTMLButtonElement>("button[aria-label]")
+        .forEach((btn) => {
+          const cur = btn.getAttribute("aria-label") ?? "";
+          if (cur in PELE_LABEL_MAP) {
+            btn.setAttribute("aria-label", PELE_LABEL_MAP[cur]);
+            btn.setAttribute("title", PELE_LABEL_MAP[cur]);
+            btn.dataset.peleZoomBtn = "true";
+          }
+        });
+    };
+
     article
       .querySelectorAll<HTMLElement>("figure.mermaid-figure")
       .forEach((figure) => {
@@ -357,39 +377,81 @@ const updatedDateStr = post.data.updatedDate
         if (!stage || !metaBar || figure.dataset.zoomWired === "true") return;
         figure.dataset.zoomWired = "true";
 
-        const svg = stage.querySelector<SVGSVGElement>("svg");
         const naturalWidth = Number(figure.dataset.naturalWidth || "0");
-        const renderedWidth =
-          svg?.getBoundingClientRect().width || stage.clientWidth || 672;
-        const shrinkRatio = naturalWidth > 0 ? renderedWidth / naturalWidth : 1;
+        const sourceDetails = metaBar.querySelector(".mermaid-source");
+        let zoomBtn: HTMLButtonElement | null = null;
+        let zoomHandle: { destroy: () => void } | null = null;
+        let isLoading = false;
 
-        if (shrinkRatio < 0.9) {
-          const zoomBtn = document.createElement("button");
-          zoomBtn.type = "button";
-          zoomBtn.dataset.mermaidZoomBtn = "true";
-          zoomBtn.className =
-            "inline-flex min-h-7 items-center rounded-[2px] border zed-border-strong bg-background px-2.5 py-1 text-xs text-primary hover:border-primary/50 cursor-pointer";
-          const idleLabel = `启用缩放（${Math.round(shrinkRatio * 100)}%）`;
-          zoomBtn.textContent = idleLabel;
-          let zoomHandle: { destroy: () => void } | null = null;
+        const computeRatio = () => {
+          const containerWidth = Math.max(stage.clientWidth - 32, 1);
+          return naturalWidth > 0
+            ? Math.min(1, containerWidth / naturalWidth)
+            : 1;
+        };
 
-          zoomBtn.addEventListener("click", async () => {
-            if (zoomHandle) {
-              zoomHandle.destroy();
-              zoomHandle = null;
-              zoomBtn.textContent = idleLabel;
-              return;
+        const getIdleLabel = () => `缩放 ${Math.round(computeRatio() * 100)}%`;
+
+        const syncZoomAvailability = () => {
+          const ratio = computeRatio();
+          if (ratio < 0.9) {
+            if (!zoomBtn) {
+              zoomBtn = document.createElement("button");
+              zoomBtn.type = "button";
+              zoomBtn.dataset.mermaidZoomBtn = "true";
+              zoomBtn.className =
+                "inline-flex min-h-7 shrink-0 items-center rounded-[2px] border zed-border-strong bg-background px-2.5 py-1 text-xs text-primary hover:border-primary/50 cursor-pointer";
+              zoomBtn.textContent = getIdleLabel();
+
+              zoomBtn.addEventListener("click", async () => {
+                if (isLoading || !zoomBtn) return;
+                if (zoomHandle) {
+                  zoomHandle.destroy();
+                  zoomHandle = null;
+                  delete stage.dataset.zoomActive;
+                  zoomBtn.textContent = getIdleLabel();
+                  return;
+                }
+                isLoading = true;
+                zoomBtn.textContent = "加载中…";
+                try {
+                  const { enableZoom } = await import("pele/core");
+                  stage.dataset.zoomActive = "true";
+                  zoomHandle = enableZoom(stage, {
+                    controls: true,
+                    always: true,
+                  });
+                  localizePeleControls(stage);
+                  zoomBtn.textContent = "关闭缩放";
+                } catch {
+                  delete stage.dataset.zoomActive;
+                  zoomBtn.textContent = "缩放加载失败，点击重试";
+                  const live = document.getElementById("article-live-region");
+                  if (live) {
+                    live.textContent = "图表缩放控件加载失败，请重试";
+                  }
+                } finally {
+                  isLoading = false;
+                }
+              });
+
+              metaBar.insertBefore(zoomBtn, sourceDetails);
+            } else if (!zoomHandle && !isLoading) {
+              zoomBtn.hidden = false;
+              zoomBtn.textContent = getIdleLabel();
             }
-            zoomBtn.textContent = "加载中…";
-            const { enableZoom } = await import("pele/core");
-            zoomHandle = enableZoom(stage, { controls: true });
-            zoomBtn.textContent = "关闭缩放";
-          });
+          } else if (zoomBtn && !zoomHandle && !isLoading) {
+            zoomBtn.hidden = true;
+          }
+        };
 
-          metaBar.insertBefore(
-            zoomBtn,
-            metaBar.querySelector(".mermaid-source"),
-          );
+        syncZoomAvailability();
+
+        if ("ResizeObserver" in window) {
+          const ro = new ResizeObserver(() => {
+            syncZoomAvailability();
+          });
+          ro.observe(stage);
         }
       });
   }

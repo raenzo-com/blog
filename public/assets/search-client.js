@@ -16,8 +16,8 @@ export function loadPagefind() {
   return pagefindPromise;
 }
 
-const DEV_NOTICE =
-  "当前为开发模式或尚未生成 Pagefind 索引，请先构建站点（npm run build）后再试。";
+const DEV_NOTICE = "当前为开发模式且尚未生成搜索索引，请先执行构建后再试。";
+const PROD_ERROR_NOTICE = "搜索索引加载失败，请检查网络连接后重试。";
 
 /**
  * Shared accessible Pagefind combobox controller used by both the header search
@@ -30,7 +30,9 @@ export function attachPagefindSearch({
   optionIdPrefix = "pagefind-opt",
   maxResults = 10,
   variant = "modal",
+  isDev = false,
   onEscape,
+  onQueryChange,
 }) {
   if (!input || !resultsEl) return null;
   if (input.__raen0lSearchController) return input.__raen0lSearchController;
@@ -41,6 +43,12 @@ export function attachPagefindSearch({
 
   function setStatus(text) {
     if (statusEl) statusEl.textContent = text;
+  }
+
+  function notifyQueryChange(raw) {
+    if (typeof onQueryChange === "function") {
+      onQueryChange((raw || "").trim());
+    }
   }
 
   function updateActiveOption(nextIndex) {
@@ -63,18 +71,70 @@ export function attachPagefindSearch({
     });
   }
 
-  function renderNotice(message) {
+  function createActionButton(label, onClick) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className =
+      "zed-border-strong bg-background text-foreground hover:border-primary/50 hover:text-primary inline-flex min-h-9 cursor-pointer items-center rounded-[4px] border px-3 text-xs font-medium transition-colors";
+    btn.textContent = label;
+    btn.addEventListener("click", onClick);
+    return btn;
+  }
+
+  function createActionLink(label, href) {
+    const a = document.createElement("a");
+    a.href = href;
+    a.className =
+      "zed-border-strong bg-background text-body hover:border-primary/50 hover:text-primary inline-flex min-h-9 items-center rounded-[4px] border px-3 text-xs transition-colors no-underline";
+    a.textContent = label;
+    return a;
+  }
+
+  function renderNotice(message, actions = []) {
     resultsEl.textContent = "";
     input.setAttribute("aria-expanded", "false");
     input.removeAttribute("aria-activedescendant");
     activeIndex = -1;
-    const box = document.createElement(variant === "inline" ? "div" : "p");
+    const box = document.createElement("div");
     box.className =
       variant === "inline"
-        ? "zed-card p-6 text-center text-sm text-muted-foreground"
-        : "px-3 py-6 text-center text-sm text-muted-foreground";
-    box.textContent = message;
+        ? "zed-card flex flex-col items-center gap-3 p-6 text-center text-sm text-muted-foreground"
+        : "flex flex-col items-center gap-3 px-3 py-6 text-center text-sm text-muted-foreground";
+    const text = document.createElement("p");
+    text.textContent = message;
+    box.appendChild(text);
+    if (actions.length > 0) {
+      const row = document.createElement("div");
+      row.className = "flex flex-wrap items-center justify-center gap-2";
+      actions.forEach((el) => row.appendChild(el));
+      box.appendChild(row);
+    }
     resultsEl.appendChild(box);
+  }
+
+  function clearSearch() {
+    input.value = "";
+    notifyQueryChange("");
+    runQuery("");
+    input.focus();
+  }
+
+  function renderIndexLoadError(retryQuery) {
+    setStatus("搜索索引暂不可用");
+    const notice = isDev ? DEV_NOTICE : PROD_ERROR_NOTICE;
+    const retryBtn = createActionButton("重试加载", () => {
+      pagefindPromise = null;
+      if (retryQuery) {
+        runQuery(retryQuery);
+      } else {
+        warmIndex();
+      }
+    });
+    renderNotice(notice, [
+      retryBtn,
+      createActionLink("浏览标签", "/tags/"),
+      createActionLink("查看归档", "/archives/"),
+    ]);
   }
 
   function renderItems(items, query) {
@@ -84,7 +144,11 @@ export function attachPagefindSearch({
 
     if (items.length === 0) {
       setStatus("0 条结果");
-      renderNotice(`没有找到与「${query}」匹配的文章。`);
+      renderNotice(`没有找到与「${query}」匹配的文章。`, [
+        createActionButton("清空搜索", clearSearch),
+        createActionLink("浏览标签", "/tags/"),
+        createActionLink("查看归档", "/archives/"),
+      ]);
       return;
     }
 
@@ -175,8 +239,7 @@ export function attachPagefindSearch({
       pf = await loadPagefind();
     } catch {
       if (seq !== querySeq) return;
-      setStatus("未找到搜索索引");
-      renderNotice(DEV_NOTICE);
+      renderIndexLoadError(query);
       return;
     }
 
@@ -191,7 +254,9 @@ export function attachPagefindSearch({
     } catch {
       if (seq !== querySeq) return;
       setStatus("搜索出错");
-      renderNotice("搜索时出现错误，请稍后重试。");
+      renderNotice("搜索时出现错误，请稍后重试。", [
+        createActionButton("重试搜索", () => runQuery(query)),
+      ]);
     }
   }
 
@@ -215,12 +280,12 @@ export function attachPagefindSearch({
         }
       })
       .catch(() => {
-        setStatus("未找到搜索索引");
-        renderNotice(DEV_NOTICE);
+        renderIndexLoadError("");
       });
   }
 
   input.addEventListener("input", () => {
+    notifyQueryChange(input.value);
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
       runQuery(input.value);
@@ -248,7 +313,7 @@ export function attachPagefindSearch({
     }
   });
 
-  const controller = { runQuery, warmIndex };
+  const controller = { runQuery, warmIndex, clearSearch };
   input.__raen0lSearchController = controller;
   return controller;
 }

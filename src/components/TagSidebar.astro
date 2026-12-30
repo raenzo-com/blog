@@ -5,9 +5,25 @@ interface Props {
   tags: TagSummary[];
   totalCount: number;
   activeTagSlug?: string;
+  maxVisible?: number;
 }
 
-const { tags, totalCount, activeTagSlug = "all" } = Astro.props;
+const { tags, totalCount, activeTagSlug = "all", maxVisible = 8 } = Astro.props;
+
+let visibleTags = tags.slice(0, maxVisible);
+if (
+  activeTagSlug !== "all" &&
+  !visibleTags.some((t) => t.slug === activeTagSlug)
+) {
+  const activeTag = tags.find((t) => t.slug === activeTagSlug);
+  if (activeTag) {
+    visibleTags = [
+      ...visibleTags.slice(0, Math.max(0, maxVisible - 1)),
+      activeTag,
+    ];
+  }
+}
+const hasMoreTags = tags.length > visibleTags.length;
 ---
 
 <aside
@@ -17,7 +33,7 @@ const { tags, totalCount, activeTagSlug = "all" } = Astro.props;
 >
   <div class="zed-subheader zed-border flex items-center justify-between border-b px-4 pb-2.5 lg:border-b-0 lg:px-5">
     <span>标签 · Tags</span>
-    <span class="text-[10px] opacity-70 lg:hidden">左右滑动</span>
+    <span class="text-muted-foreground text-[11px] lg:hidden">左右滑动</span>
   </div>
 
   <ul class="flex overflow-x-auto px-2 pt-2 text-sm lg:flex-col lg:px-0 lg:pt-1">
@@ -26,7 +42,7 @@ const { tags, totalCount, activeTagSlug = "all" } = Astro.props;
         href="/"
         aria-current={activeTagSlug === "all" ? "page" : undefined}
         class:list={[
-          "flex w-full items-center justify-between gap-2 border-b-2 px-3 py-2.5 text-left whitespace-nowrap transition-colors lg:border-b-0 lg:border-l-2 lg:px-5 lg:py-2",
+          "flex min-h-10 w-full items-center justify-between gap-2 border-b-2 px-3 py-2 text-left whitespace-nowrap transition-colors lg:min-h-0 lg:border-b-0 lg:border-l-2 lg:px-5 lg:py-2",
           activeTagSlug === "all"
             ? "border-primary bg-primary/8 text-primary font-medium"
             : "text-body hover:bg-primary/8 hover:text-primary border-transparent",
@@ -38,13 +54,13 @@ const { tags, totalCount, activeTagSlug = "all" } = Astro.props;
         </span>
       </a>
     </li>
-    {tags.map((tag) => (
+    {visibleTags.map((tag) => (
       <li class="shrink-0 lg:w-full">
         <a
           href={getTagUrl(tag.slug)}
           aria-current={activeTagSlug === tag.slug ? "page" : undefined}
           class:list={[
-            "flex w-full items-center justify-between gap-2 border-b-2 px-3 py-2.5 text-left whitespace-nowrap transition-colors lg:border-b-0 lg:border-l-2 lg:px-5 lg:py-2",
+            "flex min-h-10 w-full items-center justify-between gap-2 border-b-2 px-3 py-2 text-left whitespace-nowrap transition-colors lg:min-h-0 lg:border-b-0 lg:border-l-2 lg:px-5 lg:py-2",
             activeTagSlug === tag.slug
               ? "border-primary bg-primary/8 text-primary font-medium"
               : "text-body hover:bg-primary/8 hover:text-primary border-transparent",
@@ -57,5 +73,15 @@ const { tags, totalCount, activeTagSlug = "all" } = Astro.props;
         </a>
       </li>
     ))}
+    {hasMoreTags && (
+      <li class="shrink-0 lg:mt-1 lg:w-full">
+        <a
+          href="/tags/"
+          class="text-muted-foreground hover:text-primary flex min-h-10 w-full items-center justify-between gap-2 px-3 py-2 font-mono text-xs whitespace-nowrap transition-colors lg:min-h-0 lg:px-5 lg:py-2"
+        >
+          <span>全部标签 ({tags.length}) →</span>
+        </a>
+      </li>
+    )}
   </ul>
 </aside>

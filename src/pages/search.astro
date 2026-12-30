@@ -13,8 +13,7 @@ import { SITE } from "../lib/site";
 >
   <header class="relative px-4 py-8 lg:px-12 lg:py-12">
     <div class="flex flex-col gap-2">
-      <span class="zed-subheader">Search · 全文检索</span>
-      <h1 class="text-primary font-serif text-[1.875rem] leading-[1.25] font-semibold tracking-[0.01em]">
+      <h1 class="text-foreground font-serif text-[1.875rem] leading-[1.25] font-semibold tracking-[0.01em]">
         搜索文章
       </h1>
       <p class="text-body text-sm">
@@ -37,10 +36,20 @@ import { SITE } from "../lib/site";
           aria-expanded="false"
           aria-controls="inline-search-results"
           aria-label="搜索文章"
+          data-dev={import.meta.env.DEV ? "true" : "false"}
           placeholder="输入关键词，例如：排版、Catppuccin、Mermaid…"
           autocomplete="off"
           class="text-foreground placeholder:text-muted-foreground min-h-10 w-full bg-transparent text-base focus:outline-none sm:text-sm"
         />
+        <button
+          type="button"
+          data-inline-search-clear
+          hidden
+          aria-label="清空搜索关键词"
+          class="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer rounded-[2px] px-2 py-1 font-mono text-xs transition-colors"
+        >
+          清空
+        </button>
       </div>
 
       <div
@@ -65,6 +74,7 @@ import { SITE } from "../lib/site";
   interface SearchController {
     runQuery: (query: string) => Promise<void>;
     warmIndex: () => void;
+    clearSearch?: () => void;
   }
 
   interface SearchClientModule {
@@ -75,6 +85,8 @@ import { SITE } from "../lib/site";
       optionIdPrefix: string;
       maxResults: number;
       variant: "inline" | "modal";
+      isDev?: boolean;
+      onQueryChange?: (query: string) => void;
     }) => SearchController | null;
   }
 
@@ -84,10 +96,28 @@ import { SITE } from "../lib/site";
     ) as HTMLInputElement | null;
     const statusEl = document.getElementById("inline-search-status");
     const resultsEl = document.getElementById("inline-search-results");
+    const clearBtn = document.querySelector<HTMLButtonElement>(
+      "[data-inline-search-clear]",
+    );
     if (!input || !statusEl || !resultsEl || input.dataset.bound === "true") {
       return;
     }
     input.dataset.bound = "true";
+
+    const syncUrlAndClearBtn = (query: string) => {
+      if (clearBtn) clearBtn.hidden = !query;
+      const url = new URL(window.location.href);
+      if (query) {
+        url.searchParams.set("q", query);
+      } else {
+        url.searchParams.delete("q");
+      }
+      window.history.replaceState(
+        null,
+        "",
+        url.pathname + url.search + url.hash,
+      );
+    };
 
     try {
       const clientPath = "/assets/search-client.js";
@@ -101,13 +131,23 @@ import { SITE } from "../lib/site";
         optionIdPrefix: "inline-search-opt",
         maxResults: 20,
         variant: "inline",
+        isDev: input.dataset.dev === "true",
+        onQueryChange: syncUrlAndClearBtn,
       });
       if (!controller) return;
+
+      if (clearBtn && clearBtn.dataset.bound !== "true") {
+        clearBtn.dataset.bound = "true";
+        clearBtn.addEventListener("click", () => {
+          controller.clearSearch?.();
+        });
+      }
 
       const initialQ =
         new URLSearchParams(window.location.search).get("q") || "";
       if (initialQ) {
         input.value = initialQ;
+        if (clearBtn) clearBtn.hidden = false;
         await controller.runQuery(initialQ);
       } else {
         controller.warmIndex();

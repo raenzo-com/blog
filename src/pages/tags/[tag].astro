@@ -1,0 +1,80 @@
+---
+import { getCollection } from "astro:content";
+import { ArrowLeft } from "lucide-react";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PostRow from "../../components/PostRow.astro";
+import SectionDivider from "../../components/SectionDivider.astro";
+import TagSidebar from "../../components/TagSidebar.astro";
+import {
+  collectTags,
+  filterPostsByTagSlug,
+  getTagUrl,
+  getVisibleSortedPosts,
+} from "../../lib/posts";
+import { SITE } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const allPosts = getVisibleSortedPosts(await getCollection("posts"));
+  const tags = collectTags(allPosts);
+
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: {
+      tag,
+      allTags: tags,
+      totalCount: allPosts.length,
+      posts: filterPostsByTagSlug(allPosts, tag.slug),
+    },
+  }));
+}
+
+const { tag, allTags, totalCount, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`标签：${tag.label} · ${SITE.title}`}
+  description={`标签「${tag.label}」下的全部文章（共 ${posts.length} 篇）。`}
+  currentPath={getTagUrl(tag.slug)}
+>
+  <header class="relative px-4 py-8 lg:px-12 lg:py-12">
+    <div class="flex flex-col gap-3">
+      <div class="text-muted-foreground font-mono text-xs">
+        <a
+          href="/tags/"
+          class="hover:text-primary -my-1.5 inline-flex min-h-9 items-center gap-1 py-1.5 transition-colors"
+        >
+          <ArrowLeft className="size-3.5" strokeWidth={2} />
+          <span>全部标签</span>
+        </a>
+      </div>
+      <div class="flex flex-wrap items-baseline gap-3">
+        <h1 class="text-foreground font-serif text-[1.875rem] leading-[1.25] font-semibold tracking-[0.01em]">
+          {tag.label}
+        </h1>
+        <span class="zed-badge tabular-nums">{posts.length} 篇</span>
+      </div>
+    </div>
+  </header>
+
+  <SectionDivider />
+
+  <section
+    aria-label={`标签「${tag.label}」下的文章`}
+    class="relative grid w-full grid-cols-1 lg:grid-cols-5"
+  >
+    <TagSidebar
+      tags={allTags}
+      totalCount={totalCount}
+      activeTagSlug={tag.slug}
+    />
+
+    <div class="zed-border p-4 lg:col-span-4 lg:border-l lg:p-8">
+      <h2 class="sr-only">文章列表</h2>
+      <div class="divide-y divide-[var(--hairline)] space-y-0.5 lg:divide-y-0">
+        {posts.map((post) => (
+          <PostRow post={post} />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
