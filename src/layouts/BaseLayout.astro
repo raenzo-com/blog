@@ -165,6 +165,86 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
       })();
     </script>
 
+    <!-- Early inline navigation wait-cursor listener so links clicked before module hydration (e.g. Slow 3G / dev) still react immediately -->
+    <script is:inline>
+      (function () {
+        if (window.__raen0lNavLoading || window.__raen0lEarlyNavLoading) return;
+
+        const state = {
+          pendingHref: null,
+          cleanup: function () {
+            document.removeEventListener("click", onEarlyClick);
+          },
+        };
+
+        function onEarlyClick(event) {
+          if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
+          const t = event.target;
+          const el =
+            t instanceof Element
+              ? t
+              : t && t.parentElement
+                ? t.parentElement
+                : null;
+          const a = el ? el.closest("a[href]") : null;
+          if (
+            !a ||
+            a.hasAttribute("data-no-wait-cursor") ||
+            a.hasAttribute("download")
+          ) {
+            return;
+          }
+          const target = (a.target || a.getAttribute("target") || "")
+            .trim()
+            .toLowerCase();
+          if (target && target !== "_self") return;
+
+          const rawHref = (a.getAttribute("href") || "").trim();
+          if (!rawHref || rawHref.startsWith("#")) return;
+
+          let parsed;
+          try {
+            parsed = new URL(rawHref, window.location.href);
+          } catch {
+            return;
+          }
+          if (
+            (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+            parsed.origin !== window.location.origin
+          ) {
+            return;
+          }
+          if (
+            parsed.pathname === window.location.pathname &&
+            parsed.search === window.location.search &&
+            parsed.hash !== ""
+          ) {
+            return;
+          }
+
+          if (state.pendingHref === parsed.href) {
+            event.preventDefault();
+            return;
+          }
+          state.pendingHref = parsed.href;
+          document.documentElement.classList.add("loading-cursor");
+          if (document.body) document.body.classList.add("loading-cursor");
+        }
+
+        document.addEventListener("click", onEarlyClick);
+        window.__raen0lEarlyNavLoading = state;
+      })();
+    </script>
+
     <!-- Preload critical Noto Serif SC heading shards to minimize CLS -->
     {preloadFontShards.map((href) => (
       <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
@@ -231,5 +311,11 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
     </div>
 
     <Footer />
+
+    <script>
+      import { initNavigationLoading } from "../lib/navigation-loading";
+
+      initNavigationLoading();
+    </script>
   </body>
 </html>

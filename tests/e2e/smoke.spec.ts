@@ -551,3 +551,126 @@ test.describe("responsive layout and mobile navigation", () => {
     await expect(topDetails).toHaveAttribute("data-toc-state", "closed");
   });
 });
+
+test.describe("navigation loading cursor and duplicate-click guard", () => {
+  test("shows wait cursor during internal navigation, blocks duplicate clicks to the same link, and clears on load", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    let archiveRequestCount = 0;
+    await page.route("**/archives/", async (route) => {
+      archiveRequestCount += 1;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      await route.continue();
+    });
+
+    const clickResult = await page.evaluate(() => {
+      const link = document.querySelector<HTMLAnchorElement>(
+        'header nav[aria-label="主导航"] a[href="/archives/"]',
+      )!;
+      const firstClick = new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+      });
+      link.dispatchEvent(firstClick);
+
+      const whileLoading = {
+        firstPrevented: firstClick.defaultPrevented,
+        hasClass: document.documentElement.classList.contains("loading-cursor"),
+        rootCursor: getComputedStyle(document.documentElement).cursor,
+        linkCursor: getComputedStyle(link).cursor,
+      };
+
+      const secondClick = new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+      });
+      link.dispatchEvent(secondClick);
+
+      return {
+        ...whileLoading,
+        secondPrevented: secondClick.defaultPrevented,
+      };
+    });
+
+    expect(clickResult).toEqual({
+      firstPrevented: false,
+      hasClass: true,
+      rootCursor: "wait",
+      linkCursor: "wait",
+      secondPrevented: true,
+    });
+
+    await page.waitForURL("**/archives/");
+    await expect(page.locator("h1")).toContainText("归档");
+    expect(archiveRequestCount).toBe(1);
+
+    const afterNav = await page.evaluate(() => ({
+      hasClass: document.documentElement.classList.contains("loading-cursor"),
+      rootCursor: getComputedStyle(document.documentElement).cursor,
+    }));
+    expect(afterNav.hasClass).toBe(false);
+    expect(afterNav.rootCursor).not.toBe("wait");
+  });
+
+  test("ignores same-page hash links and clears wait cursor on Escape or pageshow", async ({
+    page,
+  }) => {
+    await page.goto(ARTICLE_PATH);
+
+    // Same-page hash link should never activate loading cursor
+    const firstHeadingAnchor = page
+      .locator("a[data-heading-copy-link]")
+      .first();
+    await firstHeadingAnchor.click();
+    expect(
+      await page.evaluate(() =>
+        document.documentElement.classList.contains("loading-cursor"),
+      ),
+    ).toBe(false);
+
+    // Opt-out and Escape / pageshow cleanup
+    await page.evaluate(() => {
+      window.__raen0lStartNavLoading?.("/archives/");
+    });
+    expect(
+      await page.evaluate(() =>
+        document.documentElement.classList.contains("loading-cursor"),
+      ),
+    ).toBe(true);
+
+    await page.keyboard.press("Escape");
+    expect(
+      await page.evaluate(() => ({
+        hasClass: document.documentElement.classList.contains("loading-cursor"),
+        hasProbe: Boolean(document.querySelector("[data-nav-loading-probe]")),
+      })),
+    ).toEqual({ hasClass: false, hasProbe: false });
+
+    await page.evaluate(() => {
+      window.__raen0lStartNavLoading?.("/archives/");
+      window.dispatchEvent(
+        new PageTransitionEvent("pageshow", { persisted: false }),
+      );
+    });
+    expect(
+      await page.evaluate(() =>
+        document.documentElement.classList.contains("loading-cursor"),
+      ),
+    ).toBe(true);
+
+    await page.evaluate(() => {
+      window.dispatchEvent(
+        new PageTransitionEvent("pageshow", { persisted: true }),
+      );
+    });
+    expect(
+      await page.evaluate(() =>
+        document.documentElement.classList.contains("loading-cursor"),
+      ),
+    ).toBe(false);
+  });
+});

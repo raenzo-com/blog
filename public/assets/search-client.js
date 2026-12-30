@@ -308,6 +308,12 @@ export function attachPagefindSearch({
         activeIndex >= 0 ? options[activeIndex] : options[0] || null;
       if (chosen && chosen.href) {
         e.preventDefault();
+        if (
+          typeof window.__raen0lStartNavLoading === "function" &&
+          !window.__raen0lStartNavLoading(chosen.href)
+        ) {
+          return;
+        }
         window.location.href = chosen.href;
       }
     }

@@ -423,6 +423,24 @@ a.zed-badge {
   font-weight: 500;
 }
 
+/* Global wait cursor during internal page navigation */
+.loading-cursor,
+.loading-cursor *,
+.loading-cursor *::before,
+.loading-cursor *::after,
+.loading-cursor ::backdrop {
+  cursor: wait !important;
+}
+
+.nav-loading-cursor-probe {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  cursor: wait !important;
+  background: transparent;
+  pointer-events: auto;
+}
+
 /* Intentional reduced-motion alternative (unlayered so it overrides component transitions above) */
 @media (prefers-reduced-motion: reduce) {
   html {
