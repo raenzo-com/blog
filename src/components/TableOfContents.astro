@@ -19,18 +19,18 @@ const tocItems = headings.filter(
     data-pagefind-ignore
     class="sticky top-24 hidden w-[240px] flex-none flex-col gap-2 xl:flex"
   >
-    <div class="zed-subheader flex items-center gap-1.5">
+    <div id="toc-rail-heading" class="zed-subheader flex items-center gap-1.5">
       <List className="text-primary size-3.5" strokeWidth={2} />
       <span>目录 · On This Page</span>
     </div>
-    <nav>
-      <ul class="zed-border ml-0.5 space-y-1.5 border-l pl-3.5">
+    <nav aria-labelledby="toc-rail-heading">
+      <ul class="zed-border ml-0.5 space-y-1 border-l pl-3.5">
         {tocItems.map((heading) => (
           <li class={heading.depth === 3 ? "pl-3" : ""}>
             <a
               href={`#${heading.slug}`}
               data-toc-link={heading.slug}
-              class="text-muted-foreground hover:text-primary block py-0.5 text-[0.8125rem] leading-[1.45] transition-colors"
+              class="text-muted-foreground hover:text-primary block py-1 text-[0.8125rem] leading-[1.45] transition-colors"
             >
               {heading.text}
             </a>
@@ -59,13 +59,13 @@ const tocItems = headings.filter(
         strokeWidth={2}
       />
     </summary>
-    <nav aria-label="文章目录" class="zed-border border-t px-4 py-3">
-      <ul class="space-y-1.5">
+    <nav aria-label="移动端文章目录" class="zed-border border-t px-4 py-2">
+      <ul class="space-y-0.5">
         {tocItems.map((heading) => (
           <li class={heading.depth === 3 ? "pl-4" : ""}>
             <a
               href={`#${heading.slug}`}
-              class="text-body hover:text-primary block text-sm leading-relaxed transition-colors"
+              class="text-body hover:text-primary block py-2 text-sm leading-snug transition-colors"
             >
               {heading.text}
             </a>
@@ -78,7 +78,7 @@ const tocItems = headings.filter(
 
 <style>
   a[data-toc-link][data-active="true"] {
-    color: var(--catppuccin-color-blue);
+    color: var(--brand-accent);
     font-weight: 500;
   }
 </style>

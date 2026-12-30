@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 @import "@catppuccin/tailwindcss/mocha.css";
 
 /* Two-branch dark variant: manual .mocha class OR system prefers-color-scheme:dark (unless .latte forced) */
@@ -11,10 +11,6 @@
       @slot;
     }
   }
-}
-
-@plugin "tailwindcss-heti" {
-  fonts: false;
 }
 
 /* ixiaocai-derived typography stacks */
@@ -52,7 +48,7 @@
   --color-secondary: var(--catppuccin-color-surface0);
   --color-secondary-foreground: var(--catppuccin-color-text);
   --color-muted: var(--catppuccin-color-surface0);
-  --color-muted-foreground: var(--catppuccin-color-subtext0);
+  --color-muted-foreground: var(--muted-fg);
   --color-accent: var(--brand-accent);
   --color-accent-foreground: var(--catppuccin-color-base);
   --color-destructive: var(--catppuccin-color-red);
@@ -71,8 +67,10 @@
     color-scheme: light;
     background-color: var(--catppuccin-color-base);
     color: var(--catppuccin-color-text);
-    --brand-accent: #2b742d;
+    --brand-accent: #266b28;
     --brand-lavender: #5457b8;
+    /* WCAG AA darkened Latte muted neutral: 5.21:1 on base, 4.85:1 on mantle */
+    --muted-fg: #60637a;
     --sh-alt: 6px 6px 0 color-mix(in oklab, var(--brand-accent) 8%, transparent);
     --card-inset: inset 0 -2px 0 0
       color-mix(in oklab, var(--catppuccin-color-surface0) 75%, transparent);
@@ -115,6 +113,7 @@
     color: var(--catppuccin-color-text);
     --brand-accent: #a6e3a1;
     --brand-lavender: #b4befe;
+    --muted-fg: var(--catppuccin-color-subtext0);
     /* Neutral dark surfaces & shadows so Mocha stays pure #1e1e2e without black-vs-blue patches */
     --sh-alt: 5px 5px 0
       color-mix(in oklab, var(--catppuccin-color-crust) 55%, transparent);
@@ -176,6 +175,7 @@
       --catppuccin-color-red: #f38ba8;
       --brand-accent: #a6e3a1;
       --brand-lavender: #b4befe;
+      --muted-fg: var(--catppuccin-color-subtext0);
       --sh-alt: 5px 5px 0
         color-mix(in oklab, var(--catppuccin-color-crust) 55%, transparent);
       --card-inset: inset 0 -2px 0 0
@@ -233,8 +233,28 @@
   }
 
   :focus-visible {
-    outline: 2px solid color-mix(in oklab, var(--brand-accent) 60%, transparent);
+    outline: 2px solid color-mix(in oklab, var(--brand-accent) 75%, transparent);
     outline-offset: 2px;
+  }
+
+  /* Intentional reduced-motion alternative: disable scroll/positional motion while keeping instant state cues */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .zed-card,
+    .zed-post-row,
+    .search-result-item {
+      transition-property: color, background-color, border-color;
+      transition-duration: 100ms;
+    }
+
+    [class*="group-hover:translate-"],
+    [class*="group-open:rotate-"] {
+      transition-property: color, opacity;
+      transform: none !important;
+    }
   }
 }
 
@@ -290,7 +310,7 @@
   line-height: 1.4;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--catppuccin-color-subtext0);
+  color: var(--muted-fg);
 }
 
 /* 6x6px blueprint corner diamond node */
@@ -347,13 +367,14 @@
   box-shadow: var(--sh-alt);
 }
 
-/* Sharp 2px badge chip */
+/* Sharp 2px badge chip (min-height so 200% text scaling never clips) */
 .zed-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  height: 19px;
-  padding-inline: 0.375rem;
+  min-height: 1.25rem;
+  padding-inline: 0.4375rem;
+  padding-block: 0.1875rem;
   border-radius: 2px;
   border: 1px solid
     color-mix(in oklab, var(--brand-accent) 28%, var(--hairline));
@@ -361,8 +382,20 @@
   color: var(--brand-accent);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
-  line-height: 1;
+  line-height: 1.15;
   white-space: nowrap;
+}
+
+a.zed-badge {
+  min-height: 2rem;
+  padding-inline: 0.625rem;
+}
+
+@media (min-width: 640px) {
+  a.zed-badge {
+    min-height: 1.625rem;
+    padding-inline: 0.5rem;
+  }
 }
 
 .zed-badge-neutral {
@@ -402,553 +435,4 @@
   border-radius: 2px;
   padding: 0 0.15em;
   font-weight: 500;
-}
-
-/* ============================================================================
-   Shiki Dual-Theme Synchronization (Catppuccin Latte / Mocha + System)
-   ============================================================================ */
-
-.astro-code,
-.astro-code span {
-  color: var(--shiki-light);
-  background-color: transparent !important;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.latte) .astro-code,
-  :root:not(.latte) .astro-code span {
-    color: var(--shiki-dark);
-  }
-}
-
-.mocha .astro-code,
-.mocha .astro-code span {
-  color: var(--shiki-dark);
-}
-
-.latte .astro-code,
-.latte .astro-code span {
-  color: var(--shiki-light);
-}
-
-/* ============================================================================
-   Pele Mermaid Catppuccin Variables & Figure Chrome
-   ============================================================================ */
-
-:where(:root, .latte, .mocha, .mermaid-figure) {
-  --pele-bg: var(--code-surface);
-  --pele-fg: var(--catppuccin-color-text);
-  --pele-muted: var(--catppuccin-color-subtext0);
-  --pele-line: var(--catppuccin-color-overlay2);
-  --pele-surface: var(--catppuccin-color-surface0);
-  --pele-surface-alt: var(--catppuccin-color-surface1);
-  --pele-border: var(--catppuccin-color-overlay1);
-  --pele-accent: var(--brand-accent);
-  --pele-critical: var(--catppuccin-color-red);
-  --pele-error: var(--catppuccin-color-red);
-  --pele-fg-on-light: #4c4f69;
-  --pele-fg-on-dark: #eff1f5;
-  --pele-font: var(--font-sans);
-  --pele-font-mono: var(--font-mono);
-  --pele-radius: 4px;
-  --pele-title-weight: 600;
-  --pele-heading-weight: 600;
-  --pele-bold-weight: 600;
-
-  --pele-series-1: var(--brand-accent);
-  --pele-series-2: var(--catppuccin-color-mauve);
-  --pele-series-3: var(--catppuccin-color-peach);
-  --pele-series-4: var(--catppuccin-color-green);
-  --pele-series-5: var(--catppuccin-color-sapphire);
-  --pele-series-6: var(--catppuccin-color-pink);
-  --pele-series-7: var(--catppuccin-color-yellow);
-  --pele-series-8: var(--catppuccin-color-teal);
-
-  --pele-zoom-top: 8px;
-  --pele-zoom-right: 8px;
-}
-
-.mermaid-figure {
-  margin-block: 1.5rem;
-  border: 1px solid var(--code-border);
-  border-radius: 4px;
-  background-color: var(--code-surface);
-  box-shadow: var(--sh-alt);
-  overflow: hidden;
-}
-
-.mermaid-stage {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 1.25rem 1rem;
-  overflow-x: auto;
-}
-
-.mermaid-stage svg.pele {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-.mermaid-meta-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 0.45rem 0.75rem;
-  border-top: 1px solid var(--hairline);
-  background-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-base) 50%,
-    var(--code-surface)
-  );
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--catppuccin-color-subtext0);
-}
-
-.mermaid-meta-label {
-  font-variant-numeric: tabular-nums;
-}
-
-.mermaid-source {
-  margin-left: auto;
-}
-
-.mermaid-source[open] {
-  width: 100%;
-  margin-left: 0;
-}
-
-.mermaid-source-summary {
-  cursor: pointer;
-  user-select: none;
-  color: var(--brand-accent);
-  list-style: none;
-  text-align: right;
-}
-
-.mermaid-source-summary::-webkit-details-marker {
-  display: none;
-}
-
-.mermaid-source-summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.mermaid-source-pre {
-  margin-top: 0.5rem;
-  padding: 0.75rem;
-  border-radius: 3px;
-  border: 1px solid var(--hairline);
-  background-color: var(--catppuccin-color-base);
-  color: var(--catppuccin-color-text);
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1.55;
-  text-align: left;
-}
-
-/* ============================================================================
-   Heti + Zed-Style Article Body Overrides (Scoped strictly to .article-body.heti)
-   ============================================================================ */
-
-.article-body.heti {
-  max-width: none;
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.72;
-  color: var(--catppuccin-color-text);
-  letter-spacing: 0.015em;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Headings: Zed article scale + Noto Serif SC 600 + subtle CJK tracking */
-.article-body.heti h1,
-.article-body.heti h2,
-.article-body.heti h3,
-.article-body.heti h4,
-.article-body.heti h5,
-.article-body.heti h6 {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  color: var(--catppuccin-color-text);
-  letter-spacing: 0.01em;
-  text-wrap: balance;
-  scroll-margin-top: 5.5rem;
-}
-
-.article-body.heti h2 {
-  position: relative;
-  font-size: 1.6rem; /* 25.6px */
-  line-height: 1.3;
-  margin-block-start: 2.5rem;
-  margin-block-end: 1rem;
-  padding-bottom: 0.55rem;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.article-body.heti h3 {
-  position: relative;
-  font-size: 1.1875rem; /* 19px */
-  line-height: 1.35;
-  margin-block-start: 1.85rem;
-  margin-block-end: 0.75rem;
-}
-
-.article-body.heti h4 {
-  font-size: 1.03125rem;
-  line-height: 1.4;
-  margin-block-start: 1.4rem;
-  margin-block-end: 0.5rem;
-}
-
-/* Hover anchor links injected on article H2/H3 */
-.article-body.heti .heading-anchor {
-  position: absolute;
-  left: -1.65rem;
-  top: 0.15em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 3px;
-  border: 1px solid transparent;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--brand-accent);
-  text-decoration: none;
-  opacity: 0;
-  transition:
-    opacity 120ms ease,
-    border-color 120ms ease,
-    background-color 120ms ease;
-}
-
-.article-body.heti :is(h2, h3):hover .heading-anchor,
-.article-body.heti .heading-anchor:focus-visible {
-  opacity: 1;
-  border-color: color-mix(in oklab, var(--brand-accent) 30%, transparent);
-  background-color: color-mix(in oklab, var(--brand-accent) 8%, transparent);
-}
-
-@media (max-width: 1023px) {
-  .article-body.heti .heading-anchor {
-    position: static;
-    margin-left: 0.35rem;
-    opacity: 0.45;
-    vertical-align: middle;
-  }
-}
-
-/* Paragraphs: justified for zh-CN, comfortable rhythm */
-.article-body.heti p {
-  margin-block-start: 0;
-  margin-block-end: 1.15rem;
-  text-align: justify;
-  text-justify: inter-ideograph;
-}
-
-@media (max-width: 480px) {
-  /* Prevent rivers on very narrow phones */
-  .article-body.heti p {
-    text-align: left;
-  }
-}
-
-.article-body.heti :is(pre, code, table, [lang="en"]) {
-  text-align: left;
-  letter-spacing: 0;
-}
-
-/* Links: Zed accent underline style */
-.article-body.heti a:not(.heading-anchor) {
-  color: var(--brand-accent);
-  text-decoration: underline;
-  text-decoration-color: color-mix(
-    in oklab,
-    var(--brand-accent) 30%,
-    transparent
-  );
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  border-bottom: 0;
-  padding-bottom: 0;
-  transition:
-    text-decoration-color 140ms ease,
-    color 140ms ease;
-}
-
-.article-body.heti a:not(.heading-anchor):hover {
-  text-decoration-color: color-mix(
-    in oklab,
-    var(--brand-accent) 88%,
-    transparent
-  );
-  border-bottom: 0;
-}
-
-/* Quotes: Simplified Chinese GB/T 15834-2011 preset ("cn") */
-.article-body.heti q {
-  quotes: "“" "”" "‘" "’";
-}
-
-/* Blockquote: Zed left border + LXGW WenKai GB, NO grey background box */
-.article-body.heti blockquote {
-  font-family: var(--font-lxgw);
-  margin-block: 1.35rem;
-  margin-inline: 0;
-  padding-block: 0.25rem;
-  padding-inline-start: 1.125rem;
-  padding-inline-end: 0.25rem;
-  background-color: transparent;
-  border-left: 2px solid
-    color-mix(in oklab, var(--brand-accent) 50%, var(--hairline-strong));
-  color: var(--catppuccin-color-subtext1);
-  font-style: normal;
-  letter-spacing: 0.01em;
-}
-
-.article-body.heti blockquote p:last-child {
-  margin-block-end: 0;
-}
-
-/* Inline code: single spacing (overrides Heti's 0.25em margin) */
-.article-body.heti :not(pre) > code {
-  font-family: var(--font-mono);
-  font-size: 0.875em;
-  margin-inline: 0.15em;
-  padding: 0.12em 0.36em;
-  border-radius: 2px;
-  background-color: var(--inline-code-bg);
-  color: var(--catppuccin-color-text);
-  overflow-wrap: break-word;
-}
-
-.article-body.heti a > code {
-  color: var(--brand-accent);
-}
-
-/* Code blocks: Zed blueprint frame + Catppuccin surface + Maple Mono 13.5px */
-.article-body.heti .code-block-shell {
-  position: relative;
-  margin-block: 1.5rem;
-  border-radius: 4px;
-  border: 1px solid var(--code-border);
-  background-color: var(--code-surface);
-  box-shadow: var(--sh-alt);
-  overflow: hidden;
-}
-
-.article-body.heti .code-block-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.35rem 0.75rem;
-  border-bottom: 1px solid var(--hairline);
-  background-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-base) 50%,
-    var(--code-surface)
-  );
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--catppuccin-color-subtext0);
-}
-
-.article-body.heti .code-copy-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  height: 22px;
-  padding-inline: 0.45rem;
-  border-radius: 2px;
-  border: 1px solid var(--hairline-strong);
-  background-color: var(--catppuccin-color-base);
-  color: var(--catppuccin-color-subtext1);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  text-transform: none;
-  letter-spacing: 0;
-  cursor: pointer;
-  transition:
-    border-color 120ms ease,
-    color 120ms ease,
-    background-color 120ms ease;
-}
-
-.article-body.heti .code-copy-btn:hover {
-  border-color: color-mix(in oklab, var(--brand-accent) 50%, transparent);
-  color: var(--brand-accent);
-}
-
-.article-body.heti pre.astro-code {
-  margin: 0;
-  padding: 0.9rem 1rem;
-  border-radius: 0;
-  background-color: transparent !important;
-  font-family: var(--font-mono);
-  font-size: 0.84375rem; /* 13.5px — readable for CJK comments with Maple Mono 1:2 */
-  line-height: 1.65;
-  overflow-x: auto;
-  font-variant-ligatures: contextual;
-}
-
-.article-body.heti pre.astro-code code {
-  font-family: var(--font-mono);
-  font-size: inherit;
-  margin: 0;
-  padding: 0;
-  background: transparent;
-}
-
-/* Lists */
-.article-body.heti :is(ul, ol) {
-  margin-block-start: 0.5rem;
-  margin-block-end: 1.15rem;
-  padding-inline-start: 1.5rem;
-}
-
-.article-body.heti li {
-  margin-block-end: 0.45rem;
-}
-
-.article-body.heti li::marker {
-  color: var(--catppuccin-color-subtext0);
-}
-
-/* Tables: Catppuccin borders and quiet header */
-.article-body.heti table {
-  width: 100%;
-  margin-block: 1.5rem;
-  border-collapse: collapse;
-  font-size: 0.9125rem;
-  line-height: 1.55;
-  table-layout: auto;
-}
-
-.article-body.heti th,
-.article-body.heti td {
-  border: 1px solid var(--hairline-strong);
-  padding: 0.55rem 0.75rem;
-}
-
-.article-body.heti th {
-  background-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-mantle) 85%,
-    transparent
-  );
-  font-weight: 600;
-  color: var(--catppuccin-color-text);
-}
-
-/* Figures & captions (LXGW WenKai GB) */
-.article-body.heti figure:not(.mermaid-figure) {
-  margin-block: 1.5rem;
-  border: 1px solid var(--hairline-strong);
-  border-radius: 4px;
-  overflow: hidden;
-  background-color: var(--card-surface);
-  box-shadow: 2px 2px 0 color-mix(in oklab, var(--brand-accent) 8%, transparent);
-}
-
-.article-body.heti figure:not(.mermaid-figure) img,
-.article-body.heti figure:not(.mermaid-figure) svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.mocha .article-body.heti figure:not(.mermaid-figure) img,
-.mocha .article-body.heti figure:not(.mermaid-figure) svg {
-  filter: brightness(0.9) contrast(1.02);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(.latte) .article-body.heti figure:not(.mermaid-figure) img,
-  :root:not(.latte) .article-body.heti figure:not(.mermaid-figure) svg {
-    filter: brightness(0.9) contrast(1.02);
-  }
-}
-
-.article-body.heti figcaption {
-  font-family: var(--font-lxgw);
-  font-size: 0.84375rem;
-  line-height: 1.55;
-  color: var(--catppuccin-color-subtext0);
-  padding: 0.6rem 0.85rem;
-  border-top: 1px solid var(--hairline);
-  background-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-mantle) 60%,
-    transparent
-  );
-  text-align: left;
-}
-
-/* Mark, HR, Footnotes: Catppuccin tokens replacing Heti neutrals */
-.article-body.heti mark {
-  background-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-yellow) 26%,
-    transparent
-  );
-  color: var(--catppuccin-color-text);
-  padding: 0.05em 0.25em;
-  border-radius: 2px;
-}
-
-.article-body.heti hr {
-  height: 1px;
-  width: 100%;
-  margin-block: 2rem;
-  border: 0;
-  background-color: var(--hairline);
-}
-
-.article-body.heti sup:target,
-.article-body.heti li[id^="user-content-fn-"]:target {
-  background-color: color-mix(in oklab, var(--brand-accent) 16%, transparent);
-  border-radius: 2px;
-}
-
-.article-body.heti .footnotes,
-.article-body.heti section[data-footnotes] {
-  margin-top: 2.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px dashed var(--hairline-strong);
-  font-size: 0.84375rem;
-  color: var(--catppuccin-color-subtext1);
-}
-
-.article-body.heti .footnotes h2,
-.article-body.heti section[data-footnotes] h2 {
-  font-size: 0.875rem;
-  font-family: var(--font-mono);
-  border-bottom: 0;
-  margin-block: 0 0.75rem;
-  padding-bottom: 0;
-  color: var(--catppuccin-color-subtext0);
-}
-
-.article-body.heti a[data-footnote-backref] {
-  font-family: var(--font-sans-no-emoji);
-  text-decoration: none;
-  margin-left: 0.25rem;
-}
-
-/* Heti spacing custom elements */
-.article-body.heti heti-spacing {
-  display: inline;
-  letter-spacing: 0;
 }

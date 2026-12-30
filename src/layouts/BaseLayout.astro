@@ -189,6 +189,13 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
     <slot name="head" />
   </head>
   <body class="bg-background text-foreground flex min-h-screen flex-col antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-[4px] focus:border focus:border-primary focus:bg-background focus:px-3.5 focus:py-2 focus:text-sm focus:font-medium focus:text-primary focus:shadow-md"
+    >
+      跳至正文
+    </a>
+
     <Header currentPath={currentPath} />
 
     <!-- Outer Zed-style shell: symmetrical CSS Grid rails flanking the centered 1120px container -->
@@ -199,7 +206,11 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
       </div>
 
       <!-- Main centered container -->
-      <main class="zed-container zed-border bg-background relative border-x">
+      <main
+        id="main-content"
+        tabindex="-1"
+        class="zed-container zed-border bg-background relative border-x focus:outline-none"
+      >
         <slot />
       </main>
 

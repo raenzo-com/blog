@@ -25,12 +25,12 @@ function isActive(href: string): boolean {
 
 <header
   data-pagefind-ignore
-  class="zed-border bg-background/95 sticky top-0 z-50 h-[57px] w-full shrink-0 border-b backdrop-blur-[2px]"
+  class="zed-border bg-background/95 sticky top-0 z-50 min-h-[57px] w-full shrink-0 border-b backdrop-blur-[2px]"
 >
-  <div class="zed-shell-grid relative h-full">
+  <div class="zed-shell-grid relative min-h-[57px]">
     <div aria-hidden="true" class="hidden md:block"></div>
 
-    <div class="zed-container zed-border relative flex h-full items-center justify-between gap-3 border-x px-4 lg:px-8">
+    <div class="zed-container zed-border relative flex min-h-[57px] flex-wrap items-center justify-between gap-x-2 gap-y-2 border-x px-3 py-2 sm:px-4 lg:flex-nowrap lg:px-8">
       <!-- Corner blueprint diamonds on header bottom edge -->
       <span
         aria-hidden="true"
@@ -42,21 +42,24 @@ function isActive(href: string): boolean {
       ></span>
 
       <!-- Left: brand + primary nav -->
-      <div class="flex min-w-0 items-center gap-5">
+      <div class="flex min-w-0 items-center gap-4 lg:gap-5">
         <a
           href="/"
-          class="inline-flex shrink-0 items-center transition-opacity hover:opacity-90"
+          class="inline-flex min-h-9 shrink-0 items-center transition-opacity hover:opacity-90 lg:min-h-8"
         >
           <BrandMark />
         </a>
 
-        <nav aria-label="主导航" class="hidden items-center gap-1 lg:flex">
+        <nav
+          aria-label="主导航"
+          class="hidden flex-wrap items-center gap-1 lg:flex"
+        >
           {navItems.map((item) => (
             <a
               href={item.href}
               aria-current={isActive(item.href) ? "page" : undefined}
               class:list={[
-                "inline-flex h-8 items-center rounded-[4px] border px-2.5 text-sm tracking-tight transition-colors",
+                "inline-flex min-h-8 items-center rounded-[4px] border px-2.5 py-1 text-sm tracking-tight transition-colors",
                 isActive(item.href)
                   ? "border-primary/30 bg-primary/8 text-primary font-medium"
                   : "text-body hover:bg-muted/60 hover:text-foreground border-transparent hover:border-[var(--hairline-strong)]",
@@ -69,16 +72,16 @@ function isActive(href: string): boolean {
       </div>
 
       <!-- Right: Zed-style search trigger + 3-state Catppuccin theme toggle + mobile menu -->
-      <div class="flex items-center gap-2">
+      <div class="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           data-search-trigger
           aria-label="搜索文章（快捷键 Command+K 或 Ctrl+K）"
-          class="zed-border-strong bg-background text-muted-foreground hover:border-primary/45 hover:bg-muted/50 hover:text-foreground inline-flex h-8 cursor-pointer items-center gap-2 rounded-[4px] border px-2.5 text-[13px] transition-colors"
+          class="zed-border-strong bg-background text-muted-foreground hover:border-primary/45 hover:bg-muted/50 hover:text-foreground inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center gap-2 rounded-[4px] border px-2 text-[13px] transition-colors sm:min-h-8 sm:min-w-0 sm:px-2.5"
         >
           <Search className="text-primary size-3.5 shrink-0" strokeWidth={2} />
           <span class="hidden sm:inline">搜索文章</span>
-          <kbd class="zed-border-strong bg-background text-muted-foreground hidden h-5 items-center rounded-[2px] border px-1.5 font-mono text-[11px] leading-none sm:inline-flex">
+          <kbd class="zed-border-strong bg-background text-muted-foreground hidden min-h-5 items-center rounded-[2px] border px-1.5 font-mono text-[11px] leading-none sm:inline-flex">
             ⌘K
           </kbd>
         </button>
@@ -88,7 +91,7 @@ function isActive(href: string): boolean {
           role="group"
           aria-label="主题切换"
           data-theme-switcher
-          class="zed-border-strong bg-background inline-flex h-8 items-center rounded-[4px] border p-0.5"
+          class="zed-border-strong bg-background inline-flex min-h-9 items-center gap-0.5 rounded-[4px] border p-0.5 sm:min-h-8"
         >
           <button
             type="button"
@@ -96,7 +99,7 @@ function isActive(href: string): boolean {
             aria-label="跟随系统主题"
             aria-pressed="true"
             title="跟随系统"
-            class="theme-opt text-muted-foreground hover:text-foreground inline-flex size-6.5 cursor-pointer items-center justify-center rounded-[2px] transition-colors"
+            class="theme-opt text-muted-foreground hover:text-foreground inline-flex size-8 cursor-pointer items-center justify-center rounded-[2px] transition-colors sm:size-7"
           >
             <Monitor className="size-3.5" strokeWidth={1.9} />
           </button>
@@ -106,7 +109,7 @@ function isActive(href: string): boolean {
             aria-label="切换为浅色主题 Catppuccin Latte"
             aria-pressed="false"
             title="Latte（浅色）"
-            class="theme-opt text-muted-foreground hover:text-foreground inline-flex size-6.5 cursor-pointer items-center justify-center rounded-[2px] transition-colors"
+            class="theme-opt text-muted-foreground hover:text-foreground inline-flex size-8 cursor-pointer items-center justify-center rounded-[2px] transition-colors sm:size-7"
           >
             <Sun className="size-3.5" strokeWidth={1.9} />
           </button>
@@ -116,7 +119,7 @@ function isActive(href: string): boolean {
             aria-label="切换为深色主题 Catppuccin Mocha"
             aria-pressed="false"
             title="Mocha（深色）"
-            class="theme-opt text-muted-foreground hover:text-foreground inline-flex size-6.5 cursor-pointer items-center justify-center rounded-[2px] transition-colors"
+            class="theme-opt text-muted-foreground hover:text-foreground inline-flex size-8 cursor-pointer items-center justify-center rounded-[2px] transition-colors sm:size-7"
           >
             <Moon className="size-3.5" strokeWidth={1.9} />
           </button>
@@ -129,7 +132,7 @@ function isActive(href: string): boolean {
           aria-expanded="false"
           aria-controls="mobile-nav-drawer"
           aria-label="展开导航菜单"
-          class="zed-border-strong bg-background text-foreground hover:border-primary/45 inline-flex size-8 cursor-pointer items-center justify-center rounded-[4px] border lg:hidden"
+          class="zed-border-strong bg-background text-foreground hover:border-primary/45 inline-flex size-9 cursor-pointer items-center justify-center rounded-[4px] border lg:hidden"
         >
           <Menu className="size-4" strokeWidth={2} />
         </button>
@@ -151,7 +154,7 @@ function isActive(href: string): boolean {
           href={item.href}
           aria-current={isActive(item.href) ? "page" : undefined}
           class:list={[
-            "rounded-[4px] px-3 py-2 text-sm transition-colors",
+            "flex min-h-11 items-center rounded-[4px] px-3 py-2 text-sm transition-colors",
             isActive(item.href)
               ? "bg-primary/10 text-primary font-medium"
               : "text-body hover:bg-muted/70 hover:text-foreground",
@@ -162,7 +165,7 @@ function isActive(href: string): boolean {
       ))}
       <a
         href="/search/"
-        class="text-body hover:bg-muted/70 hover:text-foreground rounded-[4px] px-3 py-2 text-sm transition-colors"
+        class="text-body hover:bg-muted/70 hover:text-foreground flex min-h-11 items-center rounded-[4px] px-3 py-2 text-sm transition-colors"
       >
         搜索
       </a>
@@ -170,14 +173,14 @@ function isActive(href: string): boolean {
   </div>
 </header>
 
-<!-- Accessible Pagefind Search Modal (lazy-loaded on first open) -->
+<!-- Accessible Pagefind Search Modal (controller & Pagefind lazy-loaded on first open) -->
 <dialog
   id="site-search-dialog"
   aria-label="站内搜索"
   data-pagefind-ignore
   class="zed-border-strong bg-background text-foreground zed-shadow-alt fixed inset-0 m-auto w-[min(92vw,600px)] rounded-[4px] border p-0 backdrop:bg-black/45"
 >
-  <div class="zed-border flex items-center gap-2.5 border-b px-3.5 py-2.5">
+  <div class="zed-border focus-within:ring-ring/65 flex items-center gap-2.5 border-b px-3.5 py-2 focus-within:ring-2 focus-within:ring-inset">
     <Search className="text-primary size-4 shrink-0" strokeWidth={2} />
     <input
       id="site-search-input"
@@ -189,15 +192,15 @@ function isActive(href: string): boolean {
       aria-label="输入关键词搜索文章"
       placeholder="搜索文章标题、正文或关键词…"
       autocomplete="off"
-      class="text-foreground placeholder:text-muted-foreground w-full bg-transparent text-sm focus:outline-none"
+      class="text-foreground placeholder:text-muted-foreground min-h-10 w-full bg-transparent text-base focus:outline-none sm:text-sm"
     />
     <button
       type="button"
       data-search-close
       aria-label="关闭搜索弹窗"
-      class="zed-border-strong text-muted-foreground hover:text-foreground inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[2px] border"
+      class="zed-border-strong text-muted-foreground hover:text-foreground inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border"
     >
-      <X className="size-3.5" strokeWidth={2} />
+      <X className="size-4" strokeWidth={2} />
     </button>
   </div>
 
@@ -230,12 +233,8 @@ function isActive(href: string): boolean {
 
 <style>
   [data-theme-switcher] .theme-opt[aria-pressed="true"] {
-    background-color: color-mix(
-      in oklab,
-      var(--catppuccin-color-blue) 14%,
-      transparent
-    );
-    color: var(--catppuccin-color-blue);
+    background-color: color-mix(in oklab, var(--brand-accent) 14%, transparent);
+    color: var(--brand-accent);
   }
 </style>
 
@@ -256,22 +255,17 @@ function isActive(href: string): boolean {
       });
     }
 
-    let pagefindPromise = null;
-    function loadPagefind() {
-      if (!pagefindPromise) {
-        pagefindPromise = (async function () {
-          try {
-            const path = "/pagefind/pagefind.js";
-            const mod = await import(path);
-            if (mod.init) await mod.init();
-            return mod;
-          } catch (err) {
-            pagefindPromise = null;
+    let searchModulePromise = null;
+    function loadSearchClient() {
+      if (!searchModulePromise) {
+        searchModulePromise = import("/assets/search-client.js").catch(
+          function (err) {
+            searchModulePromise = null;
             throw err;
-          }
-        })();
+          },
+        );
       }
-      return pagefindPromise;
+      return searchModulePromise;
     }
 
     function bindHeaderInteractions() {
@@ -300,12 +294,48 @@ function isActive(href: string): boolean {
 
       const mobileBtn = document.querySelector("[data-mobile-menu-toggle]");
       const drawer = document.getElementById("mobile-nav-drawer");
+      const headerEl = mobileBtn ? mobileBtn.closest("header") : null;
+
+      function setDrawerOpen(open, restoreFocus) {
+        if (!mobileBtn || !drawer) return;
+        mobileBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        mobileBtn.setAttribute(
+          "aria-label",
+          open ? "收起导航菜单" : "展开导航菜单",
+        );
+        drawer.hidden = !open;
+        if (!open && restoreFocus) {
+          mobileBtn.focus();
+        }
+      }
+
       if (mobileBtn && drawer && mobileBtn.dataset.bound !== "true") {
         mobileBtn.dataset.bound = "true";
         mobileBtn.addEventListener("click", function () {
           const expanded = mobileBtn.getAttribute("aria-expanded") === "true";
-          mobileBtn.setAttribute("aria-expanded", expanded ? "false" : "true");
-          drawer.hidden = expanded;
+          setDrawerOpen(!expanded, false);
+        });
+      }
+
+      if (!window.__raen0lDrawerGlobalBound) {
+        window.__raen0lDrawerGlobalBound = true;
+        document.addEventListener("keydown", function (e) {
+          const curDrawer = document.getElementById("mobile-nav-drawer");
+          if (e.key === "Escape" && curDrawer && !curDrawer.hidden) {
+            e.preventDefault();
+            setDrawerOpen(false, true);
+          }
+        });
+        document.addEventListener("click", function (e) {
+          const curDrawer = document.getElementById("mobile-nav-drawer");
+          if (
+            curDrawer &&
+            !curDrawer.hidden &&
+            headerEl &&
+            !headerEl.contains(e.target)
+          ) {
+            setDrawerOpen(false, false);
+          }
         });
       }
 
@@ -314,188 +344,41 @@ function isActive(href: string): boolean {
       const resultsEl = document.getElementById("site-search-results");
       const statusText = document.querySelector("[data-search-status-text]");
       let lastTrigger = null;
-      let activeIndex = -1;
-      let debounceTimer = null;
-      let querySeq = 0;
 
-      function setStatus(text) {
-        if (statusText) statusText.textContent = text;
-      }
-
-      function updateActiveOption(nextIndex) {
-        if (!resultsEl || !input) return;
-        const options = Array.from(
-          resultsEl.querySelectorAll('[role="option"]'),
-        );
-        if (options.length === 0) {
-          activeIndex = -1;
-          input.removeAttribute("aria-activedescendant");
-          return;
-        }
-        if (nextIndex < 0) nextIndex = options.length - 1;
-        if (nextIndex >= options.length) nextIndex = 0;
-        activeIndex = nextIndex;
-        options.forEach(function (opt, idx) {
-          const selected = idx === activeIndex;
-          opt.setAttribute("aria-selected", selected ? "true" : "false");
-          if (selected) {
-            input.setAttribute("aria-activedescendant", opt.id);
-            opt.scrollIntoView({ block: "nearest" });
-          }
-        });
-      }
-
-      function renderMessage(message) {
-        if (!resultsEl || !input) return;
-        resultsEl.textContent = "";
-        input.setAttribute("aria-expanded", "false");
-        input.removeAttribute("aria-activedescendant");
-        activeIndex = -1;
-        const p = document.createElement("p");
-        p.className = "px-3 py-6 text-center text-sm text-muted-foreground";
-        p.textContent = message;
-        resultsEl.appendChild(p);
-      }
-
-      function renderItems(items, query) {
-        if (!resultsEl || !input) return;
-        resultsEl.textContent = "";
-        activeIndex = -1;
-        input.removeAttribute("aria-activedescendant");
-
-        if (items.length === 0) {
-          setStatus("0 条结果");
-          renderMessage("没有找到与「" + query + "」匹配的文章。");
-          return;
-        }
-
-        setStatus("找到 " + items.length + " 篇文章");
-        input.setAttribute("aria-expanded", "true");
-
-        items.forEach(function (item, idx) {
-          const link = document.createElement("a");
-          link.href = item.url;
-          link.id = "site-search-opt-" + idx;
-          link.setAttribute("role", "option");
-          link.setAttribute("aria-selected", "false");
-          link.className = "search-result-item";
-
-          const titleEl = document.createElement("div");
-          titleEl.className =
-            "font-serif text-[0.9375rem] font-semibold text-foreground";
-          titleEl.textContent =
-            (item.meta && item.meta.title) || item.url || "无标题";
-
-          const excerptEl = document.createElement("p");
-          excerptEl.className =
-            "search-result-excerpt mt-1 text-xs leading-relaxed text-body line-clamp-2";
-          if (item.excerpt) {
-            excerptEl.innerHTML = item.excerpt;
-          } else if (item.meta && item.meta.description) {
-            excerptEl.textContent = item.meta.description;
-          }
-
-          const metaRow = document.createElement("div");
-          metaRow.className =
-            "mt-1.5 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted-foreground";
-          if (item.meta && item.meta.date) {
-            const dateSpan = document.createElement("span");
-            dateSpan.textContent = item.meta.date;
-            metaRow.appendChild(dateSpan);
-          }
-          if (item.meta && item.meta.tags) {
-            item.meta.tags
-              .split("||")
-              .map(function (t) {
-                return t.trim();
-              })
-              .filter(Boolean)
-              .forEach(function (tag) {
-                const chip = document.createElement("span");
-                chip.className = "zed-badge zed-badge-neutral";
-                chip.textContent = tag;
-                metaRow.appendChild(chip);
-              });
-          }
-
-          link.appendChild(titleEl);
-          link.appendChild(excerptEl);
-          if (metaRow.childNodes.length > 0) link.appendChild(metaRow);
-          resultsEl.appendChild(link);
-        });
-      }
-
-      async function runSearch(rawQuery) {
-        const query = (rawQuery || "").trim();
-        const seq = ++querySeq;
-        if (!query) {
-          setStatus("输入关键词开始搜索");
-          renderMessage("输入关键词以搜索已发布的文章。");
-          return;
-        }
-
-        setStatus("搜索中…");
-        let pf;
-        try {
-          pf = await loadPagefind();
-        } catch {
-          if (seq !== querySeq) return;
-          setStatus("未找到搜索索引");
-          renderMessage(
-            "当前为开发模式或尚未生成 Pagefind 索引，请先构建站点（npm run build）后再试。",
-          );
-          return;
-        }
-
-        if (seq !== querySeq) return;
-        try {
-          const search = await pf.search(query);
-          if (seq !== querySeq) return;
-          const top = search.results.slice(0, 10);
-          const loaded = await Promise.all(
-            top.map(function (r) {
-              return r.data();
-            }),
-          );
-          if (seq !== querySeq) return;
-          renderItems(loaded, query);
-        } catch {
-          if (seq !== querySeq) return;
-          setStatus("搜索出错");
-          renderMessage("搜索时出现错误，请稍后重试。");
-        }
-      }
-
-      function openSearch(triggerEl) {
-        if (!dialog || dialog.open) return;
-        lastTrigger = triggerEl || document.activeElement;
-        dialog.showModal();
-        if (input) {
-          input.focus();
-          if (input.value.trim()) {
-            runSearch(input.value);
-          } else {
-            setStatus("正在准备搜索索引…");
-            renderMessage("输入关键词以搜索已发布的文章。");
-            loadPagefind()
-              .then(function () {
-                if (input && !input.value.trim()) {
-                  setStatus("输入关键词开始搜索");
-                }
-              })
-              .catch(function () {
-                setStatus("未找到搜索索引");
-                renderMessage(
-                  "当前为开发模式或尚未生成 Pagefind 索引，请先构建站点（npm run build）后再试。",
-                );
-              });
-          }
+      function restoreFocus() {
+        if (lastTrigger && typeof lastTrigger.focus === "function") {
+          lastTrigger.focus();
         }
       }
 
       function closeSearch() {
         if (!dialog || !dialog.open) return;
         dialog.close();
+        restoreFocus();
+      }
+
+      function openSearch(triggerEl) {
+        if (!dialog || dialog.open) return;
+        lastTrigger = triggerEl || document.activeElement;
+        dialog.showModal();
+        if (input) input.focus();
+
+        loadSearchClient()
+          .then(function (mod) {
+            const controller = mod.attachPagefindSearch({
+              input: input,
+              resultsEl: resultsEl,
+              statusEl: statusText,
+              optionIdPrefix: "site-search-opt",
+              maxResults: 10,
+              variant: "modal",
+              onEscape: closeSearch,
+            });
+            if (controller) controller.warmIndex();
+          })
+          .catch(function () {
+            if (statusText) statusText.textContent = "搜索脚本加载失败";
+          });
       }
 
       document
@@ -519,43 +402,7 @@ function isActive(href: string): boolean {
         dialog.addEventListener("click", function (e) {
           if (e.target === dialog) closeSearch();
         });
-        dialog.addEventListener("close", function () {
-          if (lastTrigger && typeof lastTrigger.focus === "function") {
-            lastTrigger.focus();
-          }
-        });
-      }
-
-      if (input && input.dataset.bound !== "true") {
-        input.dataset.bound = "true";
-        input.addEventListener("input", function () {
-          if (debounceTimer) clearTimeout(debounceTimer);
-          debounceTimer = setTimeout(function () {
-            runSearch(input.value);
-          }, 150);
-        });
-        input.addEventListener("keydown", function (e) {
-          if (e.key === "Escape") {
-            e.preventDefault();
-            closeSearch();
-          } else if (e.key === "ArrowDown") {
-            e.preventDefault();
-            updateActiveOption(activeIndex + 1);
-          } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            updateActiveOption(activeIndex - 1);
-          } else if (e.key === "Enter") {
-            const options = resultsEl
-              ? Array.from(resultsEl.querySelectorAll('[role="option"]'))
-              : [];
-            const chosen =
-              activeIndex >= 0 ? options[activeIndex] : options[0] || null;
-            if (chosen && chosen.href) {
-              e.preventDefault();
-              window.location.href = chosen.href;
-            }
-          }
-        });
+        dialog.addEventListener("close", restoreFocus);
       }
 
       if (!window.__raen0lSearchShortcutBound) {

@@ -1,0 +1,254 @@
+let pagefindPromise = null;
+
+export function loadPagefind() {
+  if (!pagefindPromise) {
+    pagefindPromise = (async () => {
+      try {
+        const mod = await import("/pagefind/pagefind.js");
+        if (mod.init) await mod.init();
+        return mod;
+      } catch (err) {
+        pagefindPromise = null;
+        throw err;
+      }
+    })();
+  }
+  return pagefindPromise;
+}
+
+const DEV_NOTICE =
+  "当前为开发模式或尚未生成 Pagefind 索引，请先构建站点（npm run build）后再试。";
+
+/**
+ * Shared accessible Pagefind combobox controller used by both the header search
+ * modal (lazy-loaded on first open) and the standalone /search/ page.
+ */
+export function attachPagefindSearch({
+  input,
+  resultsEl,
+  statusEl,
+  optionIdPrefix = "pagefind-opt",
+  maxResults = 10,
+  variant = "modal",
+  onEscape,
+}) {
+  if (!input || !resultsEl) return null;
+  if (input.__raen0lSearchController) return input.__raen0lSearchController;
+
+  let activeIndex = -1;
+  let debounceTimer = null;
+  let querySeq = 0;
+
+  function setStatus(text) {
+    if (statusEl) statusEl.textContent = text;
+  }
+
+  function updateActiveOption(nextIndex) {
+    const options = Array.from(resultsEl.querySelectorAll('[role="option"]'));
+    if (options.length === 0) {
+      activeIndex = -1;
+      input.removeAttribute("aria-activedescendant");
+      return;
+    }
+    if (nextIndex < 0) nextIndex = options.length - 1;
+    if (nextIndex >= options.length) nextIndex = 0;
+    activeIndex = nextIndex;
+    options.forEach((opt, idx) => {
+      const selected = idx === activeIndex;
+      opt.setAttribute("aria-selected", selected ? "true" : "false");
+      if (selected) {
+        input.setAttribute("aria-activedescendant", opt.id);
+        opt.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
+
+  function renderNotice(message) {
+    resultsEl.textContent = "";
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    activeIndex = -1;
+    const box = document.createElement(variant === "inline" ? "div" : "p");
+    box.className =
+      variant === "inline"
+        ? "zed-card p-6 text-center text-sm text-muted-foreground"
+        : "px-3 py-6 text-center text-sm text-muted-foreground";
+    box.textContent = message;
+    resultsEl.appendChild(box);
+  }
+
+  function renderItems(items, query) {
+    resultsEl.textContent = "";
+    activeIndex = -1;
+    input.removeAttribute("aria-activedescendant");
+
+    if (items.length === 0) {
+      setStatus("0 条结果");
+      renderNotice(`没有找到与「${query}」匹配的文章。`);
+      return;
+    }
+
+    setStatus(`找到 ${items.length} 篇文章`);
+    input.setAttribute("aria-expanded", "true");
+
+    items.forEach((item, idx) => {
+      const link = document.createElement("a");
+      link.href = item.url;
+      link.id = `${optionIdPrefix}-${idx}`;
+      link.setAttribute("role", "option");
+      link.setAttribute("aria-selected", "false");
+      link.className =
+        variant === "inline"
+          ? "search-result-item zed-card"
+          : "search-result-item";
+
+      const titleEl = document.createElement(
+        variant === "inline" ? "h2" : "div",
+      );
+      titleEl.className =
+        variant === "inline"
+          ? "font-serif text-base font-semibold text-foreground"
+          : "font-serif text-[0.9375rem] font-semibold text-foreground";
+      titleEl.textContent =
+        (item.meta && item.meta.title) || item.url || "无标题";
+
+      const excerptEl = document.createElement("p");
+      excerptEl.className =
+        variant === "inline"
+          ? "search-result-excerpt mt-1.5 text-sm leading-relaxed text-body"
+          : "search-result-excerpt mt-1 text-xs leading-relaxed text-body line-clamp-2";
+      if (item.excerpt) {
+        excerptEl.innerHTML = item.excerpt;
+      } else if (item.meta && item.meta.description) {
+        excerptEl.textContent = item.meta.description;
+      }
+
+      const metaRow = document.createElement("div");
+      metaRow.className =
+        variant === "inline"
+          ? "mt-2 flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted-foreground"
+          : "mt-1.5 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-muted-foreground";
+      if (item.meta && item.meta.date) {
+        const dateSpan = document.createElement("span");
+        dateSpan.textContent = item.meta.date;
+        metaRow.appendChild(dateSpan);
+      }
+      if (item.meta && item.meta.tags) {
+        item.meta.tags
+          .split("||")
+          .map((t) => t.trim())
+          .filter(Boolean)
+          .forEach((tag) => {
+            const chip = document.createElement("span");
+            chip.className = "zed-badge zed-badge-neutral";
+            chip.textContent = tag;
+            metaRow.appendChild(chip);
+          });
+      }
+
+      link.append(titleEl, excerptEl);
+      if (metaRow.childNodes.length > 0) link.append(metaRow);
+      resultsEl.appendChild(link);
+    });
+  }
+
+  async function runQuery(rawQuery) {
+    const query = (rawQuery || "").trim();
+    const seq = ++querySeq;
+
+    if (!query) {
+      setStatus("输入关键词开始搜索");
+      if (variant === "inline") {
+        resultsEl.textContent = "";
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
+        activeIndex = -1;
+      } else {
+        renderNotice("输入关键词以搜索已发布的文章。");
+      }
+      return;
+    }
+
+    setStatus("搜索中…");
+    let pf;
+    try {
+      pf = await loadPagefind();
+    } catch {
+      if (seq !== querySeq) return;
+      setStatus("未找到搜索索引");
+      renderNotice(DEV_NOTICE);
+      return;
+    }
+
+    if (seq !== querySeq) return;
+    try {
+      const search = await pf.search(query);
+      if (seq !== querySeq) return;
+      const top = search.results.slice(0, maxResults);
+      const loaded = await Promise.all(top.map((r) => r.data()));
+      if (seq !== querySeq) return;
+      renderItems(loaded, query);
+    } catch {
+      if (seq !== querySeq) return;
+      setStatus("搜索出错");
+      renderNotice("搜索时出现错误，请稍后重试。");
+    }
+  }
+
+  function warmIndex() {
+    if (input.value.trim()) {
+      runQuery(input.value);
+      return;
+    }
+    setStatus(variant === "inline" ? "正在加载搜索索引…" : "正在准备搜索索引…");
+    if (variant === "modal") {
+      renderNotice("输入关键词以搜索已发布的文章。");
+    }
+    loadPagefind()
+      .then(() => {
+        if (!input.value.trim()) {
+          setStatus(
+            variant === "inline"
+              ? "索引已就绪，请输入关键词开始搜索"
+              : "输入关键词开始搜索",
+          );
+        }
+      })
+      .catch(() => {
+        setStatus("未找到搜索索引");
+        renderNotice(DEV_NOTICE);
+      });
+  }
+
+  input.addEventListener("input", () => {
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      runQuery(input.value);
+    }, 150);
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && typeof onEscape === "function") {
+      e.preventDefault();
+      onEscape();
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      updateActiveOption(activeIndex + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      updateActiveOption(activeIndex - 1);
+    } else if (e.key === "Enter") {
+      const options = Array.from(resultsEl.querySelectorAll('[role="option"]'));
+      const chosen =
+        activeIndex >= 0 ? options[activeIndex] : options[0] || null;
+      if (chosen && chosen.href) {
+        e.preventDefault();
+        window.location.href = chosen.href;
+      }
+    }
+  });
+
+  const controller = { runQuery, warmIndex };
+  input.__raen0lSearchController = controller;
+  return controller;
+}

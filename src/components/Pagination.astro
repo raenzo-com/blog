@@ -20,19 +20,19 @@ const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
   <span>
     第 {page} / {totalPages} 页 · 每页 {SITE.postsPerPage} 篇
   </span>
-  <div class="flex items-center gap-1.5">
+  <div class="flex flex-wrap items-center gap-1.5">
     {prevUrl ? (
       <a
         href={prevUrl}
         rel="prev"
-        class="zed-border-strong text-foreground hover:border-primary/45 hover:text-primary inline-flex h-7 items-center rounded-[4px] border px-2.5 transition-colors"
+        class="zed-border-strong text-foreground hover:border-primary/45 hover:text-primary inline-flex min-h-9 items-center rounded-[4px] border px-3 transition-colors sm:min-h-8 sm:px-2.5"
       >
         上一页
       </a>
     ) : (
       <span
         aria-disabled="true"
-        class="zed-border inline-flex h-7 items-center rounded-[4px] border px-2.5 opacity-45"
+        class="zed-border inline-flex min-h-9 items-center rounded-[4px] border px-3 opacity-45 sm:min-h-8 sm:px-2.5"
       >
         上一页
       </span>
@@ -42,14 +42,14 @@ const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
       num === page ? (
         <span
           aria-current="page"
-          class="border-primary/40 bg-primary/10 text-primary inline-flex h-7 min-w-7 items-center justify-center rounded-[4px] border px-2 font-medium"
+          class="border-primary/40 bg-primary/10 text-primary inline-flex min-h-9 min-w-9 items-center justify-center rounded-[4px] border px-2 font-medium sm:min-h-8 sm:min-w-8"
         >
           {num}
         </span>
       ) : (
         <a
           href={getPageUrl(num)}
-          class="zed-border-strong text-body hover:border-primary/45 hover:text-primary inline-flex h-7 min-w-7 items-center justify-center rounded-[4px] border px-2 transition-colors"
+          class="zed-border-strong text-body hover:border-primary/45 hover:text-primary inline-flex min-h-9 min-w-9 items-center justify-center rounded-[4px] border px-2 transition-colors sm:min-h-8 sm:min-w-8"
         >
           {num}
         </a>
@@ -60,14 +60,14 @@ const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
       <a
         href={nextUrl}
         rel="next"
-        class="zed-border-strong text-foreground hover:border-primary/45 hover:text-primary inline-flex h-7 items-center rounded-[4px] border px-2.5 transition-colors"
+        class="zed-border-strong text-foreground hover:border-primary/45 hover:text-primary inline-flex min-h-9 items-center rounded-[4px] border px-3 transition-colors sm:min-h-8 sm:px-2.5"
       >
         下一页
       </a>
     ) : (
       <span
         aria-disabled="true"
-        class="zed-border inline-flex h-7 items-center rounded-[4px] border px-2.5 opacity-45"
+        class="zed-border inline-flex min-h-9 items-center rounded-[4px] border px-3 opacity-45 sm:min-h-8 sm:px-2.5"
       >
         下一页
       </span>

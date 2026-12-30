@@ -4,12 +4,17 @@ title: "关于 RaeN 0L"
 description: "Ryan Valor 的个人博客 RaeN 0L（Unit 0L）：关于写作初衷、中文网页排版与静态站点技术栈。"
 ---
 
+import { Image } from "astro:assets";
+import avatarImg from "../assets/avatar.png";
+
 <div class="bg-card mb-10 flex flex-col gap-4 rounded-[4px] border border-[var(--hairline-strong)] p-5 sm:flex-row sm:items-center">
-  <img
-    src="/avatar.png"
+  <Image
+    src={avatarImg}
     alt="Ryan Valor 的 RV 徽章头像"
-    width="88"
-    height="88"
+    width={160}
+    height={160}
+    format="webp"
+    quality={85}
     loading="lazy"
     decoding="async"
     class="size-20 shrink-0 rounded-[4px] border border-[var(--hairline-strong)]"
