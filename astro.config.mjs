@@ -9,12 +9,15 @@ import tailwindcss from "@tailwindcss/vite";
 import { createFootnotesPlugin } from "./src/lib/satteri-footnotes";
 import { createPeleMermaidPlugin } from "./src/lib/satteri-pele-mermaid";
 
+const COMMIT_ID_LENGTH = 7;
+
 function resolveCommitId() {
-  if (process.env.PUBLIC_COMMIT_ID) {
-    return process.env.PUBLIC_COMMIT_ID.trim();
+  const fromEnv = process.env.PUBLIC_COMMIT_ID?.trim();
+  if (fromEnv) {
+    return fromEnv.slice(0, COMMIT_ID_LENGTH);
   }
   try {
-    return execSync("git rev-parse --short HEAD", {
+    return execSync(`git rev-parse --short=${COMMIT_ID_LENGTH} HEAD`, {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
