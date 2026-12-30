@@ -15,7 +15,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "deploy:preview": "wrangler versions upload",
+    "deploy:preview": "wrangler preview",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
