@@ -1,5 +1,6 @@
 ---
 import { Menu, Monitor, Moon, Search, Sun, X } from "lucide-react";
+import BrandMark from "./BrandMark.astro";
 
 interface Props {
   currentPath?: string;
@@ -44,17 +45,9 @@ function isActive(href: string): boolean {
       <div class="flex min-w-0 items-center gap-5">
         <a
           href="/"
-          class="group text-foreground hover:text-primary inline-flex shrink-0 items-center gap-2 transition-colors"
+          class="inline-flex shrink-0 items-center transition-opacity hover:opacity-90"
         >
-          <span
-            aria-hidden="true"
-            class="border-primary/40 bg-primary/10 text-primary inline-flex size-6 items-center justify-center rounded-[3px] border font-serif text-xs font-semibold"
-          >
-            雨
-          </span>
-          <span class="font-serif text-[1.0625rem] font-semibold tracking-[0.02em]">
-            空雨集
-          </span>
+          <BrandMark />
         </a>
 
         <nav aria-label="主导航" class="hidden items-center gap-1 lg:flex">
@@ -298,8 +291,8 @@ function isActive(href: string): boolean {
           } catch {
             // ignore
           }
-          if (typeof window.__applyKongyujiTheme === "function") {
-            window.__applyKongyujiTheme(document);
+          if (typeof window.__applyRaen0lTheme === "function") {
+            window.__applyRaen0lTheme(document);
           }
           syncThemeButtons();
         });
@@ -565,8 +558,8 @@ function isActive(href: string): boolean {
         });
       }
 
-      if (!window.__kongyujiSearchShortcutBound) {
-        window.__kongyujiSearchShortcutBound = true;
+      if (!window.__raen0lSearchShortcutBound) {
+        window.__raen0lSearchShortcutBound = true;
         document.addEventListener("keydown", function (e) {
           const target = e.target;
           const inField =

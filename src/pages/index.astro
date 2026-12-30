@@ -28,11 +28,17 @@ const firstPage = paginatePosts(allPosts, SITE.postsPerPage)[0];
 >
   <!-- 1. Zed-style compact centered hero -->
   <section class="relative isolate px-4 py-9 lg:pt-12 lg:pb-14">
-    <hgroup class="mx-auto flex max-w-lg flex-col items-center gap-2 text-center">
-      <h1 class="text-primary font-serif text-[1.75rem] leading-[1.25] font-semibold tracking-[0.02em]">
-        {SITE.title}
+    <hgroup class="mx-auto flex max-w-xl flex-col items-center gap-2.5 text-center">
+      <h1 class="flex items-baseline gap-2 font-serif text-[1.875rem] leading-[1.2] font-semibold tracking-[0.02em]">
+        <span class="text-foreground">RaeN</span>
+        <span class="text-primary font-mono text-[1.65rem] font-semibold tracking-[-0.02em]">
+          0L
+        </span>
       </h1>
-      <p class="text-body text-[0.9375rem] leading-relaxed text-balance">
+      <p class="text-body font-mono text-[0.8125rem] leading-relaxed tracking-[0.01em] text-balance sm:text-sm">
+        {SITE.tagline}
+      </p>
+      <p class="text-body max-w-md text-[0.875rem] leading-relaxed text-balance">
         {SITE.description}
       </p>
     </hgroup>

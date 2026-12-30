@@ -1,8 +1,31 @@
 import { expect, test } from "@playwright/test";
 
-const ARTICLE_PATH = "/posts/hello-kongyuji/";
+const ARTICLE_PATH = "/posts/hello-raen-0l/";
 
 test.describe("routes and feeds", () => {
+  test("exposes the RaeN 0L brand metadata and assets", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle(/RaeN 0L/);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      "content",
+      /RaeN 0L/,
+    );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://www.raenzo.com/og.png",
+    );
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+      "href",
+      "/avatar.png",
+    );
+    for (const asset of ["/favicon.svg", "/og.png", "/avatar.png"]) {
+      expect((await request.get(asset)).status(), asset).toBe(200);
+    }
+  });
+
   test("core routes return 200 with single H1 and proper landmarks", async ({
     page,
   }) => {
@@ -34,7 +57,7 @@ test.describe("routes and feeds", () => {
     expect(rss.status()).toBe(200);
     const rssText = await rss.text();
     expect(rssText).toContain("<language>zh-CN</language>");
-    expect(rssText).toContain("你好，空雨集：重建笔记与架构概览");
+    expect(rssText).toContain("你好，RaeN 0L：重建笔记与架构概览");
 
     const sitemapIndex = await request.get("/sitemap-index.xml");
     expect(sitemapIndex.status()).toBe(200);
@@ -151,7 +174,7 @@ test.describe("Pagefind search modal and /search/ page", () => {
       .locator('#site-search-results [role="option"]')
       .first();
     await expect(firstOption).toBeVisible({ timeout: 10_000 });
-    await expect(firstOption).toContainText("你好，空雨集");
+    await expect(firstOption).toContainText("你好，RaeN 0L");
     await expect(firstOption).toContainText("2026-12-28");
     await expect(firstOption).toContainText("Astro");
 

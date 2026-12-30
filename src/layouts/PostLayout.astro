@@ -41,6 +41,7 @@ const updatedDateStr = post.data.updatedDate
   title={`${post.data.title} · ${SITE.title}`}
   description={post.data.description}
   currentPath={currentPath}
+  ogType="article"
 >
   <!-- 1. Zed-style Article Header Block (left-aligned H1, lean metadata) -->
   <header class="relative px-4 py-7 lg:px-12 lg:py-14">
@@ -54,7 +55,7 @@ const updatedDateStr = post.data.updatedDate
           class="hover:text-primary inline-flex items-center gap-1 transition-colors"
         >
           <ArrowLeft className="size-3.5" strokeWidth={2} />
-          <span>返回空雨集</span>
+          <span>返回 {SITE.title}</span>
         </a>
       </div>
 

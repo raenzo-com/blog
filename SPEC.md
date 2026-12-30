@@ -1,9 +1,9 @@
-# 空雨集 Blog — Build Specification (v1)
+# RaeN 0L Blog — Build Specification (v1)
 
 Status: build-ready
 Date: 2026-12-29
 Repo: `/root/clone/blog`
-Identity: 空雨集 · `https://www.raenzo.com/` · author Ryan Valor · `zh-CN` · `Asia/Shanghai`
+Identity: RaeN 0L (Unit 0L) · `https://www.raenzo.com/` · author Ryan Valor · `zh-CN` · `Asia/Shanghai`
 
 This spec turns the wayfinder decisions in `.scratch/blog-rebuild/` into a buildable plan. Every locked decision is recorded here; rationale and trade-offs live in `docs/adr/`. The validated throwaway UI prototype lives on branch `prototype/pages` at `prototype/` (commit `e75b89b`) and is a reference, not production code to merge.
 
@@ -45,7 +45,7 @@ Core `package.json` (shadcn init adds its own deps afterwards):
 
 ```json
 {
-  "name": "kongyuji-blog",
+  "name": "raen-0l-blog",
   "private": true,
   "type": "module",
   "engines": { "node": ">=26" },
@@ -148,8 +148,12 @@ export default defineConfig({
 prettier.config.mjs tsconfig.json vitest.config.ts playwright.config.ts
 wrangler.jsonc SPEC.md GLOSSARY.md
 docs/adr/
+docs/brand/   # brand record + source SVGs/PNGs (favicon, OG, avatars)
 public/
   favicon.svg
+  og.png
+  avatar.png
+  avatar-illustrated.png
   _headers
   assets/fonts/{NOTO,LICENSES.md,...}   # cn-font-split shards + licences
 src/
@@ -222,7 +226,7 @@ All canonical URLs use trailing slash. All routes use the Zed-style shell.
 
 | Route | Purpose / composition |
 | --- | --- |
-| `/` | Homepage: centered compact hero (`空雨集`, description), Latest section (3 text cards), browse section with sticky tags sidebar (desktop) / horizontal scroll (mobile) + 4-column post rows, 10 posts/page, pagination. |
+| `/` | Homepage: centered compact hero (`RaeN 0L` + brand tagline + description), Latest section (3 text cards), browse section with sticky tags sidebar (desktop) / horizontal scroll (mobile) + 4-column post rows, 10 posts/page, pagination. |
 | `/page/[page]/` | Homepage pages 2..N (10/page); page 1 canonical at `/`. |
 | `/posts/<slug>/` | Article page: back link, title/meta (`发布`, optional `更新`, reading time), tags, article prose (`#article-body`, `heti`), TOC rail (`>=xl`), collapsible `<details>` TOC below `xl`, code blocks, Mermaid figures, figures/figcaptions/footnotes, prev/next cards, related posts; `data-pagefind-body` on article body. |
 | `/archives/` | All visible posts grouped by year (descending), title/date list, archive-style compact layout. |
@@ -246,10 +250,10 @@ All canonical URLs use trailing slash. All routes use the Zed-style shell.
 ### 5.1 Shell / layout (from prototype)
 
 - Symmetrical CSS grid shell: single column mobile; `minmax(24px, 1fr) minmax(0, 1120px) minmax(24px, 1fr)` at `md`; `minmax(40px, 1fr) minmax(0, 1120px) minmax(40px, 1fr)` at `lg+`. Header, main container and footer rails align at 1120px max; outer rails carry subtle blueprint grid pattern; 6px corner diamond nodes at header/divider intersections; 14px section dividers; zero horizontal overflow at 1440, 1024, 375.
-- Sticky header height `57px`, border-bottom hairline, blurred background; left brand mark (`雨` square + `空雨集` serif) + primary nav (首页/归档/标签/关于); right search trigger, 3-state theme switcher, mobile hamburger/drawer.
+- Sticky header height `57px`, border-bottom hairline, blurred background; left brand mark (`0L` tile + `RaeN` serif + `0L` mono accent) + primary nav (首页/归档/标签/关于); right search trigger, 3-state theme switcher, mobile hamburger/drawer.
 - Footer: quiet unified surface (no bright Zed marketing band): brand/description/copyright `© 2026 Ryan Valor · raenzo.com`, nav links, typography/color stack list; hairline top border; aligns to same container.
 - Card/row styling: 4px radius cards/buttons/code/figures; 2px radius badges/tags/keycaps; 1px hairlines; blueprint offset shadow only on code blocks/list hovers/dialog (`6px 6px 0` Latte blue 8%, `5px 5px 0` Mocha crust 55%); subtle bottom inset highlight on cards; no large soft shadows, no gradients.
-- Accent: Catppuccin `blue` is the single chromatic accent for headings/links/primary/interactive emphasis. Do not add a second saturated CTA color.
+- Accent: brand green (`--brand-accent`, Latte `#2b742d` / Mocha `#a6e3a1`) is the primary chromatic accent for headings/links/primary/interactive emphasis, with brand lavender (`--brand-lavender`, Latte `#5457b8` / Mocha `#b4befe`) reserved for brand-detail surfaces such as the footer domain and mark ticks.
 
 ### 5.2 Catppuccin tokens and theme state (critical)
 
@@ -269,8 +273,8 @@ All canonical URLs use trailing slash. All routes use the Zed-style shell.
 @plugin "tailwindcss-heti" { fonts: false; }
 ```
 
-- Map Zed roles + shadcn semantic tokens → `--catppuccin-color-*` in one `@theme inline` block (do not introduce an alias layer that freezes to `:root`): background `base`, foreground `text`, body `subtext1`, card/popover `mantle`, primary/accent/ring `blue`, muted `surface0`/`subtext0`, border `surface0`, border-strong `surface1`, input `overlay0`, destructive `red`, code-bg `mantle`.
-- Define Latte/Mocha surface/shadow/hairline custom properties (`--sh-alt`, `--card-inset`, `--rail-grid-color`, `--code-surface`, `--card-surface`, `--hairline`, `--hairline-strong`, `--code-border`, `--inline-code-bg`). Mocha unifies header/rails/main/footer on `base` `#1e1e2e`; use `mantle` `#181825` (not crust `#11111b`) for code/Mermaid stages; neutral surfaces for dark rails/hairlines/shadows so blue stays a typography/interactive accent.
+- Map Zed roles + shadcn semantic tokens → `--catppuccin-color-*` in one `@theme inline` block (do not introduce an alias layer that freezes to `:root`): background `base`, foreground `text`, body `subtext1`, card/popover `mantle`, primary/accent/ring brand green via `--brand-accent`, muted `surface0`/`subtext0`, border `surface0`, border-strong `surface1`, input `overlay0`, destructive `red`, code-bg `mantle`.
+- Define Latte/Mocha surface/shadow/hairline custom properties (`--sh-alt`, `--card-inset`, `--rail-grid-color`, `--code-surface`, `--card-surface`, `--hairline`, `--hairline-strong`, `--code-border`, `--inline-code-bg`). Mocha unifies header/rails/main/footer on `base` `#1e1e2e`; use `mantle` `#181825` (not crust `#11111b`) for code/Mermaid stages; neutral surfaces for dark rails/hairlines/shadows so brand green stays a typography/interactive accent.
 - **Theme state model** (supersedes initial research note because of upstream `@catppuccin/tailwindcss@1.0.0` bug #37):
   - `localStorage.theme` is three-state: absent = `system`, `"latte"`, or `"mocha"`.
   - A render-blocking `is:inline` script in `<head>` resolves the effective flavour (system uses `matchMedia("(prefers-color-scheme: dark)")`) and **always** adds either `.latte` or `.mocha` to `<html>`, setting `data-theme` (`system|latte|mocha`) and `data-flavour` (`latte|mocha`). Never rely on "no class = system"; the plugin's built-in `@variant dark` compiles to an inert selector when a custom `dark` variant is defined.

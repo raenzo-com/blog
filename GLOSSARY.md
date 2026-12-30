@@ -1,6 +1,6 @@
-# 空雨集 Blog
+# RaeN 0L Blog
 
-A personal technical blog for Ryan Valor (空雨集, `raenzo.com`), published in Simplified Chinese with a Chinese-first reading experience.
+A personal technical blog for Ryan Valor (RaeN 0L / Unit 0L, `raenzo.com`), published in Simplified Chinese with a Chinese-first reading experience.
 
 ## Language
 

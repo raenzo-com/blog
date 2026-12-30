@@ -1,12 +1,35 @@
 ---
 layout: ../layouts/PageLayout.astro
-title: "关于空雨集"
-description: "Ryan Valor 的个人博客：关于写作初衷、中文网页排版与静态站点技术栈。"
+title: "关于 RaeN 0L"
+description: "Ryan Valor 的个人博客 RaeN 0L（Unit 0L）：关于写作初衷、中文网页排版与静态站点技术栈。"
 ---
 
-欢迎来到**空雨集**（`raenzo.com`）。这里是 Ryan Valor 的个人空间，用来记录系统工程实践、前端排版细节、工具链演进，以及日常阅读与思考。
+<div class="bg-card mb-10 flex flex-col gap-4 rounded-[4px] border border-[var(--hairline-strong)] p-5 sm:flex-row sm:items-center">
+  <img
+    src="/avatar.png"
+    alt="Ryan Valor 的 RV 徽章头像"
+    width="88"
+    height="88"
+    loading="lazy"
+    decoding="async"
+    class="size-20 shrink-0 rounded-[4px] border border-[var(--hairline-strong)]"
+  />
+  <div class="min-w-0">
+    <div class="text-foreground font-serif text-lg font-semibold">
+      Ryan Valor
+    </div>
+    <div class="text-primary mt-1 font-mono text-[11px] tracking-[0.08em] uppercase">
+      Unit 0L // Personal Archive
+    </div>
+    <div class="text-body mt-2 text-sm leading-relaxed">
+      Built to last. Rebuilt anyway.
+    </div>
+  </div>
+</div>
 
-> 保持结构克制，让文字、代码与图表各自安放。
+欢迎来到 **RaeN 0L**（`raenzo.com`，Unit 0L）。这里是 Ryan Valor 的个人空间，用来记录系统工程实践、前端排版细节、工具链演进，以及那些并不必要的重构背后的理由。
+
+> Everything that works is designed to be rebuilt. 一切能跑的系统，终将被推倒重构。
 
 ## 写作与内容
 
@@ -15,7 +38,7 @@ description: "Ryan Valor 的个人博客：关于写作初衷、中文网页排�
 ## 技术与排版说明
 
 - **构建框架**：Astro 7（默认 Sätteri 管线）与 Tailwind CSS v4。
-- **色彩主题**：Catppuccin Latte（浅色）与 Mocha（深色），默认跟随系统并支持手动切换持久化。
+- **色彩主题**：Catppuccin Latte（浅色）与 Mocha（深色），默认跟随系统并支持手动切换持久化；强调色映射到 RaeN 0L 品牌绿与薰衣草细节。
 - **字体与排版**：正文使用系统无衬线字体零加载开销；标题采用自托管分片的 Noto Serif SC，代码采用 Maple Mono Normal NF CN，引用与图注采用 LXGW WenKai GB，正文区域启用赫蹏（Heti）中文排版规则。
 - **图表与搜索**：Mermaid 图表在构建期由 Pele 编译为内联 SVG；全文检索基于 Pagefind 静态中文索引。
 - **部署托管**：单 Worker 的 Cloudflare Workers Static Assets 静态部署。

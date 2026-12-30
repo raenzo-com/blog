@@ -10,6 +10,7 @@ interface Props {
   description?: string;
   currentPath?: string;
   noindex?: boolean;
+  ogType?: "website" | "article";
 }
 
 const {
@@ -17,6 +18,7 @@ const {
   description = SITE.description,
   currentPath = "/",
   noindex = false,
+  ogType = "website",
 } = Astro.props;
 
 const preloadFontShards = getCriticalHeadingShards();
@@ -26,8 +28,11 @@ const fontSheets = [
   "/assets/fonts/LXGWWenKaiGB/result.css",
 ];
 
+const siteUrl = Astro.site ?? new URL(SITE.url);
 const canonicalUrl =
   !noindex && Astro.site ? new URL(currentPath, Astro.site).href : null;
+const ogImageUrl = new URL("/og.png", siteUrl).href;
+const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
 ---
 
 <!doctype html>
@@ -36,10 +41,29 @@ const canonicalUrl =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/avatar.png" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
     {noindex && <meta name="robots" content="noindex, follow" />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta
+      property="og:url"
+      content={canonicalUrl ?? new URL(currentPath, siteUrl).href}
+    />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -108,10 +132,10 @@ const canonicalUrl =
         }
 
         applyTheme(document);
-        window.__applyKongyujiTheme = applyTheme;
+        window.__applyRaen0lTheme = applyTheme;
 
-        if (!window.__kongyujiMediaBound && window.matchMedia) {
-          window.__kongyujiMediaBound = true;
+        if (!window.__raen0lMediaBound && window.matchMedia) {
+          window.__raen0lMediaBound = true;
           const mq = window.matchMedia("(prefers-color-scheme: dark)");
           const onSystemChange = function () {
             if (getStoredPreference() === "system") {

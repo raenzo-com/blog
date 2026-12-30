@@ -47,19 +47,21 @@
   --color-card-foreground: var(--catppuccin-color-text);
   --color-popover: var(--catppuccin-color-mantle);
   --color-popover-foreground: var(--catppuccin-color-text);
-  --color-primary: var(--catppuccin-color-blue);
+  --color-primary: var(--brand-accent);
   --color-primary-foreground: var(--catppuccin-color-base);
   --color-secondary: var(--catppuccin-color-surface0);
   --color-secondary-foreground: var(--catppuccin-color-text);
   --color-muted: var(--catppuccin-color-surface0);
   --color-muted-foreground: var(--catppuccin-color-subtext0);
-  --color-accent: var(--catppuccin-color-blue);
+  --color-accent: var(--brand-accent);
   --color-accent-foreground: var(--catppuccin-color-base);
   --color-destructive: var(--catppuccin-color-red);
   --color-border: var(--catppuccin-color-surface0);
   --color-border-strong: var(--catppuccin-color-surface1);
   --color-input: var(--catppuccin-color-overlay0);
-  --color-ring: var(--catppuccin-color-blue);
+  --color-ring: var(--brand-accent);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-lavender: var(--brand-lavender);
   --color-code-bg: var(--catppuccin-color-mantle);
 }
 
@@ -69,13 +71,14 @@
     color-scheme: light;
     background-color: var(--catppuccin-color-base);
     color: var(--catppuccin-color-text);
-    --sh-alt: 6px 6px 0
-      color-mix(in oklab, var(--catppuccin-color-blue) 8%, transparent);
+    --brand-accent: #2b742d;
+    --brand-lavender: #5457b8;
+    --sh-alt: 6px 6px 0 color-mix(in oklab, var(--brand-accent) 8%, transparent);
     --card-inset: inset 0 -2px 0 0
       color-mix(in oklab, var(--catppuccin-color-surface0) 75%, transparent);
     --rail-grid-color: color-mix(
       in oklab,
-      var(--catppuccin-color-blue) 12%,
+      var(--brand-accent) 12%,
       transparent
     );
     --code-surface: color-mix(
@@ -100,20 +103,18 @@
     );
     --code-border: color-mix(
       in oklab,
-      var(--catppuccin-color-blue) 26%,
+      var(--brand-accent) 26%,
       var(--hairline)
     );
-    --inline-code-bg: color-mix(
-      in oklab,
-      var(--catppuccin-color-blue) 11%,
-      transparent
-    );
+    --inline-code-bg: color-mix(in oklab, var(--brand-accent) 11%, transparent);
   }
 
   .mocha {
     color-scheme: dark;
     background-color: var(--catppuccin-color-base);
     color: var(--catppuccin-color-text);
+    --brand-accent: #a6e3a1;
+    --brand-lavender: #b4befe;
     /* Neutral dark surfaces & shadows so Mocha stays pure #1e1e2e without black-vs-blue patches */
     --sh-alt: 5px 5px 0
       color-mix(in oklab, var(--catppuccin-color-crust) 55%, transparent);
@@ -173,6 +174,8 @@
       --catppuccin-color-yellow: #f9e2af;
       --catppuccin-color-teal: #94e2d5;
       --catppuccin-color-red: #f38ba8;
+      --brand-accent: #a6e3a1;
+      --brand-lavender: #b4befe;
       --sh-alt: 5px 5px 0
         color-mix(in oklab, var(--catppuccin-color-crust) 55%, transparent);
       --card-inset: inset 0 -2px 0 0
@@ -230,8 +233,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid
-      color-mix(in oklab, var(--catppuccin-color-blue) 60%, transparent);
+    outline: 2px solid color-mix(in oklab, var(--brand-accent) 60%, transparent);
     outline-offset: 2px;
   }
 }
@@ -318,7 +320,7 @@
 .zed-card:hover {
   border-color: color-mix(
     in oklab,
-    var(--catppuccin-color-blue) 45%,
+    var(--brand-accent) 45%,
     var(--hairline-strong)
   );
   box-shadow: var(--sh-alt);
@@ -336,11 +338,7 @@
 }
 
 .zed-post-row:hover {
-  border-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-blue) 38%,
-    transparent
-  );
+  border-color: color-mix(in oklab, var(--brand-accent) 38%, transparent);
   background-color: color-mix(
     in oklab,
     var(--catppuccin-color-surface0) 38%,
@@ -358,13 +356,9 @@
   padding-inline: 0.375rem;
   border-radius: 2px;
   border: 1px solid
-    color-mix(in oklab, var(--catppuccin-color-blue) 28%, var(--hairline));
-  background-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-blue) 8%,
-    transparent
-  );
-  color: var(--catppuccin-color-blue);
+    color-mix(in oklab, var(--brand-accent) 28%, var(--hairline));
+  background-color: color-mix(in oklab, var(--brand-accent) 8%, transparent);
+  color: var(--brand-accent);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1;
@@ -398,25 +392,13 @@
 
 .search-result-item:hover,
 .search-result-item[aria-selected="true"] {
-  border-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-blue) 45%,
-    transparent
-  );
-  background-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-blue) 8%,
-    transparent
-  );
+  border-color: color-mix(in oklab, var(--brand-accent) 45%, transparent);
+  background-color: color-mix(in oklab, var(--brand-accent) 8%, transparent);
 }
 
 .search-result-excerpt mark {
-  background-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-blue) 18%,
-    transparent
-  );
-  color: var(--catppuccin-color-blue);
+  background-color: color-mix(in oklab, var(--brand-accent) 18%, transparent);
+  color: var(--brand-accent);
   border-radius: 2px;
   padding: 0 0.15em;
   font-weight: 500;
@@ -461,7 +443,7 @@
   --pele-surface: var(--catppuccin-color-surface0);
   --pele-surface-alt: var(--catppuccin-color-surface1);
   --pele-border: var(--catppuccin-color-overlay1);
-  --pele-accent: var(--catppuccin-color-blue);
+  --pele-accent: var(--brand-accent);
   --pele-critical: var(--catppuccin-color-red);
   --pele-error: var(--catppuccin-color-red);
   --pele-fg-on-light: #4c4f69;
@@ -473,7 +455,7 @@
   --pele-heading-weight: 600;
   --pele-bold-weight: 600;
 
-  --pele-series-1: var(--catppuccin-color-blue);
+  --pele-series-1: var(--brand-accent);
   --pele-series-2: var(--catppuccin-color-mauve);
   --pele-series-3: var(--catppuccin-color-peach);
   --pele-series-4: var(--catppuccin-color-green);
@@ -544,7 +526,7 @@
 .mermaid-source-summary {
   cursor: pointer;
   user-select: none;
-  color: var(--catppuccin-color-blue);
+  color: var(--brand-accent);
   list-style: none;
   text-align: right;
 }
@@ -641,7 +623,7 @@
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 500;
-  color: var(--catppuccin-color-blue);
+  color: var(--brand-accent);
   text-decoration: none;
   opacity: 0;
   transition:
@@ -653,16 +635,8 @@
 .article-body.heti :is(h2, h3):hover .heading-anchor,
 .article-body.heti .heading-anchor:focus-visible {
   opacity: 1;
-  border-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-blue) 30%,
-    transparent
-  );
-  background-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-blue) 8%,
-    transparent
-  );
+  border-color: color-mix(in oklab, var(--brand-accent) 30%, transparent);
+  background-color: color-mix(in oklab, var(--brand-accent) 8%, transparent);
 }
 
 @media (max-width: 1023px) {
@@ -696,11 +670,11 @@
 
 /* Links: Zed accent underline style */
 .article-body.heti a:not(.heading-anchor) {
-  color: var(--catppuccin-color-blue);
+  color: var(--brand-accent);
   text-decoration: underline;
   text-decoration-color: color-mix(
     in oklab,
-    var(--catppuccin-color-blue) 30%,
+    var(--brand-accent) 30%,
     transparent
   );
   text-underline-offset: 3px;
@@ -715,7 +689,7 @@
 .article-body.heti a:not(.heading-anchor):hover {
   text-decoration-color: color-mix(
     in oklab,
-    var(--catppuccin-color-blue) 88%,
+    var(--brand-accent) 88%,
     transparent
   );
   border-bottom: 0;
@@ -736,11 +710,7 @@
   padding-inline-end: 0.25rem;
   background-color: transparent;
   border-left: 2px solid
-    color-mix(
-      in oklab,
-      var(--catppuccin-color-blue) 50%,
-      var(--hairline-strong)
-    );
+    color-mix(in oklab, var(--brand-accent) 50%, var(--hairline-strong));
   color: var(--catppuccin-color-subtext1);
   font-style: normal;
   letter-spacing: 0.01em;
@@ -763,7 +733,7 @@
 }
 
 .article-body.heti a > code {
-  color: var(--catppuccin-color-blue);
+  color: var(--brand-accent);
 }
 
 /* Code blocks: Zed blueprint frame + Catppuccin surface + Maple Mono 13.5px */
@@ -817,12 +787,8 @@
 }
 
 .article-body.heti .code-copy-btn:hover {
-  border-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-blue) 50%,
-    transparent
-  );
-  color: var(--catppuccin-color-blue);
+  border-color: color-mix(in oklab, var(--brand-accent) 50%, transparent);
+  color: var(--brand-accent);
 }
 
 .article-body.heti pre.astro-code {
@@ -893,8 +859,7 @@
   border-radius: 4px;
   overflow: hidden;
   background-color: var(--card-surface);
-  box-shadow: 2px 2px 0
-    color-mix(in oklab, var(--catppuccin-color-blue) 8%, transparent);
+  box-shadow: 2px 2px 0 color-mix(in oklab, var(--brand-accent) 8%, transparent);
 }
 
 .article-body.heti figure:not(.mermaid-figure) img,
@@ -953,11 +918,7 @@
 
 .article-body.heti sup:target,
 .article-body.heti li[id^="user-content-fn-"]:target {
-  background-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-blue) 16%,
-    transparent
-  );
+  background-color: color-mix(in oklab, var(--brand-accent) 16%, transparent);
   border-radius: 2px;
 }
 
