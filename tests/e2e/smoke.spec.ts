@@ -304,11 +304,41 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
       narrowFigure.locator('svg.pele[data-identity-marker="kept"]'),
     ).toHaveCount(1);
 
-    // Article QoL: TOC rail visible at 1440px, collapsible TOC hidden
-    await expect(page.locator('aside[aria-label="文章目录"]')).toBeVisible();
-    await expect(
-      page.locator("details summary", { hasText: "文章目录" }),
-    ).toBeHidden();
+    // Article QoL: TOC rail + sliding indicator visible at 1440px, top sticky TOC hidden
+    const railAside = page.locator('aside[aria-label="文章目录"]');
+    await expect(railAside).toBeVisible();
+    await expect(page.locator("[data-toc-top-shell]")).toBeHidden();
+
+    const railIndicator = page.locator("[data-toc-rail-indicator]");
+    await expect(railIndicator).toHaveCSS("opacity", "1");
+
+    const railLinks = railAside.locator('a[data-toc-variant="rail"]');
+    const firstRailLink = railLinks.first();
+    const firstRailSlug = await firstRailLink.getAttribute("data-toc-link");
+    await firstRailLink.click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => decodeURIComponent(window.location.hash.slice(1))),
+      )
+      .toBe(firstRailSlug);
+    await expect(firstRailLink).toHaveAttribute("data-active", "true");
+    const firstIndicatorTop = await railIndicator.evaluate((el) =>
+      parseFloat(el.style.top || "0"),
+    );
+
+    const lastRailLink = railLinks.last();
+    const lastRailSlug = await lastRailLink.getAttribute("data-toc-link");
+    await lastRailLink.click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => decodeURIComponent(window.location.hash.slice(1))),
+      )
+      .toBe(lastRailSlug);
+    await expect
+      .poll(() =>
+        railIndicator.evaluate((el) => parseFloat(el.style.top || "0")),
+      )
+      .toBeGreaterThan(firstIndicatorTop);
 
     // Footnote localized to 脚注 and excluded from TOC
     await expect(page.locator("#footnote-label")).toHaveText("脚注");
@@ -358,7 +388,7 @@ test.describe("responsive layout and mobile navigation", () => {
     });
   }
 
-  test("mobile nav drawer opens and closes cleanly and collapsible TOC appears below xl", async ({
+  test("mobile nav drawer opens and closes cleanly and sticky top TOC with progress ring works below xl", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 812 });
@@ -376,9 +406,70 @@ test.describe("responsive layout and mobile navigation", () => {
     await menuBtn.click();
     await expect(drawer).toBeHidden();
 
-    // Collapsible TOC visible at 375px
-    await expect(
-      page.locator("details summary", { hasText: "文章目录" }),
-    ).toBeVisible();
+    // Sticky top TOC visible at 375px, desktop rail hidden
+    const topShell = page.locator("[data-toc-top-shell]");
+    const topDetails = page.locator("[data-toc-top-details]");
+    const topSummary = page.locator("[data-toc-top-summary]");
+    const topLabel = page.locator("[data-toc-current-label]");
+    const progressRing = page.locator("[data-toc-progress-ring]");
+
+    await expect(topShell).toBeVisible();
+    await expect(page.locator('aside[aria-label="文章目录"]')).toBeHidden();
+    await expect(topLabel).toHaveText("目录");
+    await expect(progressRing).toHaveAttribute("data-progress", "0");
+
+    // Scroll into article body: bar sticks below header, progress ring advances, label tracks active heading
+    await page.evaluate(() =>
+      window.scrollTo({ top: 900, behavior: "instant" }),
+    );
+    await expect
+      .poll(async () =>
+        Number(await progressRing.getAttribute("data-progress")),
+      )
+      .toBeGreaterThan(0);
+    await expect(topLabel).not.toHaveText("目录");
+
+    const stickyMetrics = await page.evaluate(() => {
+      const header = document.querySelector("body > header > .zed-shell-grid");
+      const shell = document.querySelector("[data-toc-top-shell]");
+      return {
+        headerHeight: header
+          ? Math.round(header.getBoundingClientRect().height + 1)
+          : 57,
+        shellTop: shell ? Math.round(shell.getBoundingClientRect().top) : -1,
+      };
+    });
+    expect(
+      Math.abs(stickyMetrics.shellTop - stickyMetrics.headerHeight),
+    ).toBeLessThanOrEqual(2);
+
+    // Open floating dropdown, then close via Escape and restore focus
+    await topSummary.click();
+    await expect(topDetails).toHaveAttribute("data-toc-state", "open");
+    await expect(page.locator("[data-toc-top-panel]")).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(topDetails).toHaveAttribute("data-toc-state", "closed");
+    await expect(topSummary).toBeFocused();
+
+    // Open again and click a TOC link: updates hash and auto-closes
+    await topSummary.click();
+    await expect(topDetails).toHaveAttribute("data-toc-state", "open");
+    const firstTopLink = page.locator('a[data-toc-variant="top"]').first();
+    const firstSlug = await firstTopLink.getAttribute("data-toc-link");
+    await firstTopLink.click();
+
+    await expect(topDetails).toHaveAttribute("data-toc-state", "closed");
+    await expect
+      .poll(() =>
+        page.evaluate(() => decodeURIComponent(window.location.hash.slice(1))),
+      )
+      .toBe(firstSlug);
+
+    // Open again and click outside the floating dropdown to close
+    await topSummary.click();
+    await expect(topDetails).toHaveAttribute("data-toc-state", "open");
+    await page.mouse.click(20, 700);
+    await expect(topDetails).toHaveAttribute("data-toc-state", "closed");
   });
 });

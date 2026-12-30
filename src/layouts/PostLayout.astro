@@ -133,6 +133,9 @@ const updatedDateStr = post.data.updatedDate
     <span class="zed-node -top-[3px] -right-[4px] hidden md:block"></span>
   </div>
 
+  <!-- Sticky Top TOC with reading progress ring for tablet (1024px) & mobile (< xl) -->
+  <TableOfContents headings={headings} variant="top" />
+
   <!-- 2. Two-column content shell: 42em (672px) article measure + 240px right sticky TOC on xl+ -->
   <section class="relative px-4 py-8 lg:px-12 lg:py-12">
     <div class="flex flex-col gap-12 xl:flex-row-reverse xl:items-start xl:justify-between">
@@ -141,9 +144,6 @@ const updatedDateStr = post.data.updatedDate
 
       <!-- Main Article Column: 42em (~672px at 16px body) -->
       <div class="mx-auto w-full max-w-[42em] min-w-0 xl:mx-0">
-        <!-- Collapsible TOC for tablet (1024px) & mobile -->
-        <TableOfContents headings={headings} variant="collapsible" />
-
         <!-- Article body scoped strictly to .article-body.heti (Pagefind body marker) -->
         <article id="article-body" class="article-body heti" data-pagefind-body>
           <slot />
@@ -227,6 +227,7 @@ const updatedDateStr = post.data.updatedDate
 <script>
   import { Heti } from "tailwindcss-heti/addon";
   import { attachMermaidZoom } from "../lib/mermaid-zoom";
+  import { initArticleToc, type TocController } from "../lib/toc-controller";
 
   function enhanceArticlePage() {
     const article = document.getElementById("article-body");
@@ -323,47 +324,15 @@ const updatedDateStr = post.data.updatedDate
         shell.append(header, pre);
       });
 
-    // 4. Desktop TOC active section observer (clean up prior observer on re-run)
+    // 4. Unified responsive TOC controller (sticky top progress ring + desktop sliding rail)
     const win = window as Window & {
-      __raen0lTocObserver?: IntersectionObserver;
+      __raen0lTocController?: TocController;
     };
-    if (win.__raen0lTocObserver) {
-      win.__raen0lTocObserver.disconnect();
-      win.__raen0lTocObserver = undefined;
+    if (win.__raen0lTocController) {
+      win.__raen0lTocController.destroy();
+      win.__raen0lTocController = undefined;
     }
-
-    const tocLinks = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>("a[data-toc-link]"),
-    );
-    if (tocLinks.length > 0 && "IntersectionObserver" in window) {
-      const headingEls = tocLinks
-        .map((link) => document.getElementById(link.dataset.tocLink ?? ""))
-        .filter((el): el is HTMLElement => el !== null);
-
-      const setActive = (id: string) => {
-        tocLinks.forEach((link) => {
-          link.dataset.active = link.dataset.tocLink === id ? "true" : "false";
-        });
-      };
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort(
-              (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
-            );
-          if (visible[0]?.target.id) {
-            setActive(visible[0].target.id);
-          }
-        },
-        { rootMargin: "-72px 0px -70% 0px", threshold: 0 },
-      );
-
-      win.__raen0lTocObserver = observer;
-      headingEls.forEach((el) => observer.observe(el));
-      if (headingEls[0]) setActive(headingEls[0].id);
-    }
+    win.__raen0lTocController = initArticleToc(article);
 
     // 5. Wire Mermaid copy buttons & default-on readable zoom for wide diagrams
     article

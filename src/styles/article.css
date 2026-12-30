@@ -263,6 +263,7 @@
    ============================================================================ */
 
 .article-body.heti {
+  --article-scroll-margin: 7.25rem;
   max-width: none;
   font-family: var(--font-sans);
   font-size: 1rem;
@@ -270,6 +271,12 @@
   color: var(--catppuccin-color-text);
   letter-spacing: 0.015em;
   -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 1280px) {
+  .article-body.heti {
+    --article-scroll-margin: 5.5rem;
+  }
 }
 
 /* Headings: Zed article scale + Noto Serif SC 600 + subtle CJK tracking */
@@ -284,7 +291,7 @@
   color: var(--catppuccin-color-text);
   letter-spacing: 0.01em;
   text-wrap: balance;
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: var(--article-scroll-margin);
 }
 
 .article-body.heti h2 {
@@ -638,7 +645,7 @@
 
 .article-body.heti
   :is(a[id^="user-content-fnref-"], li[id^="user-content-fn-"]) {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: var(--article-scroll-margin);
 }
 
 .article-body.heti a[id^="user-content-fnref-"] {
@@ -646,7 +653,7 @@
 }
 
 .article-body.heti sup:has(a[id^="user-content-fnref-"]) {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: var(--article-scroll-margin);
 }
 
 .article-body.heti a[id^="user-content-fnref-"]:target,

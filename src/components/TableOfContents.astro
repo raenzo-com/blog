@@ -4,33 +4,47 @@ import { ChevronDown, List } from "lucide-react";
 
 interface Props {
   headings: MarkdownHeading[];
-  variant: "rail" | "collapsible";
+  variant: "rail" | "top";
 }
 
 const { headings, variant } = Astro.props;
 const tocItems = headings.filter(
   (h) => (h.depth === 2 || h.depth === 3) && h.slug !== "footnote-label",
 );
+
+const RING_RADIUS = 7;
+const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
 ---
 
 {tocItems.length > 0 && variant === "rail" && (
   <aside
     aria-label="文章目录"
+    data-toc-rail
     data-pagefind-ignore
-    class="sticky top-24 hidden w-[240px] flex-none flex-col gap-2 xl:flex"
+    class="sticky top-24 hidden w-[240px] flex-none flex-col gap-2.5 xl:flex"
   >
     <div id="toc-rail-heading" class="zed-subheader flex items-center gap-1.5">
       <List className="text-primary size-3.5" strokeWidth={2} />
       <span>目录 · On This Page</span>
     </div>
-    <nav aria-labelledby="toc-rail-heading">
-      <ul class="zed-border ml-0.5 space-y-1 border-l pl-3.5">
+    <nav
+      aria-labelledby="toc-rail-heading"
+      data-toc-rail-scroll
+      class="toc-no-scrollbar relative max-h-[calc(100vh-10rem)] overflow-y-auto pr-1"
+    >
+      <span
+        aria-hidden="true"
+        data-toc-rail-indicator
+        class="toc-rail-indicator bg-primary pointer-events-none absolute top-0 left-0.5 w-0.5 rounded-full opacity-0"
+      ></span>
+      <ul class="zed-border ml-0.5 space-y-1 border-l-2 pl-3.5 font-serif">
         {tocItems.map((heading) => (
           <li class={heading.depth === 3 ? "pl-3" : ""}>
             <a
               href={`#${heading.slug}`}
               data-toc-link={heading.slug}
-              class="text-muted-foreground hover:text-primary block py-1 text-[0.8125rem] leading-[1.45] transition-colors"
+              data-toc-variant="rail"
+              class="text-muted-foreground hover:text-primary block py-1 text-[0.84375rem] leading-[1.45] transition-colors"
             >
               {heading.text}
             </a>
@@ -41,44 +55,151 @@ const tocItems = headings.filter(
   </aside>
 )}
 
-{tocItems.length > 0 && variant === "collapsible" && (
-  <details
+{tocItems.length > 0 && variant === "top" && (
+  <div
+    data-toc-top-shell
     data-pagefind-ignore
-    class="zed-border-strong bg-card/65 group mb-8 rounded-[4px] border xl:hidden"
+    class="sticky top-[var(--site-header-height,57px)] z-30 w-full xl:hidden"
   >
-    <summary class="text-foreground flex cursor-pointer list-none items-center justify-between px-3.5 py-2.5 text-sm font-medium select-none">
-      <span class="inline-flex items-center gap-2">
-        <List className="text-primary size-4" strokeWidth={2} />
-        <span>文章目录</span>
-        <span class="text-muted-foreground font-mono text-[11px]">
-          ({tocItems.length})
-        </span>
-      </span>
-      <ChevronDown
-        className="text-muted-foreground size-4 transition-transform group-open:rotate-180"
-        strokeWidth={2}
-      />
-    </summary>
-    <nav aria-label="移动端文章目录" class="zed-border border-t px-4 py-2">
-      <ul class="space-y-0.5">
-        {tocItems.map((heading) => (
-          <li class={heading.depth === 3 ? "pl-4" : ""}>
-            <a
-              href={`#${heading.slug}`}
-              class="text-body hover:text-primary block py-2 text-sm leading-snug transition-colors"
-            >
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ul>
+    <nav aria-label="移动端文章目录" data-toc-top-nav class="relative w-full">
+      <details data-toc-top-details class="toc-top-details group relative">
+        <summary
+          data-toc-top-summary
+          class="zed-border bg-background/90 relative flex h-11 w-full cursor-pointer list-none items-center overflow-hidden border-b px-4 backdrop-blur-sm select-none sm:h-10 lg:px-12 [&::-webkit-details-marker]:hidden"
+        >
+          <span
+            aria-hidden="true"
+            class="toc-top-grid pointer-events-none absolute inset-0 z-0"
+          ></span>
+
+          <span class="relative z-10 mx-auto flex w-full max-w-[42em] items-center justify-between gap-3">
+            <span class="flex min-w-0 flex-1 items-center gap-2.5">
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                class="shrink-0 -rotate-90"
+              >
+                <circle
+                  cx="8"
+                  cy="8"
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  class="text-[var(--hairline-strong)]"
+                />
+                <circle
+                  data-toc-progress-ring
+                  data-progress="0"
+                  cx="8"
+                  cy="8"
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-dasharray={RING_CIRCUMFERENCE}
+                  stroke-dashoffset={RING_CIRCUMFERENCE}
+                  class="text-primary"
+                />
+              </svg>
+              <span
+                data-toc-current-label
+                data-default-text="目录"
+                class="text-primary min-w-0 truncate font-serif text-sm font-semibold"
+              >
+                目录
+              </span>
+            </span>
+
+            <ChevronDown
+              aria-hidden="true"
+              className="toc-top-chevron text-muted-foreground size-4 shrink-0"
+              strokeWidth={2}
+            />
+          </span>
+        </summary>
+
+        <div
+          data-toc-top-panel
+          class="toc-no-scrollbar toc-top-panel zed-border bg-background/95 absolute inset-x-0 top-full max-h-[45dvh] overflow-y-auto border-b shadow-[var(--sh-alt)] backdrop-blur-md"
+        >
+          <div class="px-4 py-2.5 lg:px-12">
+            <ul class="zed-border mx-auto w-full max-w-[42em] space-y-0.5 border-l pl-3.5 font-serif">
+              {tocItems.map((heading) => (
+                <li class={heading.depth === 3 ? "pl-3.5" : ""}>
+                  <a
+                    href={`#${heading.slug}`}
+                    data-toc-link={heading.slug}
+                    data-toc-variant="top"
+                    class="text-body hover:text-primary flex min-h-9 items-center py-1.5 text-[0.875rem] leading-[1.45] transition-colors"
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </details>
     </nav>
-  </details>
+  </div>
 )}
 
 <style>
   a[data-toc-link][data-active="true"] {
     color: var(--brand-accent);
-    font-weight: 500;
+    font-weight: 600;
+  }
+
+  .toc-no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .toc-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toc-top-grid {
+    background-image:
+      linear-gradient(to right, var(--rail-grid-color) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--rail-grid-color) 1px, transparent 1px);
+    background-size: 10px 10px;
+    mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+    -webkit-mask-image: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.85),
+      transparent
+    );
+  }
+
+  .toc-rail-indicator {
+    transition:
+      top 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      height 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 160ms ease;
+  }
+
+  .toc-top-panel {
+    transition: max-height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .toc-top-chevron {
+    transition: transform 200ms ease;
+  }
+
+  .toc-top-details[data-toc-state="open"] .toc-top-chevron,
+  .toc-top-details:not([data-toc-state])[open] .toc-top-chevron {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toc-rail-indicator,
+    .toc-top-panel,
+    .toc-top-chevron {
+      transition: none !important;
+    }
   }
 </style>

@@ -228,7 +228,7 @@ All canonical URLs use trailing slash. All routes use the Zed-style shell.
 | --- | --- |
 | `/` | Homepage: centered compact hero (`RaeN 0L` + brand tagline + description), Latest section (3 text cards), browse section with sticky tags sidebar (desktop) / horizontal scroll (mobile) + 4-column post rows, 10 posts/page, pagination. |
 | `/page/[page]/` | Homepage pages 2..N (10/page); page 1 canonical at `/`. |
-| `/posts/<slug>/` | Article page: back link, title/meta (`发布`, optional `更新`, reading time), tags, article prose (`#article-body`, `heti`), TOC rail (`>=xl`), collapsible `<details>` TOC below `xl`, code blocks, Mermaid figures, figures/figcaptions/footnotes, prev/next cards, related posts; `data-pagefind-body` on article body. |
+| `/posts/<slug>/` | Article page: back link, title/meta (`发布`, optional `更新`, reading time), tags, sticky top TOC with article reading progress ring and floating dropdown (`< xl`), desktop sticky right TOC rail with sliding accent indicator (`>= xl`), article prose (`#article-body`, `heti`), code blocks, Mermaid figures, figures/figcaptions/footnotes, prev/next cards, related posts; `data-pagefind-body` on article body. |
 | `/archives/` | All visible posts grouped by year (descending), title/date list, archive-style compact layout. |
 | `/tags/` | Tag index: list/grid of tags with article counts sorted count desc then name (`zh-CN` locale compare). |
 | `/tags/[tag]/` | Posts for one normalized tag, chronological desc; tag label heading. |
@@ -402,7 +402,7 @@ All canonical URLs use trailing slash. All routes use the Zed-style shell.
 - Theme: system default (light and emulated dark), manual Latte/Mocha persistence across reload, no flash/console errors, `html` class always resolved `.latte`/`.mocha`; theme-color/background match.
 - Search: header trigger + `⌘K`/`Ctrl+K` opens/closes dialog; Esc/focus return; query returns indexed post result with title/excerpt/date/tags; `/search/` inline search works; no Pagefind network request before first open on homepage/article.
 - Mermaid: inline SVG in post HTML; source `<details>` present; wide diagram shows zoom button and loads zoom only on click; narrow diagram has no zoom trigger; theme switch changes CSS vars without re-rendering SVG.
-- Article QoL: TOC links/scroll spy, collapsible TOC below xl, prev/next links, related posts, code copy, Heti spacing applied and skipped inside code/Mermaid; footnotes link/label.
+- Article QoL: TOC links/scroll spy with sliding desktop indicator (`>= xl`), sticky top TOC bar with `#article-body` progress ring and floating dropdown (`< xl`), prev/next links, related posts, code copy, Heti spacing applied and skipped inside code/Mermaid; footnotes link/label.
 - Responsive: 1440/1024/375 no horizontal overflow; mobile nav drawer opens/closes; header/search/theme controls usable.
 - Accessibility basics: single H1 per page, landmarks, labeled controls, focus visible, keyboard operable modals/TOC.
 
