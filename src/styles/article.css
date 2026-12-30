@@ -65,9 +65,6 @@
   --pele-series-6: var(--catppuccin-color-pink);
   --pele-series-7: var(--catppuccin-color-yellow);
   --pele-series-8: var(--catppuccin-color-teal);
-
-  --pele-zoom-top: 8px;
-  --pele-zoom-right: 8px;
 }
 
 .mermaid-figure {
@@ -77,6 +74,97 @@
   background-color: var(--code-surface);
   box-shadow: var(--sh-alt);
   overflow: hidden;
+}
+
+.mermaid-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding: 0.35rem 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+  background-color: color-mix(
+    in oklab,
+    var(--catppuccin-color-base) 50%,
+    var(--code-surface)
+  );
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-fg);
+}
+
+.mermaid-meta-label {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mermaid-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.mermaid-zoom-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-right: 0.45rem;
+  border-right: 1px solid var(--hairline);
+}
+
+.mermaid-zoom-controls[hidden] {
+  display: none;
+}
+
+.mermaid-zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding-inline: 0.45rem;
+  border-radius: 2px;
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--catppuccin-color-base);
+  color: var(--catppuccin-color-subtext1);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    color 120ms ease,
+    background-color 120ms ease;
+}
+
+.mermaid-zoom-btn:hover:not(:disabled) {
+  border-color: color-mix(in oklab, var(--brand-accent) 50%, transparent);
+  color: var(--brand-accent);
+}
+
+.mermaid-zoom-btn[aria-pressed="true"] {
+  border-color: color-mix(in oklab, var(--brand-accent) 55%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--brand-accent) 12%,
+    var(--catppuccin-color-base)
+  );
+  color: var(--brand-accent);
+}
+
+.mermaid-zoom-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.mermaid-zoom-pct {
+  min-width: 3.25rem;
 }
 
 .mermaid-stage {
@@ -94,105 +182,80 @@
   height: auto;
 }
 
-/* Keep wide horizontal diagrams legible via horizontal scroll instead of squashing to 18% */
-.mermaid-figure[data-wide-diagram="true"]
-  .mermaid-stage:not([data-zoom-active="true"]) {
+/* Wide diagrams stay at crisp 100% native size on first paint (zero-flash, zero-CLS) */
+.mermaid-figure[data-wide-diagram="true"] .mermaid-stage {
+  height: clamp(220px, calc(var(--mermaid-h, 160px) + 72px), 440px);
+  padding: 0;
   justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .mermaid-figure[data-wide-diagram="true"]
   .mermaid-stage:not([data-zoom-active="true"])
   svg.pele {
   flex: 0 0 auto;
-  width: 960px !important;
+  width: var(--mermaid-w, auto) !important;
   max-width: none !important;
   height: auto !important;
+  margin-inline: 1rem;
 }
 
-.mermaid-figure[data-wide-diagram="true"]
-  .mermaid-stage[data-zoom-active="true"] {
-  min-height: 220px;
-  justify-content: center;
-  padding: 1.25rem 3.5rem 1.25rem 1rem;
+/* Active pan/zoom viewport controlled via SVG viewBox */
+.mermaid-stage[data-zoom-active="true"] {
+  height: clamp(220px, calc(var(--mermaid-h, 160px) + 72px), 440px);
+  padding: 0;
   overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.mermaid-stage button[data-pele-zoom-btn="true"] {
-  width: 32px !important;
-  height: 32px !important;
+.mermaid-stage[data-zoom-active="true"][data-dragging="true"] {
+  cursor: grabbing;
 }
 
-.mermaid-meta-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem 0.75rem;
-  padding: 0.45rem 0.75rem;
-  border-top: 1px solid var(--hairline);
+.mermaid-stage[data-zoom-active="true"]:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--brand-accent) 75%, transparent);
+  outline-offset: -2px;
+}
+
+.mermaid-stage[data-zoom-active="true"] svg.pele {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+/* Subtle bottom pan-position indicator for wide diagrams */
+.mermaid-pan-track {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.45rem;
+  height: 3px;
+  border-radius: 999px;
   background-color: color-mix(
     in oklab,
-    var(--catppuccin-color-base) 50%,
-    var(--code-surface)
+    var(--hairline-strong) 55%,
+    transparent
   );
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--muted-fg);
+  pointer-events: none;
+  opacity: 0.85;
+  transition: opacity 150ms ease;
 }
 
-.mermaid-meta-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: auto;
-}
-
-.mermaid-meta-label {
-  font-variant-numeric: tabular-nums;
-}
-
-.mermaid-source {
-  margin-left: auto;
-}
-
-.mermaid-source[open] {
-  width: 100%;
-  margin-left: 0;
-}
-
-.mermaid-source-summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-  padding-inline: 0.35rem;
-  cursor: pointer;
-  user-select: none;
-  color: var(--brand-accent);
-  list-style: none;
-  text-align: right;
-}
-
-.mermaid-source-summary::-webkit-details-marker {
+.mermaid-pan-track[hidden] {
   display: none;
 }
 
-.mermaid-source-summary:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.mermaid-source-pre {
-  margin-top: 0.5rem;
-  padding: 0.75rem;
-  border-radius: 3px;
-  border: 1px solid var(--hairline);
-  background-color: var(--catppuccin-color-base);
-  color: var(--catppuccin-color-text);
-  overflow-x: auto;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  line-height: 1.55;
-  text-align: left;
+.mermaid-pan-thumb {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background-color: color-mix(in oklab, var(--brand-accent) 65%, transparent);
 }
 
 /* ============================================================================
@@ -437,21 +500,14 @@
 
 @media (pointer: coarse) {
   .article-body.heti .code-copy-btn,
-  .mermaid-source-summary,
-  .mermaid-meta-bar [data-mermaid-zoom-btn] {
+  .mermaid-zoom-btn {
     min-height: 36px;
-    padding-inline: 0.75rem;
+    padding-inline: 0.65rem;
   }
 
-  .mermaid-stage button[data-pele-zoom-btn="true"] {
-    width: 40px !important;
-    height: 40px !important;
-  }
-
-  .mermaid-figure[data-wide-diagram="true"]
-    .mermaid-stage[data-zoom-active="true"] {
-    min-height: 240px;
-    padding-right: 4rem;
+  .mermaid-figure[data-wide-diagram="true"] .mermaid-stage,
+  .mermaid-stage[data-zoom-active="true"] {
+    height: clamp(236px, calc(var(--mermaid-h, 160px) + 84px), 440px);
   }
 }
 

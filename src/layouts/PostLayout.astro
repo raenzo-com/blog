@@ -223,13 +223,47 @@ const updatedDateStr = post.data.updatedDate
   </section>
 </BaseLayout>
 
-<!-- Article-only enhancements: Heti autoSpacing, heading anchors, code copy, TOC spy, lazy Pele zoom -->
+<!-- Article-only enhancements: Heti autoSpacing, heading anchors, code/Mermaid copy, TOC spy, default-on wide Mermaid zoom -->
 <script>
   import { Heti } from "tailwindcss-heti/addon";
+  import { attachMermaidZoom } from "../lib/mermaid-zoom";
 
   function enhanceArticlePage() {
     const article = document.getElementById("article-body");
     if (!article) return;
+
+    const announce = (msg: string) => {
+      const live = document.getElementById("article-live-region");
+      if (live) {
+        live.textContent = "";
+        requestAnimationFrame(() => {
+          live.textContent = msg;
+        });
+      }
+    };
+
+    const wireCopyButton = (
+      btn: HTMLButtonElement,
+      getText: () => string,
+      successMsg: string,
+    ) => {
+      if (btn.dataset.copyWired === "true") return;
+      btn.dataset.copyWired = "true";
+      btn.addEventListener("click", async () => {
+        const text = getText();
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = "已复制";
+          announce(successMsg);
+          setTimeout(() => {
+            btn.textContent = "复制";
+          }, 1600);
+        } catch {
+          btn.textContent = "复制失败";
+          announce("复制失败，请手动选择复制");
+        }
+      });
+    };
 
     // 1. Guarded Heti autoSpacing (CJK-Latin gap + punctuation compression), article-only
     if (article.dataset.hetiSpaced !== "true") {
@@ -278,29 +312,11 @@ const updatedDateStr = post.data.updatedDate
         copyBtn.type = "button";
         copyBtn.className = "code-copy-btn";
         copyBtn.textContent = "复制";
-        const announce = (msg: string) => {
-          const live = document.getElementById("article-live-region");
-          if (live) {
-            live.textContent = "";
-            requestAnimationFrame(() => {
-              live.textContent = msg;
-            });
-          }
-        };
-        copyBtn.addEventListener("click", async () => {
-          const text = pre.textContent ?? "";
-          try {
-            await navigator.clipboard.writeText(text);
-            copyBtn.textContent = "已复制";
-            announce("代码已复制到剪贴板");
-            setTimeout(() => {
-              copyBtn.textContent = "复制";
-            }, 1600);
-          } catch {
-            copyBtn.textContent = "复制失败";
-            announce("复制失败，请手动选择复制");
-          }
-        });
+        wireCopyButton(
+          copyBtn,
+          () => pre.textContent ?? "",
+          "代码已复制到剪贴板",
+        );
 
         header.append(label, copyBtn);
         pre.parentNode?.insertBefore(shell, pre);
@@ -349,109 +365,24 @@ const updatedDateStr = post.data.updatedDate
       if (headingEls[0]) setActive(headingEls[0].id);
     }
 
-    // 5. Lazy Pele enableZoom ONLY when diagram shrinks below 90% of natural width (resize-aware + error-safe)
-    const PELE_LABEL_MAP: Record<string, string> = {
-      "Zoom in": "放大图表",
-      "Zoom out": "缩小图表",
-      "Reset zoom": "重置缩放",
-    };
-
-    const localizePeleControls = (stageEl: HTMLElement) => {
-      stageEl
-        .querySelectorAll<HTMLButtonElement>("button[aria-label]")
-        .forEach((btn) => {
-          const cur = btn.getAttribute("aria-label") ?? "";
-          if (cur in PELE_LABEL_MAP) {
-            btn.setAttribute("aria-label", PELE_LABEL_MAP[cur]);
-            btn.setAttribute("title", PELE_LABEL_MAP[cur]);
-            btn.dataset.peleZoomBtn = "true";
-          }
-        });
-    };
-
+    // 5. Wire Mermaid copy buttons & default-on readable zoom for wide diagrams
     article
       .querySelectorAll<HTMLElement>("figure.mermaid-figure")
       .forEach((figure) => {
-        const stage = figure.querySelector<HTMLElement>("[data-mermaid-stage]");
-        const metaBar = figure.querySelector<HTMLElement>(".mermaid-meta-bar");
-        if (!stage || !metaBar || figure.dataset.zoomWired === "true") return;
-        figure.dataset.zoomWired = "true";
+        const copyBtn = figure.querySelector<HTMLButtonElement>(
+          "[data-mermaid-copy-btn]",
+        );
+        if (copyBtn) {
+          wireCopyButton(
+            copyBtn,
+            () => copyBtn.dataset.mermaidSource ?? "",
+            "Mermaid 源码已复制到剪贴板",
+          );
+        }
 
-        const naturalWidth = Number(figure.dataset.naturalWidth || "0");
-        const sourceDetails = metaBar.querySelector(".mermaid-source");
-        let zoomBtn: HTMLButtonElement | null = null;
-        let zoomHandle: { destroy: () => void } | null = null;
-        let isLoading = false;
-
-        const computeRatio = () => {
-          const containerWidth = Math.max(stage.clientWidth - 32, 1);
-          return naturalWidth > 0
-            ? Math.min(1, containerWidth / naturalWidth)
-            : 1;
-        };
-
-        const getIdleLabel = () => `缩放 ${Math.round(computeRatio() * 100)}%`;
-
-        const syncZoomAvailability = () => {
-          const ratio = computeRatio();
-          if (ratio < 0.9) {
-            if (!zoomBtn) {
-              zoomBtn = document.createElement("button");
-              zoomBtn.type = "button";
-              zoomBtn.dataset.mermaidZoomBtn = "true";
-              zoomBtn.className =
-                "inline-flex min-h-7 shrink-0 items-center rounded-[2px] border zed-border-strong bg-background px-2.5 py-1 text-xs text-primary hover:border-primary/50 cursor-pointer";
-              zoomBtn.textContent = getIdleLabel();
-
-              zoomBtn.addEventListener("click", async () => {
-                if (isLoading || !zoomBtn) return;
-                if (zoomHandle) {
-                  zoomHandle.destroy();
-                  zoomHandle = null;
-                  delete stage.dataset.zoomActive;
-                  zoomBtn.textContent = getIdleLabel();
-                  return;
-                }
-                isLoading = true;
-                zoomBtn.textContent = "加载中…";
-                try {
-                  const { enableZoom } = await import("pele/core");
-                  stage.dataset.zoomActive = "true";
-                  zoomHandle = enableZoom(stage, {
-                    controls: true,
-                    always: true,
-                  });
-                  localizePeleControls(stage);
-                  zoomBtn.textContent = "关闭缩放";
-                } catch {
-                  delete stage.dataset.zoomActive;
-                  zoomBtn.textContent = "缩放加载失败，点击重试";
-                  const live = document.getElementById("article-live-region");
-                  if (live) {
-                    live.textContent = "图表缩放控件加载失败，请重试";
-                  }
-                } finally {
-                  isLoading = false;
-                }
-              });
-
-              metaBar.insertBefore(zoomBtn, sourceDetails);
-            } else if (!zoomHandle && !isLoading) {
-              zoomBtn.hidden = false;
-              zoomBtn.textContent = getIdleLabel();
-            }
-          } else if (zoomBtn && !zoomHandle && !isLoading) {
-            zoomBtn.hidden = true;
-          }
-        };
-
-        syncZoomAvailability();
-
-        if ("ResizeObserver" in window) {
-          const ro = new ResizeObserver(() => {
-            syncZoomAvailability();
-          });
-          ro.observe(stage);
+        if (figure.dataset.zoomWired !== "true") {
+          figure.dataset.zoomWired = "true";
+          attachMermaidZoom(figure);
         }
       });
   }

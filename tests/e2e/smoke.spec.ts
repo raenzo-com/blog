@@ -210,12 +210,12 @@ test.describe("Pagefind search modal and /search/ page", () => {
 });
 
 test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
-  test("renders inline Pele SVGs, lazy zoom only for wide diagram, theme CSS vars swap without SVG re-render, and article QoL works", async ({
+  test("renders inline Pele SVGs, copy buttons without source details, default-on readable zoom for wide diagrams, and theme CSS vars swap without SVG re-render", async ({
     page,
+    context,
   }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.setViewportSize({ width: 1440, height: 900 });
-    const requestedUrls: string[] = [];
-    page.on("request", (req) => requestedUrls.push(req.url()));
 
     await page.goto(ARTICLE_PATH);
     await page.waitForLoadState("networkidle");
@@ -227,19 +227,61 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     const narrowFigure = figures.nth(0);
     const wideFigure = figures.nth(1);
 
+    // Neither diagram exposes collapsible source viewer; both have copy buttons like code blocks
+    await expect(page.locator("details.mermaid-source")).toHaveCount(0);
+
     await expect(narrowFigure.locator("svg.pele")).toBeVisible();
-    await expect(narrowFigure.locator("details.mermaid-source")).toBeVisible();
-    await expect(narrowFigure.locator("[data-mermaid-zoom-btn]")).toHaveCount(
-      0,
+    await expect(narrowFigure.locator("[data-mermaid-copy-btn]")).toBeVisible();
+    await expect(
+      narrowFigure.locator("[data-mermaid-zoom-controls]"),
+    ).toBeHidden();
+    await expect(
+      narrowFigure.locator("[data-mermaid-stage]"),
+    ).not.toHaveAttribute("data-zoom-active", "true");
+
+    // Copy button copies exact raw Mermaid source
+    await narrowFigure.locator("[data-mermaid-copy-btn]").click();
+    await expect(narrowFigure.locator("[data-mermaid-copy-btn]")).toHaveText(
+      "已复制",
     );
+    const copiedMermaid = await page.evaluate(() =>
+      navigator.clipboard.readText(),
+    );
+    expect(copiedMermaid).toContain("flowchart TD");
+    expect(copiedMermaid).toContain("读取 localStorage.theme");
 
+    // Wide horizontal diagram has zoom active by default at crisp 100% readable scale
     await expect(wideFigure.locator("svg.pele")).toBeVisible();
-    await expect(wideFigure.locator("details.mermaid-source")).toBeVisible();
-    const zoomBtn = wideFigure.locator("[data-mermaid-zoom-btn]");
-    await expect(zoomBtn).toHaveCount(1);
+    await expect(wideFigure.locator("[data-mermaid-copy-btn]")).toBeVisible();
+    const wideStage = wideFigure.locator("[data-mermaid-stage]");
+    await expect(wideStage).toHaveAttribute("data-zoom-active", "true");
+    await expect(wideStage).toHaveAttribute("data-zoom-scale", "100");
+    await expect(
+      wideFigure.locator("[data-mermaid-zoom-controls]"),
+    ).toBeVisible();
+    await expect(wideFigure.locator("[data-mermaid-zoom-reset]")).toHaveText(
+      "100%",
+    );
+    const stageBox = await wideStage.boundingBox();
+    expect(stageBox?.height ?? 0).toBeGreaterThanOrEqual(210);
 
-    // No pele/core zoom chunk fetched before clicking
-    const requestsBeforeClick = requestedUrls.length;
+    // Zoom controls work: fit overview -> reset back to 100% -> zoom in
+    await wideFigure.locator("[data-mermaid-zoom-fit]").click();
+    await expect(wideFigure.locator("[data-mermaid-zoom-fit]")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const fitScale = Number(await wideStage.getAttribute("data-zoom-scale"));
+    expect(fitScale).toBeLessThan(60);
+
+    await wideFigure.locator("[data-mermaid-zoom-reset]").click();
+    await expect(wideStage).toHaveAttribute("data-zoom-scale", "100");
+
+    await wideFigure.locator("[data-mermaid-zoom-in]").click();
+    const zoomedInScale = Number(
+      await wideStage.getAttribute("data-zoom-scale"),
+    );
+    expect(zoomedInScale).toBeGreaterThan(100);
 
     // Theme switch updates --pele-accent without replacing SVG node
     await page.evaluate(() => {
@@ -261,11 +303,6 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     await expect(
       narrowFigure.locator('svg.pele[data-identity-marker="kept"]'),
     ).toHaveCount(1);
-
-    // Click zoom button on wide diagram -> lazily loads pele/core zoom controls
-    await zoomBtn.click();
-    await expect(zoomBtn).toContainText("关闭缩放");
-    expect(requestedUrls.length).toBeGreaterThanOrEqual(requestsBeforeClick);
 
     // Article QoL: TOC rail visible at 1440px, collapsible TOC hidden
     await expect(page.locator('aside[aria-label="文章目录"]')).toBeVisible();

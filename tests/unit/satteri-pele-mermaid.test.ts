@@ -47,10 +47,12 @@ describe("satteri-pele-mermaid plugin", () => {
     expect(a).toMatch(/^m-0-[0-9a-f]{8}$/);
   });
 
-  it("replaces mermaid fenced pre/code with inline SVG figure and source details", () => {
+  it("replaces mermaid fenced pre/code with inline SVG figure and copy button (no source details)", () => {
     const visit = resolveVisitor({ maxWidth: 672 });
 
     let replaced: unknown = null;
+    const mermaidSource =
+      "flowchart TD\n  accTitle: 示例图\n  A[开始] --> B[结束]\n";
     const preNode = {
       type: "element",
       tagName: "pre",
@@ -63,8 +65,7 @@ describe("satteri-pele-mermaid plugin", () => {
           children: [
             {
               type: "text",
-              value:
-                "flowchart TD\n  accTitle: 示例图\n  A[开始] --> B[结束]\n",
+              value: mermaidSource,
             },
           ],
         },
@@ -73,28 +74,47 @@ describe("satteri-pele-mermaid plugin", () => {
 
     visit(preNode as unknown as HastNode, {
       fileURL: new URL("file:///src/content/posts/demo/index.mdx"),
-      textContent: () =>
-        "flowchart TD\n  accTitle: 示例图\n  A[开始] --> B[结束]\n",
+      textContent: () => mermaidSource,
       replaceNode: (_old: unknown, next: unknown) => {
         replaced = next;
       },
     });
 
     expect(replaced).toBeTruthy();
-    const figure = replaced as {
-      tagName: string;
-      properties: Record<string, unknown>;
-      children: Array<{
-        tagName: string;
-        properties?: Record<string, unknown>;
-      }>;
-    };
+    interface TestNode {
+      tagName?: string;
+      properties?: Record<string, unknown>;
+      children?: TestNode[];
+      value?: string;
+    }
+    const figure = replaced as TestNode;
     expect(figure.tagName).toBe("figure");
-    expect(figure.properties.className).toEqual(["mermaid-figure", "not-heti"]);
-    expect(figure.properties["data-pagefind-ignore"]).toBe("all");
-    expect(figure.properties["data-diagram-type"]).toBe("flowchart");
-    expect(figure.children[0].tagName).toBe("div");
-    expect(figure.children[1].tagName).toBe("div");
+    expect(figure.properties?.className).toEqual([
+      "mermaid-figure",
+      "not-heti",
+    ]);
+    expect(figure.properties?.["data-pagefind-ignore"]).toBe("all");
+    expect(figure.properties?.["data-diagram-type"]).toBe("flowchart");
+
+    const header = figure.children?.[0];
+    const stage = figure.children?.[1];
+    expect(header?.tagName).toBe("div");
+    expect(header?.properties?.className).toEqual(["mermaid-header"]);
+    expect(stage?.tagName).toBe("div");
+    expect(stage?.properties?.className).toEqual(["mermaid-stage"]);
+
+    const actions = header?.children?.[1];
+    const copyBtn = actions?.children?.find(
+      (child) => child.properties?.["data-mermaid-copy-btn"] === "true",
+    );
+    expect(copyBtn?.tagName).toBe("button");
+    expect(copyBtn?.properties?.["data-mermaid-source"]).toBe(
+      mermaidSource.replace(/\n$/, ""),
+    );
+    // Ensure no collapsible source viewer exists anywhere in the figure
+    const serialized = JSON.stringify(figure);
+    expect(serialized).not.toContain('"details"');
+    expect(serialized).not.toContain("mermaid-source-pre");
   });
 
   it("throws a detailed error with file path and line on invalid mermaid syntax", () => {

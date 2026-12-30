@@ -100,6 +100,8 @@ export function createPeleMermaidPlugin(
           }
 
           const svgFragment = fromHtml(rendered.svg, { fragment: true });
+          const naturalWidth = Math.round(rendered.width);
+          const naturalHeight = Math.round(rendered.height);
           const isWide = rendered.width > maxWidth * 1.15;
 
           const figureNode = {
@@ -109,9 +111,10 @@ export function createPeleMermaidPlugin(
               className: ["mermaid-figure", "not-heti"],
               "data-pagefind-ignore": "all",
               "data-diagram-type": rendered.type,
-              "data-natural-width": String(Math.round(rendered.width)),
-              "data-natural-height": String(Math.round(rendered.height)),
+              "data-natural-width": String(naturalWidth),
+              "data-natural-height": String(naturalHeight),
               "data-wide-diagram": isWide ? "true" : "false",
+              style: `--mermaid-w: ${naturalWidth}px; --mermaid-h: ${naturalHeight}px;`,
               "aria-label": `Mermaid ${rendered.type} 图表`,
             },
             children: [
@@ -119,16 +122,7 @@ export function createPeleMermaidPlugin(
                 type: "element",
                 tagName: "div",
                 properties: {
-                  className: ["mermaid-stage"],
-                  "data-mermaid-stage": "true",
-                },
-                children: svgFragment.children as HastNode[],
-              },
-              {
-                type: "element",
-                tagName: "div",
-                properties: {
-                  className: ["mermaid-meta-bar"],
+                  className: ["mermaid-header"],
                 },
                 children: [
                   {
@@ -138,37 +132,49 @@ export function createPeleMermaidPlugin(
                     children: [
                       {
                         type: "text",
-                        value: `${rendered.type} · ${Math.round(rendered.width)}×${Math.round(rendered.height)}`,
+                        value: `mermaid · ${rendered.type}`,
                       },
                     ],
                   },
                   {
                     type: "element",
-                    tagName: "details",
-                    properties: { className: ["mermaid-source"] },
+                    tagName: "div",
+                    properties: { className: ["mermaid-header-actions"] },
                     children: [
                       {
                         type: "element",
-                        tagName: "summary",
-                        properties: { className: ["mermaid-source-summary"] },
-                        children: [{ type: "text", value: "源码" }],
+                        tagName: "div",
+                        properties: {
+                          className: ["mermaid-zoom-controls"],
+                          "data-mermaid-zoom-controls": "true",
+                          hidden: true,
+                        },
+                        children: [],
                       },
                       {
                         type: "element",
-                        tagName: "pre",
-                        properties: { className: ["mermaid-source-pre"] },
-                        children: [
-                          {
-                            type: "element",
-                            tagName: "code",
-                            properties: {},
-                            children: [{ type: "text", value: source }],
-                          },
-                        ],
+                        tagName: "button",
+                        properties: {
+                          type: "button",
+                          className: ["code-copy-btn", "mermaid-copy-btn"],
+                          "data-mermaid-copy-btn": "true",
+                          "data-mermaid-source": source,
+                          "aria-label": "复制 Mermaid 源码",
+                        },
+                        children: [{ type: "text", value: "复制" }],
                       },
                     ],
                   },
                 ],
+              },
+              {
+                type: "element",
+                tagName: "div",
+                properties: {
+                  className: ["mermaid-stage"],
+                  "data-mermaid-stage": "true",
+                },
+                children: svgFragment.children as HastNode[],
               },
             ],
           } as unknown as HastNode;
