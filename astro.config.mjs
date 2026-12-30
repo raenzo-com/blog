@@ -6,6 +6,7 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
+import { fontSubsetIntegration } from "./src/lib/astro-font-subset";
 import { createFootnotesPlugin } from "./src/lib/satteri-footnotes";
 import { createPeleMermaidPlugin } from "./src/lib/satteri-pele-mermaid";
 
@@ -74,6 +75,7 @@ export default defineConfig({
         !page.endsWith("/404/") &&
         !page.endsWith("/404.html"),
     }),
+    fontSubsetIntegration(),
   ],
   vite: {
     plugins: [tailwindcss()],
