@@ -367,6 +367,84 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     // Related posts and prev/next navigation present
     await expect(page.locator('section[aria-label="相关文章"]')).toBeVisible();
     await expect(page.locator('nav[aria-label="上下篇导航"]')).toBeVisible();
+
+    // Zed-style heading click-to-copy link: clicking heading text copies full #slug URL & shows check state
+    const firstH2 = page.locator("#article-body h2[id]").first();
+    const firstH2Id = (await firstH2.getAttribute("id")) ?? "";
+    const firstH2Link = firstH2.locator("a.heading-anchor");
+    await expect(firstH2Link).toBeVisible();
+    await expect(firstH2Link.locator(".heading-anchor-text")).toHaveText(
+      /为什么采用静态优先的架构/,
+    );
+    // Footnote label must not be wrapped with a copy-link anchor
+    await expect(page.locator("#footnote-label a.heading-anchor")).toHaveCount(
+      0,
+    );
+
+    // Hovering a heading must not change its height or shift following prose (overrides Heti a:hover)
+    await firstH2.scrollIntoViewIfNeeded();
+    const beforeHoverMetrics = await firstH2.evaluate((el) => {
+      const next = el.nextElementSibling;
+      const rect = el.getBoundingClientRect();
+      return {
+        height: rect.height,
+        nextOffset: next ? next.getBoundingClientRect().top - rect.top : null,
+      };
+    });
+    await firstH2Link.hover();
+    const afterHoverMetrics = await firstH2.evaluate((el) => {
+      const next = el.nextElementSibling;
+      const rect = el.getBoundingClientRect();
+      return {
+        height: rect.height,
+        nextOffset: next ? next.getBoundingClientRect().top - rect.top : null,
+      };
+    });
+    expect(afterHoverMetrics.height).toBe(beforeHoverMetrics.height);
+    expect(afterHoverMetrics.nextOffset).toBe(beforeHoverMetrics.nextOffset);
+
+    await firstH2Link.click();
+    await expect(firstH2Link).toHaveAttribute("data-copied", "true");
+    await expect
+      .poll(() =>
+        page.evaluate(() => decodeURIComponent(window.location.hash.slice(1))),
+      )
+      .toBe(firstH2Id);
+
+    const copiedHeadingUrl = await page.evaluate(() =>
+      navigator.clipboard.readText(),
+    );
+    const parsedCopiedUrl = new URL(copiedHeadingUrl);
+    expect(parsedCopiedUrl.pathname).toBe(ARTICLE_PATH);
+    expect(decodeURIComponent(parsedCopiedUrl.hash.slice(1))).toBe(firstH2Id);
+
+    // Also works on h3 headings
+    const firstH3 = page.locator("#article-body h3[id]").first();
+    const firstH3Id = (await firstH3.getAttribute("id")) ?? "";
+    const firstH3Link = firstH3.locator("a.heading-anchor");
+    await firstH3Link.click();
+    await expect(firstH3Link).toHaveAttribute("data-copied", "true");
+    const copiedH3Url = await page.evaluate(() =>
+      navigator.clipboard.readText(),
+    );
+    expect(decodeURIComponent(new URL(copiedH3Url).hash.slice(1))).toBe(
+      firstH3Id,
+    );
+
+    // Static prose pages (/about/) also wire click-to-copy heading links
+    await page.goto("/about/");
+    const aboutH2 = page.locator("#article-body h2[id]").first();
+    const aboutH2Id = (await aboutH2.getAttribute("id")) ?? "";
+    const aboutH2Link = aboutH2.locator("a.heading-anchor");
+    await aboutH2Link.click();
+    await expect(aboutH2Link).toHaveAttribute("data-copied", "true");
+    const copiedAboutUrl = await page.evaluate(() =>
+      navigator.clipboard.readText(),
+    );
+    expect(new URL(copiedAboutUrl).pathname).toBe("/about/");
+    expect(decodeURIComponent(new URL(copiedAboutUrl).hash.slice(1))).toBe(
+      aboutH2Id,
+    );
   });
 });
 

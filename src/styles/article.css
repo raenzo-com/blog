@@ -313,51 +313,191 @@
 }
 
 .article-body.heti h4 {
+  position: relative;
   font-size: 1.03125rem;
   line-height: 1.4;
   margin-block-start: 1.4rem;
   margin-block-end: 0.5rem;
 }
 
-/* Hover anchor links injected on article H2/H3 (>=24px WCAG 2.5.8 target size) */
+/* Zed-style click-to-copy heading links on article H2/H3/H4 */
 .article-body.heti .heading-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 0;
+  border-block-end: 0;
+  padding-bottom: 0;
+  padding-block-end: 0;
+  cursor: pointer;
+}
+
+.article-body.heti .heading-anchor:hover {
+  border-bottom: 0;
+  border-block-end: 0;
+  padding-bottom: 0;
+  padding-block-end: 0;
+  text-decoration: none;
+}
+
+/* Invisible hover bridge so moving from heading text to the left # badge never drops hover */
+.article-body.heti .heading-anchor::before {
+  content: "";
+  position: absolute;
+  left: -2rem;
+  top: 0;
+  bottom: 0;
+  width: 2rem;
+}
+
+.article-body.heti .heading-anchor:focus-visible {
+  border-radius: 3px;
+}
+
+.article-body.heti .heading-anchor-text {
+  min-width: 0;
+}
+
+.article-body.heti .heading-anchor-badge {
   position: absolute;
   left: -1.85rem;
-  top: 0.1em;
+  top: 0.16em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
-  border-radius: 3px;
-  border: 1px solid transparent;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 500;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 4px;
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--card-surface);
   color: var(--brand-accent);
-  text-decoration: none;
+  box-shadow: 0 1px 2px
+    color-mix(in oklab, var(--catppuccin-color-crust) 8%, transparent);
   opacity: 0;
+  transform: translateX(2px);
   transition:
-    opacity 120ms ease,
-    border-color 120ms ease,
-    background-color 120ms ease;
+    opacity 130ms ease,
+    transform 130ms ease,
+    border-color 130ms ease,
+    background-color 130ms ease,
+    color 130ms ease;
 }
 
-.article-body.heti :is(h2, h3):hover .heading-anchor,
-.article-body.heti .heading-anchor:focus-visible {
+.article-body.heti h3 .heading-anchor-badge {
+  top: 0.08em;
+}
+
+.article-body.heti h4 .heading-anchor-badge {
+  top: 0.02em;
+}
+
+.article-body.heti .heading-anchor-icon {
+  position: absolute;
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+
+.article-body.heti .heading-anchor-icon-hash {
   opacity: 1;
-  border-color: color-mix(in oklab, var(--brand-accent) 30%, transparent);
-  background-color: color-mix(in oklab, var(--brand-accent) 8%, transparent);
+  transform: scale(1);
+}
+
+.article-body.heti .heading-anchor-icon-check {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+.article-body.heti
+  .heading-anchor[data-copied="true"]
+  .heading-anchor-icon-hash {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+.article-body.heti
+  .heading-anchor[data-copied="true"]
+  .heading-anchor-icon-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.article-body.heti :is(h2, h3, h4):hover .heading-anchor-badge,
+.article-body.heti .heading-anchor:focus-visible .heading-anchor-badge,
+.article-body.heti .heading-anchor[data-copied="true"] .heading-anchor-badge {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.article-body.heti .heading-anchor[data-copied="true"] .heading-anchor-badge {
+  border-color: color-mix(in oklab, var(--brand-accent) 55%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--brand-accent) 14%,
+    var(--card-surface)
+  );
+}
+
+.article-body.heti .heading-anchor-standalone {
+  position: absolute;
+  left: -1.85rem;
+  top: 0.16em;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.article-body.heti .heading-anchor-standalone::before {
+  display: none;
+}
+
+.article-body.heti .heading-anchor-standalone .heading-anchor-badge {
+  position: relative;
+  left: 0;
+  top: 0;
 }
 
 @media (max-width: 1023px) {
   .article-body.heti .heading-anchor {
+    display: inline;
+  }
+
+  .article-body.heti .heading-anchor::before {
+    display: none;
+  }
+
+  .article-body.heti .heading-anchor-badge {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin-left: 0.4rem;
+    vertical-align: 0.08em;
+    opacity: 0.58;
+    transform: none;
+  }
+
+  .article-body.heti h3 .heading-anchor-badge,
+  .article-body.heti h4 .heading-anchor-badge {
+    top: auto;
+  }
+
+  .article-body.heti .heading-anchor-standalone {
     position: static;
-    margin-left: 0.25rem;
-    min-width: 1.75rem;
-    min-height: 1.75rem;
-    opacity: 0.65;
+    display: inline-flex;
+    width: auto;
+    height: auto;
     vertical-align: middle;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .article-body.heti .heading-anchor-badge,
+  .article-body.heti .heading-anchor-icon {
+    transition-property: opacity, border-color, background-color, color;
+    transition-duration: 100ms;
+    transform: none !important;
   }
 }
 
@@ -445,7 +585,7 @@
   overflow-wrap: break-word;
 }
 
-.article-body.heti a > code {
+.article-body.heti a:not(.heading-anchor) > code {
   color: var(--brand-accent);
 }
 

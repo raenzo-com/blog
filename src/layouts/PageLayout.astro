@@ -52,19 +52,41 @@ const resolvedDescription =
       <article id="article-body" class="article-body heti">
         <slot />
       </article>
+      <div
+        id="article-live-region"
+        class="sr-only"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
     </div>
   </section>
 </BaseLayout>
 
 <script>
   import { Heti } from "tailwindcss-heti/addon";
+  import { initHeadingCopyLinks } from "../lib/heading-links";
 
   function enhancePageProse() {
     const article = document.getElementById("article-body");
-    if (!article || article.dataset.hetiSpaced === "true") return;
-    article.dataset.hetiSpaced = "true";
-    const heti = new Heti("#article-body");
-    heti.spacingElement(article);
+    if (!article) return;
+
+    const announce = (msg: string) => {
+      const live = document.getElementById("article-live-region");
+      if (live) {
+        live.textContent = "";
+        requestAnimationFrame(() => {
+          live.textContent = msg;
+        });
+      }
+    };
+
+    if (article.dataset.hetiSpaced !== "true") {
+      article.dataset.hetiSpaced = "true";
+      const heti = new Heti("#article-body");
+      heti.spacingElement(article);
+    }
+
+    initHeadingCopyLinks(article, { announce });
   }
 
   enhancePageProse();

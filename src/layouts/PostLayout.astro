@@ -226,6 +226,7 @@ const updatedDateStr = post.data.updatedDate
 <!-- Article-only enhancements: Heti autoSpacing, heading anchors, code/Mermaid copy, TOC spy, default-on wide Mermaid zoom -->
 <script>
   import { Heti } from "tailwindcss-heti/addon";
+  import { initHeadingCopyLinks } from "../lib/heading-links";
   import { attachMermaidZoom } from "../lib/mermaid-zoom";
   import { initArticleToc, type TocController } from "../lib/toc-controller";
 
@@ -273,26 +274,8 @@ const updatedDateStr = post.data.updatedDate
       heti.spacingElement(article);
     }
 
-    // 2. Zed-style hover anchor links on h2 / h3 + fallback footnote localization
-    article
-      .querySelectorAll<HTMLElement>("h2[id], h3[id]")
-      .forEach((heading) => {
-        if (heading.id === "footnote-label") {
-          heading.classList.remove("sr-only");
-          heading.textContent = "脚注";
-          return;
-        }
-        if (heading.querySelector(".heading-anchor")) return;
-        const anchor = document.createElement("a");
-        anchor.className = "heading-anchor not-heti";
-        anchor.href = `#${heading.id}`;
-        anchor.setAttribute(
-          "aria-label",
-          `定位章节：${heading.textContent ?? ""}`,
-        );
-        anchor.textContent = "#";
-        heading.append(anchor);
-      });
+    // 2. Zed-style click-to-copy heading links on h2 / h3 / h4 + footnote localization
+    initHeadingCopyLinks(article, { announce });
 
     // 3. Wrap Shiki pre.astro-code blocks in Zed blueprint frame + copy button
     article
