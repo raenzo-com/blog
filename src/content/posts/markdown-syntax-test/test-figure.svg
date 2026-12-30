@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="260" viewBox="0 0 800 260" role="img" aria-labelledby="title desc">
+  <title id="title">RaeN 0L Markdown 语法测试配图</title>
+  <desc id="desc">展示 Markdown 源码经过 Sätteri、Shiki 与 Pele 渲染为文章页面的示意图</desc>
+  <rect width="800" height="260" rx="8" fill="#eff1f5"/>
+  <rect x="0.5" y="0.5" width="799" height="259" rx="7.5" fill="none" stroke="#ccd0da"/>
+  <g fill="none" stroke="#dce0e8" stroke-width="1">
+    <path d="M0 40h800M0 80h800M0 120h800M0 160h800M0 200h800M0 240h800"/>
+    <path d="M40 0v260M80 0v260M120 0v260M160 0v260M200 0v260M240 0v260M280 0v260M320 0v260M360 0v260M400 0v260M440 0v260M480 0v260M520 0v260M560 0v260M600 0v260M640 0v260M680 0v260M720 0v260M760 0v260"/>
+  </g>
+  <g font-family="'SF Pro', 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif">
+    <rect x="48" y="96" width="168" height="68" rx="6" fill="#ffffff" stroke="#2b742d" stroke-width="1.5"/>
+    <text x="132" y="125" text-anchor="middle" font-size="15" font-weight="600" fill="#4c4f69">MDX 源码</text>
+    <text x="132" y="146" text-anchor="middle" font-size="11" fill="#6c6f85">Sätteri 解析</text>
+
+    <rect x="316" y="56" width="168" height="60" rx="6" fill="#ffffff" stroke="#5457b8" stroke-width="1.5"/>
+    <text x="400" y="83" text-anchor="middle" font-size="15" font-weight="600" fill="#4c4f69">Shiki 高亮</text>
+    <text x="400" y="102" text-anchor="middle" font-size="11" fill="#6c6f85">Latte / Mocha</text>
+
+    <rect x="316" y="144" width="168" height="60" rx="6" fill="#ffffff" stroke="#5457b8" stroke-width="1.5"/>
+    <text x="400" y="171" text-anchor="middle" font-size="15" font-weight="600" fill="#4c4f69">Pele 图表</text>
+    <text x="400" y="190" text-anchor="middle" font-size="11" fill="#6c6f85">构建期内联 SVG</text>
+
+    <rect x="584" y="96" width="168" height="68" rx="6" fill="#2b742d" stroke="#2b742d" stroke-width="1.5"/>
+    <text x="668" y="125" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">文章页面</text>
+    <text x="668" y="146" text-anchor="middle" font-size="11" fill="#d9f0d8">静态 HTML 输出</text>
+  </g>
+  <g fill="none" stroke="#2b742d" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M216 130h44"/>
+    <path d="M252 124l8 6-8 6"/>
+    <path d="M260 130c28 0 28-44 56-44"/>
+    <path d="M308 80l8 6-8 6"/>
+    <path d="M260 130c28 0 28 44 56 44"/>
+    <path d="M308 174l8 6-8 6"/>
+    <path d="M484 86c36 0 36 44 100 44"/>
+    <path d="M576 124l8 6-8 6"/>
+    <path d="M484 174c36 0 36-44 100-44"/>
+    <path d="M576 136l8-6-8-6"/>
+  </g>
+</svg>

@@ -1,0 +1,190 @@
+---
+title: "RaeN 0L 支持什么 Markdown 语法？"
+description: "一份用于检验 RaeN 0L 文章渲染能力的语法测试样本：行内样式、列表、引用、表格、代码高亮、Mermaid 图表、MDX 图片与脚注。"
+pubDate: 2026-12-30T09:00:00+08:00
+tags: ["测试", "Markdown", "排版"]
+draft: false
+---
+
+import testFigure from "./test-figure.svg";
+
+这是一篇用于验证 **RaeN 0L** 渲染管线的语法测试文章。它同时承担两个角色：一方面作为文章页的回归样本，另一方面也说明本站目前实际支持的 Markdown 与 MDX 写法。测试范围覆盖 Sätteri 解析、Shiki 双主题代码高亮、Pele 构建期 Mermaid 图表、赫蹏中文排版与 Pagefind 索引。
+
+> 好的测试文章不是炫技清单，而是把每一项渲染能力都放在真实阅读语境里检验。
+
+## 行内样式
+
+这里测试 **粗体**、_斜体_、**_粗斜体_**、~~删除线~~、`行内代码`、[普通链接](https://www.raenzo.com/) 与 [Astro 官网链接](https://astro.build/)。
+
+还可以混用原始 HTML 标签：<mark>高亮文字</mark>、<kbd>Ctrl</kbd> + <kbd>K</kbd>、<q>中文引号内的句子</q>、H<sub>2</sub>O 与 E = mc<sup>2</sup>。
+
+这是第一行，行尾使用反斜杠强制换行\
+这是第二行，用来验证硬换行后的行距。中文与 English mixed text 混排时应保持舒适的自动间距，例如 React 19、Astro 7.5 与 Tailwind CSS v4。
+
+## 段落、引用与列表
+
+普通段落之间保持 1.15rem 的垂直节奏，长文阅读时不至于显得拥挤。下面是一段引用，用来检验 LXGW WenKai GB 字体、左侧强调边线与多段落收缩：
+
+> 引用样式使用 LXGW WenKai GB 楷体，与正文形成柔和区分。
+>
+> 第二段引用用来验证段间距与行距，并且引用块内同样支持 `行内代码` 与 [链接](https://www.raenzo.com/)。
+
+嵌套引用也应当保持层级清晰：
+
+> 第一层引用
+>
+> > 第二层引用，用来验证嵌套后的左边框与缩进。
+
+无序列表与嵌套列表：
+
+- 无序列表第一项
+- 无序列表第二项
+  - 嵌套列表项 A
+  - 嵌套列表项 B
+- 无序列表第三项
+
+有序列表与嵌套列表：
+
+1. 有序列表第一项
+2. 有序列表第二项
+   1. 嵌套有序项 A
+   2. 嵌套有序项 B
+3. 有序列表第三项
+
+任务列表：
+
+- [x] 已完成：基础排版与代码块
+- [x] 已完成：Mermaid 图表与脚注
+- [ ] 待办：补充更多真实文章样例
+
+## 表格
+
+表格使用站点语义色绘制边框与表头，并支持列对齐：
+
+| 语法       | 示例写法              | 支持状态 |
+| :--------- | :-------------------- | -------: |
+| 粗体与斜体 | `**粗体**` / `*斜体*` |     支持 |
+| 删除线     | `~~删除线~~`          |     支持 |
+| 行内代码   | `` `inline code` ``   |     支持 |
+| 任务列表   | `- [x] 已完成`        |     支持 |
+| 脚注       | `[^1]`                |     支持 |
+| 数学公式   | LaTeX 行内与块级写法  |   未启用 |
+
+## 代码高亮
+
+代码块使用 Shiki 输出 Latte 与 Mocha 双主题，并由页面脚本包装复制按钮。这里放一段 TypeScript，验证关键字、类型、注释与中文字符串的对比度：
+
+```ts
+interface ReadingStats {
+  cjkChars: number;
+  latinWords: number;
+  minutes: number;
+}
+
+export function estimateMinutes(stats: ReadingStats): number {
+  // 320 个中文字符或 200 个英文单词计为 1 分钟
+  return Math.max(1, Math.ceil(stats.cjkChars / 320 + stats.latinWords / 200));
+}
+
+const sample: ReadingStats = {
+  cjkChars: 640,
+  latinWords: 200,
+  minutes: 0,
+};
+
+console.log(`预计阅读时间：${estimateMinutes(sample)} 分钟`);
+```
+
+再放一段 Shell，验证不同语言的语法着色与横向滚动：
+
+```bash
+# 构建站点并生成 Pagefind 中文索引
+npm run build
+
+# 本地预览构建产物
+npm run preview -- --port 4322
+```
+
+## Mermaid 图表
+
+`mermaid` 代码块会在构建期由 Pele 编译为内联 SVG，无需在浏览器端运行 Mermaid。窄图按原始尺寸展示，超过栏宽的横向图会自动启用缩放与平移控件。
+
+### 纵向流程图（原始尺寸）
+
+```mermaid
+flowchart TD
+  accTitle: Markdown 渲染流程
+  accDescr: 从 MDX 源码到文章页面的纵向流程
+  A["MDX 源码"] --> B["Sätteri 解析与内容集合校验"]
+  B --> C{"代码块语言分流"}
+  C -->|mermaid| D["Pele 构建期生成内联 SVG"]
+  C -->|其他语言| E["Shiki 双主题高亮"]
+  D --> F["文章页面静态 HTML"]
+  E --> F
+```
+
+### 横向流程图（超宽缩放）
+
+```mermaid
+flowchart LR
+  accTitle: 语法测试覆盖范围
+  accDescr: 横向串联行内样式、列表引用、表格、代码高亮、Mermaid 图表、MDX 图片与脚注的测试覆盖
+  A["Markdown 源码"] --> B["行内样式与链接"]
+  B --> C["列表与引用"]
+  C --> D["表格"]
+  D --> E["代码高亮"]
+  E --> F["Mermaid 图表"]
+  F --> G["MDX 图片与图注"]
+  G --> H["脚注"]
+  H --> I["最终文章页面"]
+```
+
+## 图片与图注
+
+通过 MDX 导入与文章共置的 SVG 资源，并用 `<figure>` 与 `<figcaption>` 组织配图和图注：
+
+<figure>
+  <img
+    src={testFigure.src}
+    alt="RaeN 0L Markdown 语法测试配图"
+    width={testFigure.width}
+    height={testFigure.height}
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>
+    {"图 1：与文章共置的 SVG 配图，经由 MDX 导入并由 Astro 处理资源路径。"}
+  </figcaption>
+</figure>
+
+## 折叠块与原始 HTML
+
+MDX 中可以直接使用标准 HTML 标签。下面用 `<details>` 实现一个原生折叠块：
+
+<details>
+  <summary>点击展开：原始 HTML 在 MDX 中同样可用</summary>
+
+折叠内容同样可以包含 **粗体**、`行内代码` 与 [链接](https://www.raenzo.com/)。
+
+</details>
+
+---
+
+## 脚注
+
+脚注会被收集到文章末尾，标题本地化为“脚注”，并从目录中排除[^1]。脚注正文也支持行内语法，例如 `inline code`、**粗体** 与 [链接](https://astro.build/)[^2]。
+
+[^1]: 第一条脚注，用于验证脚注编号、锚点跳转与返回引用链接。
+
+[^2]: 第二条脚注，包含 `行内代码`、**粗体** 与 [链接](https://astro.build/)，用于验证脚注中的行内 Markdown 语法。
+
+## 未启用的语法
+
+本站基于 Sätteri（MDX）、Shiki 与 Pele，只启用必要的扩展。以下语法目前**不会**被渲染：
+
+- 数学公式（行内与块级 LaTeX）以及 TikZJax 图表。
+- Ruby 注音、Spoiler 隐藏文字与自定义 Callout 语法；需要折叠时可以直接使用 HTML `<details>`。
+- Shiki 的 diff、focus、highlight、error 等级等额外 transformer；代码块仅做 Latte/Mocha 双主题高亮。
+- 自定义 hover tooltip 语法。
+
+如果后续文章确实需要其中的能力，再按需引入对应插件，而不是预先堆叠所有语法扩展。
