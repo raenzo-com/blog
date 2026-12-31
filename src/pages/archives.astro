@@ -72,12 +72,12 @@ const yearGroups = groupPostsByYear(allPosts);
                       </div>
                       {post.data.tags.length > 0 && (
                         <div class="text-muted-foreground flex shrink-0 flex-wrap items-center gap-2 pl-12 font-mono text-[0.6875rem] sm:pl-0">
-                          {post.data.tags.slice(0, 2).map((tag) => (
+                          {post.data.tags.slice(0, 3).map((tag) => (
                             <span class="whitespace-nowrap">#{tag}</span>
                           ))}
-                          {post.data.tags.length > 2 && (
-                            <span class="opacity-75">
-                              +{post.data.tags.length - 2}
+                          {post.data.tags.length > 3 && (
+                            <span title={post.data.tags.slice(3).join("、")}>
+                              +{post.data.tags.length - 3}
                             </span>
                           )}
                         </div>

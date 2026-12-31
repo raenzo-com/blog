@@ -51,9 +51,16 @@ describe("resolveNavigableInternalUrl", () => {
     ).toBe("https://www.raenzo.com/about/");
   });
 
-  it("allows cross-page hash navigation but ignores same-page hash links", () => {
+  it("allows cross-page hash navigation but ignores same-page links and hashes", () => {
     expect(
       resolveNavigableInternalUrl(makeLink({ href: "#intro" }), BASE_LOCATION),
+    ).toBeNull();
+
+    expect(
+      resolveNavigableInternalUrl(
+        makeLink({ href: "/posts/hello-raen-0l/" }),
+        BASE_LOCATION,
+      ),
     ).toBeNull();
 
     expect(

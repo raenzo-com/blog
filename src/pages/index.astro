@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { ArrowUpRight } from "lucide-react";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Pagination from "../components/Pagination.astro";
 import PostCard from "../components/PostCard.astro";
@@ -8,19 +9,18 @@ import SectionDivider from "../components/SectionDivider.astro";
 import TagSidebar from "../components/TagSidebar.astro";
 import {
   collectTags,
+  getHomePaginatedPosts,
   getPostSlug,
   getVisibleSortedPosts,
-  paginatePosts,
 } from "../lib/posts";
 import { SITE } from "../lib/site";
 
 const allPosts = getVisibleSortedPosts(await getCollection("posts"));
-const showLatestBand = allPosts.length > 3;
-const latestThree = showLatestBand ? allPosts.slice(0, 3) : [];
-const browsePosts = showLatestBand ? allPosts.slice(3) : allPosts;
+const { showLatestBand, latestThree, browsePosts, slices } =
+  getHomePaginatedPosts(allPosts, SITE.postsPerPage);
 const tags = collectTags(allPosts);
 const newestSlug = allPosts[0] ? getPostSlug(allPosts[0]) : "";
-const firstPage = paginatePosts(browsePosts, SITE.postsPerPage)[0];
+const firstPage = slices[0];
 ---
 
 <BaseLayout
@@ -28,43 +28,51 @@ const firstPage = paginatePosts(browsePosts, SITE.postsPerPage)[0];
   description={SITE.description}
   currentPath="/"
 >
-  <!-- 1. RaeN 0L Unit 0L Hero: registration brackets + two-tone green/lavender divider (echoes docs/brand/og.png) -->
-  <section class="relative isolate px-4 py-8 lg:px-8 lg:py-12">
-    <div class="relative mx-auto max-w-2xl px-5 py-6 sm:px-8 sm:py-7">
-      <!-- Subtle YoRHa corner registration ticks -->
+  <!-- 1. RaeN 0L Unit 0L Hero: YoRHa registration brackets + dot matrix + two-tone green/lavender divider (echoes og.svg) -->
+  <section class="relative isolate px-4 py-5 sm:py-8 lg:px-8 lg:py-12">
+    <div class="relative mx-auto max-w-2xl border border-[var(--hairline)]/70 px-4 py-4 sm:px-8 sm:py-7">
+      <!-- Subtle YoRHa technical dot matrix backdrop -->
+      <div
+        aria-hidden="true"
+        class="yorha-dot-field pointer-events-none absolute inset-1 opacity-45 [mask-image:radial-gradient(ellipse_at_center,black_38%,transparent_88%)]"
+      ></div>
+
+      <!-- Crisp YoRHa corner registration brackets -->
       <span
         aria-hidden="true"
-        class="border-brand-lavender/55 pointer-events-none absolute top-0 left-0 size-2.5 border-t border-l"
+        class="border-brand-lavender/75 pointer-events-none absolute -top-px -left-px size-3 border-t-[1.5px] border-l-[1.5px]"
       ></span>
       <span
         aria-hidden="true"
-        class="border-brand-lavender/55 pointer-events-none absolute top-0 right-0 size-2.5 border-t border-r"
+        class="border-brand-lavender/75 pointer-events-none absolute -top-px -right-px size-3 border-t-[1.5px] border-r-[1.5px]"
       ></span>
       <span
         aria-hidden="true"
-        class="border-brand-lavender/55 pointer-events-none absolute bottom-0 left-0 size-2.5 border-b border-l"
+        class="border-brand-lavender/75 pointer-events-none absolute -bottom-px -left-px size-3 border-b-[1.5px] border-l-[1.5px]"
       ></span>
       <span
         aria-hidden="true"
-        class="border-brand-lavender/55 pointer-events-none absolute right-0 bottom-0 size-2.5 border-r border-b"
+        class="border-brand-lavender/75 pointer-events-none absolute -right-px -bottom-px size-3 border-r-[1.5px] border-b-[1.5px]"
       ></span>
 
-      <div class="flex flex-col items-center gap-3 text-center">
-        <h1 class="flex items-baseline gap-2.5 font-serif text-[2rem] leading-[1.2] font-semibold tracking-[0.02em] sm:text-[2.25rem]">
-          <span class="text-foreground">RaeN</span>
+      <div class="relative flex flex-col items-center gap-3 text-center">
+        <h1 class="font-serif text-[2rem] leading-[1.2] font-semibold tracking-[0.02em] sm:text-[2.25rem]">
+          <span class="text-foreground">RaeN</span>{" "}
           <span class="text-primary font-mono text-[1.75rem] font-semibold tracking-[-0.02em] sm:text-[1.95rem]">
             0L
           </span>
         </h1>
 
-        <!-- Two-tone green / lavender brand divider with diamond terminal -->
+        <!-- Two-tone green / lavender brand divider with cardinal diamond pips -->
         <div
           aria-hidden="true"
-          class="flex w-full max-w-[260px] items-center justify-center gap-2"
+          class="flex w-full max-w-[280px] items-center justify-center gap-2"
         >
+          <span class="bg-brand-lavender/70 size-1 rotate-45"></span>
           <span class="bg-primary/65 h-px flex-1"></span>
           <span class="bg-primary size-1.5 rotate-45"></span>
           <span class="bg-brand-lavender/65 h-px flex-1"></span>
+          <span class="bg-brand-lavender/70 size-1 rotate-45"></span>
         </div>
 
         <p class="text-foreground/90 font-mono text-[0.8125rem] leading-relaxed tracking-[0.01em] text-balance sm:text-sm">
@@ -72,26 +80,68 @@ const firstPage = paginatePosts(browsePosts, SITE.postsPerPage)[0];
         </p>
 
         <p class="text-body max-w-md text-[0.875rem] leading-relaxed text-balance">
-          {SITE.description}
+          一切能跑的系统，终将被推倒重构。记录系统工程、中文网页排版、工具链演进，以及重构背后的理由。
         </p>
 
-        <div class="text-muted-foreground mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.04em]">
-          <span class="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              class="bg-primary inline-block size-1.5 rounded-full"
-            ></span>
-            <span>0L 号机 // 个人日志</span>
-          </span>
-          <span aria-hidden="true" class="opacity-45">
-            ·
-          </span>
-          <a
-            href="#browse"
-            class="text-primary touch-target-coarse inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-0"
-          >
-            开始阅读 ↓
-          </a>
+        <!-- YoRHa 1S 0L 2C 2D formation strip & Unit 2D author link -->
+        <div class="text-muted-foreground mt-0.5 flex flex-col items-center justify-center gap-0.5 font-mono text-[11px] tracking-[0.04em] sm:mt-1 sm:flex-row sm:flex-wrap sm:gap-x-3 sm:gap-y-1.5">
+          <div class="flex flex-col items-center justify-center gap-0.5 sm:flex-row sm:gap-x-2.5">
+            <a
+              href="/about/#formation"
+              title={`${SITE.formation} · ${SITE.formationPhrase}（${SITE.formationZh}）`}
+              aria-label={`查看 ${SITE.formation} 编队档案：${SITE.formationPhrase}`}
+              class="touch-target-coarse group hover:border-brand-lavender/45 inline-flex min-h-11 items-center gap-1 rounded-[3px] border border-transparent px-1.5 py-1 transition-colors hover:bg-muted/50 sm:min-h-0 sm:px-1.5 sm:py-0.5"
+            >
+              <span class="yorha-unit-chip">1S</span>
+              <span class="yorha-unit-chip yorha-unit-chip-active">
+                <span
+                  aria-hidden="true"
+                  class="bg-primary inline-block size-1.5 rounded-full"
+                ></span>
+                <span>0L</span>
+              </span>
+              <span class="yorha-unit-chip">2C</span>
+              <span class="yorha-unit-chip">2D</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="text-brand-lavender ml-0.5 size-3 opacity-75 transition-opacity group-hover:opacity-100"
+                strokeWidth={2}
+              />
+            </a>
+
+            <span aria-hidden="true" class="hidden opacity-45 sm:inline">
+              //
+            </span>
+
+            <div class="flex items-center justify-center gap-x-2.5">
+              <a
+                href="/about/"
+                class="touch-target-coarse text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 underline-offset-2 transition-colors hover:underline sm:min-h-0"
+              >
+                <span class="text-brand-lavender">{SITE.authorHandle}</span>
+                <span aria-hidden="true" class="opacity-45">
+                  ·
+                </span>
+                <span>{SITE.author}</span>
+              </a>
+
+              <span
+                aria-hidden="true"
+                class:list={["opacity-45", !showLatestBand && "lg:hidden"]}
+              >
+                ·
+              </span>
+              <a
+                href="#browse"
+                class:list={[
+                  "text-primary touch-target-coarse inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-0",
+                  !showLatestBand && "lg:hidden",
+                ]}
+              >
+                开始阅读 ↓
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -124,7 +174,7 @@ const firstPage = paginatePosts(browsePosts, SITE.postsPerPage)[0];
   <section
     id="browse"
     aria-label="全部文章"
-    class="relative grid w-full grid-cols-1 lg:grid-cols-5"
+    class="relative grid w-full scroll-mt-[68px] grid-cols-1 lg:grid-cols-5"
   >
     <TagSidebar tags={tags} totalCount={allPosts.length} activeTagSlug="all" />
 
@@ -155,8 +205,7 @@ const firstPage = paginatePosts(browsePosts, SITE.postsPerPage)[0];
             <div
               class:list={[
                 "grid grid-cols-1 gap-4",
-                firstPage.items.length === 2 && "md:grid-cols-2",
-                firstPage.items.length >= 3 && "xl:grid-cols-3",
+                firstPage.items.length >= 2 && "md:grid-cols-2",
               ]}
             >
               {firstPage.items.map((post) => (

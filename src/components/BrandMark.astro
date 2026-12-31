@@ -25,7 +25,7 @@ const { size = "md" } = Astro.props;
       width="26.5"
       height="26.5"
       rx="5.25"
-      style="stroke: var(--catppuccin-color-overlay2);"
+      style="stroke: color-mix(in oklab, var(--brand-lavender) 48%, var(--catppuccin-color-overlay2));"
       stroke-width="1.5"
     ></rect>
     <rect
@@ -67,9 +67,7 @@ const { size = "md" } = Astro.props;
       size === "sm" ? "text-base" : "text-[1.0625rem]",
     ]}
   >
-    <span class="text-foreground font-serif">RaeN</span>
-    <span class="text-primary ml-1 font-mono text-[0.92em] font-semibold">
-      0L
-    </span>
+    <span class="text-foreground font-serif">RaeN</span>{" "}
+    <span class="text-primary font-mono text-[0.92em] font-semibold">0L</span>
   </span>
 </span>

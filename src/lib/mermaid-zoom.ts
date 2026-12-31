@@ -152,11 +152,34 @@ export function attachMermaidZoom(
   controls.replaceChildren(zoomOutBtn, pctBtn, zoomInBtn, fitBtn);
 
   // Subtle bottom horizontal pan-position indicator & drag/shortcut cue below diagram canvas
+  const finePointerMql =
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(pointer: fine)")
+      : null;
+
   const panHint = document.createElement("div");
   panHint.className = "mermaid-zoom-hint";
   panHint.setAttribute("aria-hidden", "true");
   panHint.hidden = true;
-  panHint.textContent = "双指缩放 · 拖拽平移 · 双击切换全览";
+
+  const panHintPointer = document.createElement("span");
+  panHintPointer.className = "mermaid-zoom-hint-pointer";
+  const panHintKbd = document.createElement("span");
+  panHintKbd.className = "mermaid-zoom-hint-kbd";
+  panHintKbd.textContent = "方向键平移 · +/- 缩放 · F 全览 · 0 重置";
+  panHint.append(panHintPointer, panHintKbd);
+
+  const isApplePlatform =
+    typeof navigator !== "undefined" &&
+    /Mac|iPhone|iPad|iPod/i.test(navigator.platform || "");
+
+  const syncPanHintCopy = () => {
+    const wheelMod = isApplePlatform ? "⌘" : "Ctrl";
+    panHintPointer.textContent = finePointerMql?.matches
+      ? `拖拽平移 · ${wheelMod}+滚轮缩放 · 双击切换全览`
+      : "拖拽平移 · 双指缩放 · 双击切换全览";
+  };
+  syncPanHintCopy();
 
   const panTrack = document.createElement("div");
   panTrack.className = "mermaid-pan-track";
@@ -199,9 +222,9 @@ export function attachMermaidZoom(
     );
 
     stage.dataset.zoomScale = String(Math.round(scale * 100));
-    // Never trap vertical page scrolling on touch unless the user zoomed into a multi-axis pan state
+    // Preserve vertical page scrolling while allowing pinch-zoom gestures; lock both axes only in multi-axis zoomed pan
     stage.style.touchAction =
-      canPanY && userModified ? "none" : canPanX ? "pan-y" : "auto";
+      canPanY && userModified ? "none" : canPanX ? "pan-y pinch-zoom" : "auto";
 
     if (isAtFit() && !userModified) {
       stage.style.height = `${Math.max(96, Math.min(440, Math.round(natural.height * fit + 40)))}px`;
@@ -223,6 +246,10 @@ export function attachMermaidZoom(
     panHint.hidden = false;
     if (canPanX) {
       const totalW = natural.width + VIEWPORT_PAD * 2;
+      const canPanLeft = vb.x > -VIEWPORT_PAD + 2;
+      const canPanRight = vb.x + vb.width < natural.width + VIEWPORT_PAD - 2;
+      stage.dataset.canPanLeft = canPanLeft ? "true" : "false";
+      stage.dataset.canPanRight = canPanRight ? "true" : "false";
       const leftPct = Math.max(
         0,
         Math.min(100, ((vb.x + VIEWPORT_PAD) / totalW) * 100),
@@ -235,6 +262,8 @@ export function attachMermaidZoom(
       panThumb.style.left = `${leftPct.toFixed(2)}%`;
       panThumb.style.width = `${widthPct.toFixed(2)}%`;
     } else {
+      delete stage.dataset.canPanLeft;
+      delete stage.dataset.canPanRight;
       panTrack.hidden = true;
     }
   };
@@ -298,7 +327,8 @@ export function attachMermaidZoom(
       "+ - 0 f ArrowUp ArrowDown ArrowLeft ArrowRight",
     );
     controls.hidden = false;
-    fitAll(false);
+    syncPanHintCopy();
+    resetToReadable(false);
   };
 
   const deactivate = () => {
@@ -307,6 +337,8 @@ export function attachMermaidZoom(
     delete stage.dataset.zoomActive;
     delete stage.dataset.zoomScale;
     delete stage.dataset.dragging;
+    delete stage.dataset.canPanLeft;
+    delete stage.dataset.canPanRight;
     stage.removeAttribute("tabindex");
     stage.removeAttribute("role");
     stage.removeAttribute("aria-label");
@@ -331,7 +363,8 @@ export function attachMermaidZoom(
       if (!active) {
         activate();
       } else if (!userModified) {
-        fitAll(false);
+        syncPanHintCopy();
+        resetToReadable(false);
       } else if (isAtFit()) {
         fitAll(true);
       } else {
@@ -534,11 +567,14 @@ export function attachMermaidZoom(
     ro.observe(figure);
   }
 
+  finePointerMql?.addEventListener?.("change", syncPanHintCopy);
+
   syncMode();
 
   return {
     destroy() {
       ro?.disconnect();
+      finePointerMql?.removeEventListener?.("change", syncPanHintCopy);
       zoomInBtn.removeEventListener("click", onZoomInClick);
       zoomOutBtn.removeEventListener("click", onZoomOutClick);
       pctBtn.removeEventListener("click", onPctClick);

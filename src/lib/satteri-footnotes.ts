@@ -36,6 +36,8 @@ export function createFootnotesPlugin(): HastPluginEntry {
             }
           }
 
+          nextProps["data-pagefind-ignore"] = "all";
+
           ctx.replaceNode(node, {
             type: "element",
             tagName: "h2",

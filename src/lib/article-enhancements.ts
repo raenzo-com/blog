@@ -109,6 +109,38 @@ function ensureFallbackCodeShells(
   });
 }
 
+function syncScrollableTables(article: HTMLElement): void {
+  const wraps = Array.from(
+    article.querySelectorAll<HTMLElement>(".table-scroll-wrap"),
+  );
+  if (wraps.length === 0) return;
+
+  const update = (wrap: HTMLElement) => {
+    const overflows = wrap.scrollWidth > wrap.clientWidth + 1;
+    if (overflows) {
+      wrap.setAttribute("tabindex", "0");
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", "可横向滚动的表格");
+    } else {
+      wrap.removeAttribute("tabindex");
+      wrap.removeAttribute("role");
+      wrap.removeAttribute("aria-label");
+    }
+  };
+
+  wraps.forEach((wrap) => {
+    update(wrap);
+    if (
+      wrap.dataset.tableOverflowWired !== "true" &&
+      typeof ResizeObserver !== "undefined"
+    ) {
+      wrap.dataset.tableOverflowWired = "true";
+      const ro = new ResizeObserver(() => update(wrap));
+      ro.observe(wrap);
+    }
+  });
+}
+
 export interface EnhanceArticleOptions {
   enableToc?: boolean;
 }
@@ -131,6 +163,7 @@ export function enhanceArticleProse(options: EnhanceArticleOptions = {}): void {
 
   initHeadingCopyLinks(article, { announce });
   ensureFallbackCodeShells(article, announce);
+  syncScrollableTables(article);
 
   if (options.enableToc) {
     void import("./toc-controller").then(({ initArticleToc }) => {

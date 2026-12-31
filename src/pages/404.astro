@@ -21,21 +21,18 @@ const recentPosts = getVisibleSortedPosts(await getCollection("posts")).slice(
 >
   <section class="px-4 py-14 lg:px-12 lg:py-20">
     <div class="mx-auto flex max-w-md flex-col items-center gap-4 text-center">
-      <p class="text-muted-foreground font-mono text-xs tracking-[0.06em]">
-        404 · 页面未找到
-      </p>
       <h1 class="text-foreground font-serif text-3xl font-semibold tracking-[0.02em]">
-        页面未找到
+        <span class="text-primary font-mono text-2xl">404</span> · 页面未找到
       </h1>
       <p class="text-body text-sm leading-relaxed">
-        你访问的路径{" "}
+        Unit 0L 日志记录中未找到路径{" "}
         <code
           data-missing-path
-          class="bg-muted text-foreground rounded-[2px] px-1.5 py-0.5 font-mono text-xs"
+          class="bg-muted text-foreground rounded-[2px] px-1.5 py-0.5 font-mono text-xs break-all"
         >
           /
-        </code>{" "}
-        不存在，可能已被移动或链接有误。可以返回首页、按标签浏览或检索文章。
+        </code>
+        ，它可能已随重构迁移或链接有误。可以返回首页、按标签浏览或检索文章。
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
         <a
@@ -91,7 +88,11 @@ const recentPosts = getVisibleSortedPosts(await getCollection("posts")).slice(
     (function () {
       const el = document.querySelector("[data-missing-path]");
       if (el && window.location && window.location.pathname) {
-        el.textContent = window.location.pathname;
+        try {
+          el.textContent = decodeURIComponent(window.location.pathname);
+        } catch {
+          el.textContent = window.location.pathname;
+        }
       }
     })();
   </script>

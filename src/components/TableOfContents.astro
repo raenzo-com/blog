@@ -66,13 +66,19 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
         data-toc-top-scrim
         hidden
         aria-hidden="true"
-        class="fixed inset-x-0 top-[calc(var(--site-header-height,58px)+var(--toc-top-height,44px))] bottom-0 z-0 bg-black/25 backdrop-blur-[1px] sm:top-[calc(var(--site-header-height,58px)+var(--toc-top-height,40px))]"
+        class="fixed inset-x-0 top-[var(--toc-scrim-top,calc(var(--site-header-height,58px)+var(--toc-top-height,44px)))] bottom-0 z-0 bg-black/25 backdrop-blur-[1px]"
       ></div>
-      <details data-toc-top-details class="toc-top-details group relative z-10">
-        <summary
+      <div
+        data-toc-top-details
+        data-toc-state="closed"
+        class="toc-top-details group relative z-10"
+      >
+        <button
+          type="button"
           data-toc-top-summary
           aria-expanded="false"
-          class="zed-border bg-background relative flex h-11 w-full cursor-pointer list-none items-center overflow-hidden border-b px-4 select-none sm:h-10 lg:px-12 [&::-webkit-details-marker]:hidden"
+          aria-controls="toc-top-panel"
+          class="zed-border bg-background relative flex h-11 w-full cursor-pointer items-center overflow-hidden border-b px-4 text-left select-none sm:h-10 lg:px-12"
         >
           <span
             aria-hidden="true"
@@ -121,18 +127,34 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
               </span>
             </span>
 
-            <ChevronDown
-              aria-hidden="true"
-              className="toc-top-chevron text-muted-foreground size-4 shrink-0"
-              strokeWidth={2}
-            />
+            <span class="flex shrink-0 items-center gap-2">
+              <span
+                data-toc-progress-count
+                class="text-muted-foreground font-mono text-[11px] tabular-nums"
+              >
+                0 / {tocItems.length}
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                className="toc-top-chevron text-muted-foreground size-4 shrink-0"
+                strokeWidth={2}
+              />
+            </span>
           </span>
-        </summary>
+        </button>
 
         <div
+          id="toc-top-panel"
           data-toc-top-panel
-          class="toc-thin-scrollbar toc-top-panel zed-border-strong bg-background absolute inset-x-0 top-full max-h-[55dvh] overflow-y-auto border-b shadow-[var(--sh-alt)]"
+          hidden
+          class="toc-thin-scrollbar toc-top-panel zed-border-strong bg-background absolute inset-x-0 top-full max-h-[55dvh] scroll-py-3 overflow-y-auto overscroll-contain border-b shadow-[var(--sh-alt)]"
         >
+          <div
+            data-toc-top-fade-top
+            hidden
+            aria-hidden="true"
+            class="from-background pointer-events-none sticky inset-x-0 top-0 z-10 -mb-6 h-6 bg-gradient-to-b to-transparent"
+          ></div>
           <div class="px-4 py-2.5 lg:px-12">
             <ul class="zed-border mx-auto w-full max-w-[42em] space-y-1 border-l pl-3.5 font-serif">
               {tocItems.map((heading) => (
@@ -153,10 +175,10 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
             data-toc-top-fade
             hidden
             aria-hidden="true"
-            class="from-background pointer-events-none sticky inset-x-0 bottom-0 h-8 bg-gradient-to-t to-transparent"
+            class="from-background pointer-events-none sticky inset-x-0 bottom-0 z-10 -mt-6 h-6 bg-gradient-to-t to-transparent"
           ></div>
         </div>
-      </details>
+      </div>
     </nav>
   </div>
 )}
@@ -217,8 +239,7 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
     transition: transform 200ms ease;
   }
 
-  .toc-top-details[data-toc-state="open"] .toc-top-chevron,
-  .toc-top-details:not([data-toc-state])[open] .toc-top-chevron {
+  .toc-top-details[data-toc-state="open"] .toc-top-chevron {
     transform: rotate(180deg);
   }
 

@@ -259,6 +259,30 @@ export function getPageUrl(page: number): string {
   return page <= 1 ? "/" : `/page/${page}/`;
 }
 
+export interface HomePagination<T> {
+  showLatestBand: boolean;
+  latestThree: T[];
+  browsePosts: T[];
+  slices: Array<PageSlice<T>>;
+}
+
+export function getHomePaginatedPosts<T>(
+  allPosts: T[],
+  pageSize: number = SITE.postsPerPage,
+): HomePagination<T> {
+  const showLatestBand = allPosts.length > 3;
+  const latestThree = showLatestBand ? allPosts.slice(0, 3) : [];
+  const browsePosts = showLatestBand ? allPosts.slice(3) : allPosts;
+  const slices = paginatePosts(browsePosts, pageSize);
+
+  return {
+    showLatestBand,
+    latestThree,
+    browsePosts,
+    slices,
+  };
+}
+
 export function paginatePosts<T>(
   posts: T[],
   pageSize: number = SITE.postsPerPage,

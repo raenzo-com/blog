@@ -6,6 +6,7 @@ import {
   filterPostsByTagSlug,
   formatDate,
   getAdjacentPosts,
+  getHomePaginatedPosts,
   getPostSlug,
   getPostYear,
   getRelatedPosts,
@@ -252,6 +253,26 @@ describe("related posts, adjacent posts, and pagination", () => {
       nextUrl: null,
     });
     expect(paginatePosts([], 10)).toHaveLength(1);
+  });
+
+  it("splits home and /page/N/ consistently without duplicating or orphaning posts", () => {
+    const eleven = Array.from({ length: 11 }, (_, i) => i + 1);
+    const elevenPlan = getHomePaginatedPosts(eleven, 10);
+    expect(elevenPlan.showLatestBand).toBe(true);
+    expect(elevenPlan.latestThree).toEqual([1, 2, 3]);
+    expect(elevenPlan.browsePosts).toEqual([4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(elevenPlan.slices).toHaveLength(1);
+
+    const fourteen = Array.from({ length: 14 }, (_, i) => i + 1);
+    const fourteenPlan = getHomePaginatedPosts(fourteen, 10);
+    expect(fourteenPlan.slices).toHaveLength(2);
+    expect(fourteenPlan.slices[0].items).toEqual([
+      4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
+    ]);
+    expect(fourteenPlan.slices[1].items).toEqual([14]);
+    expect(fourteenPlan.slices[0].totalPages).toBe(
+      fourteenPlan.slices[1].totalPages,
+    );
   });
 });
 

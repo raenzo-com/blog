@@ -1,0 +1,151 @@
+---
+import { Image } from "astro:assets";
+import avatarImg from "../assets/avatar.png";
+import unit0lImg from "../assets/unit-0l-blog.png";
+import unit1sImg from "../assets/unit-1s-mech.png";
+import unit2cImg from "../assets/unit-2c-cluster.png";
+import { SITE, UNIT_FORMATION } from "../lib/site";
+
+const unitAvatars = {
+  "1S": {
+    src: unit1sImg,
+    alt: "Unit 1S Agent Swarm 机械中枢头像",
+  },
+  "0L": {
+    src: unit0lImg,
+    alt: "Unit 0L RaeN 0L 徽章头像",
+  },
+  "2C": {
+    src: unit2cImg,
+    alt: "Unit 2C Cluster 徽章头像",
+  },
+  "2D": {
+    src: avatarImg,
+    alt: "Unit 2D Ryan Valor RV 徽章头像",
+  },
+} as const;
+---
+
+<div class="not-heti my-7 overflow-hidden rounded-[4px] border border-[var(--hairline-strong)] bg-[var(--card-surface)] shadow-[var(--card-inset)]">
+  <!-- Dossier header bar: formation sequence & phonetic motto -->
+  <div class="zed-border flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b bg-[color-mix(in_oklab,var(--catppuccin-color-base)_52%,var(--card-surface))] px-4 py-2.5 font-mono text-[11px] tracking-[0.04em]">
+    <div class="flex items-center gap-1.5">
+      <span
+        aria-hidden="true"
+        class="bg-primary inline-block size-1.5 rotate-45"
+      ></span>
+      <span class="text-foreground font-semibold">FORMATION //</span>
+      <span class="text-brand-lavender">1S</span>
+      <span class="text-primary font-semibold">0L</span>
+      <span class="text-brand-lavender">2C</span>
+      <span class="text-brand-lavender">2D</span>
+    </div>
+    <div class="text-muted-foreground">
+      <span>{SITE.formationPhrase}</span>
+      <span aria-hidden="true" class="mx-1.5 opacity-45">
+        ·
+      </span>
+      <span>{SITE.formationZh}</span>
+    </div>
+  </div>
+
+  <!-- 4-Unit architectural ledger -->
+  <dl class="divide-y divide-[var(--hairline)]">
+    {UNIT_FORMATION.map((unit) => {
+      const avatar = unitAvatars[unit.code as keyof typeof unitAvatars];
+      return (
+        <div
+          class:list={[
+            "relative flex flex-col gap-3.5 px-4 py-4 sm:flex-row sm:items-start sm:gap-4 sm:px-5",
+            unit.current &&
+              "bg-[color-mix(in_oklab,var(--brand-accent)_5%,transparent)]",
+          ]}
+        >
+          <!-- Unit visual emblem (unified 1024x1024 YoRHa avatars optimized via Astro Image) -->
+          <div class="relative shrink-0 self-start rounded-[4px] border border-[var(--hairline-strong)] bg-[#181825] p-1">
+            <span
+              aria-hidden="true"
+              class="border-brand-lavender/65 pointer-events-none absolute -top-px -left-px size-1.5 border-t border-l"
+            ></span>
+            <span
+              aria-hidden="true"
+              class="border-primary/70 pointer-events-none absolute -right-px -bottom-px size-1.5 border-r border-b"
+            ></span>
+
+            <Image
+              src={avatar.src}
+              alt={avatar.alt}
+              width={112}
+              height={112}
+              format="webp"
+              quality={85}
+              loading="lazy"
+              decoding="async"
+              class="block size-12 rounded-[2px] object-cover"
+            />
+          </div>
+
+          <!-- Unit dossier body -->
+          <div class="min-w-0 flex-1 space-y-1.5">
+            <dt class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  class:list={[
+                    "yorha-unit-chip",
+                    unit.current && "yorha-unit-chip-active",
+                  ]}
+                >
+                  {unit.current && (
+                    <span
+                      aria-hidden="true"
+                      class="bg-primary inline-block size-1.5 rounded-full"
+                    ></span>
+                  )}
+                  <span>{unit.code}</span>
+                </span>
+                <span class="text-foreground font-serif text-[1rem] font-semibold">
+                  {unit.name}
+                </span>
+                {unit.current && (
+                  <span class="zed-badge shrink-0">当前站点</span>
+                )}
+              </div>
+              <span class="text-brand-lavender font-mono text-[11px] tracking-[0.03em]">
+                “{unit.phraseSegment}”
+              </span>
+            </dt>
+
+            <dd class="m-0 space-y-1.5">
+              <div class="text-muted-foreground font-mono text-[11px] tracking-[0.02em]">
+                <span>
+                  {unit.codeNumber}, Type {unit.typeName}
+                </span>
+                <span aria-hidden="true" class="mx-1.5 opacity-45">
+                  //
+                </span>
+                <span>{unit.subtitle}</span>
+              </div>
+
+              <div class="text-body text-[0.875rem] leading-[1.65]">
+                {unit.summary}
+              </div>
+
+              <div class="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5 font-mono text-[11px]">
+                {unit.specs.map((spec, idx) => (
+                  <>
+                    {idx > 0 && (
+                      <span aria-hidden="true" class="opacity-40">
+                        ·
+                      </span>
+                    )}
+                    <span class="whitespace-nowrap">{spec}</span>
+                  </>
+                ))}
+              </div>
+            </dd>
+          </div>
+        </div>
+      );
+    })}
+  </dl>
+</div>

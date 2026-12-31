@@ -7,15 +7,15 @@ import SectionDivider from "../../components/SectionDivider.astro";
 import TagSidebar from "../../components/TagSidebar.astro";
 import {
   collectTags,
+  getHomePaginatedPosts,
   getPostSlug,
   getVisibleSortedPosts,
-  paginatePosts,
 } from "../../lib/posts";
 import { SITE } from "../../lib/site";
 
 export async function getStaticPaths() {
   const allPosts = getVisibleSortedPosts(await getCollection("posts"));
-  const slices = paginatePosts(allPosts, SITE.postsPerPage);
+  const { slices } = getHomePaginatedPosts(allPosts, SITE.postsPerPage);
   const tags = collectTags(allPosts);
   const newestSlug = allPosts[0] ? getPostSlug(allPosts[0]) : "";
 
@@ -60,7 +60,7 @@ const { slice, tags, totalCount, newestSlug } = Astro.props;
     <div class="zed-border flex flex-col justify-between gap-6 p-4 lg:col-span-4 lg:border-l lg:p-8">
       <div>
         <div class="mb-3 flex items-center justify-between px-2.5">
-          <h2 class="zed-subheader">全部文章 · All Posts</h2>
+          <h2 class="zed-subheader">全部文章</h2>
           <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
             第 {slice.page} / {slice.totalPages} 页 · 共 {totalCount} 篇
           </span>

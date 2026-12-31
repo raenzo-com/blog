@@ -24,6 +24,22 @@ test.describe("routes and feeds", () => {
     for (const asset of ["/favicon.svg", "/og.png", "/avatar.png"]) {
       expect((await request.get(asset)).status(), asset).toBe(200);
     }
+
+    // Hero and footer expose the 1S 0L 2C 2D formation and ry2d / UNIT 2D author identity
+    await expect(
+      page.locator('main a[href="/about/#formation"]'),
+    ).toBeVisible();
+    await expect(page.locator("main")).toContainText("ry2d");
+    await expect(page.locator("footer")).toContainText("One soul to see today");
+    await expect(page.locator("footer")).toContainText("UNIT 2D");
+
+    // About page presents the UNIT 2D dossier and all four formation units
+    await page.goto("/about/");
+    await expect(page.locator("#article-body")).toContainText("UNIT 2D");
+    await expect(page.locator("#article-body")).toContainText("ry2d");
+    for (const code of ["1S", "0L", "2C", "2D"]) {
+      await expect(page.locator("#article-body dl")).toContainText(code);
+    }
   });
 
   test("core routes return 200 with single H1 and proper landmarks", async ({
@@ -181,13 +197,22 @@ test.describe("Pagefind search modal and /search/ page", () => {
     await expect(firstOption).toContainText("2026-12-28");
     await expect(firstOption).toContainText("Astro");
 
-    // Verify ArrowDown keyboard navigation updates aria-selected & aria-activedescendant
-    await page.keyboard.press("ArrowDown");
+    // First option is pre-selected on render, and Tab stays trapped inside the search modal
     await expect(firstOption).toHaveAttribute("aria-selected", "true");
     await expect(input).toHaveAttribute(
       "aria-activedescendant",
       "site-search-opt-0",
     );
+
+    // Tab traversal loops inside #site-search-dialog instead of escaping to document.body
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press("Tab");
+      const staysInside = await page.evaluate(() => {
+        const dlg = document.getElementById("site-search-dialog");
+        return Boolean(dlg && dlg.contains(document.activeElement));
+      });
+      expect(staysInside).toBe(true);
+    }
 
     // Esc closes dialog and returns focus to trigger
     await page.keyboard.press("Escape");
@@ -195,7 +220,7 @@ test.describe("Pagefind search modal and /search/ page", () => {
     await expect(page.locator("[data-search-trigger]")).toBeFocused();
   });
 
-  test("/search/ inline page indexes and searches posts and carries noindex", async ({
+  test("/search/ inline page indexes and searches posts, keeps Ctrl+K focused inline, and carries noindex", async ({
     page,
   }) => {
     await page.goto("/search/");
@@ -204,9 +229,14 @@ test.describe("Pagefind search modal and /search/ page", () => {
       /noindex/,
     );
 
+    // Clicking header search button or pressing Ctrl+K focuses inline input instead of opening duplicate modal
+    await page.locator("[data-search-trigger]").first().click();
+    await expect(page.locator("#site-search-dialog")).toBeHidden();
     const input = page.locator("#inline-search-input");
+    await expect(input).toBeFocused();
+
     await input.fill("排版");
-    const options = page.locator('#inline-search-results [role="option"]');
+    const options = page.locator("#inline-search-results a.search-result-item");
     await expect(options.first()).toBeVisible({ timeout: 10_000 });
     expect(await options.count()).toBeGreaterThanOrEqual(1);
 
@@ -261,7 +291,7 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     expect(copiedMermaid).toContain("flowchart TD");
     expect(copiedMermaid).toContain("读取 localStorage.theme");
 
-    // Wide horizontal diagram opens in fit-to-width overview and zooms crisply to 100% on demand
+    // Wide horizontal diagram opens at readable 100% scale and toggles fit-to-width overview on demand
     await expect(wideFigure.locator("svg.pele")).toBeVisible();
     await expect(wideFigure.locator("[data-mermaid-copy-btn]")).toBeVisible();
     const wideStage = wideFigure.locator("[data-mermaid-stage]");
@@ -269,18 +299,13 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     await expect(
       wideFigure.locator("[data-mermaid-zoom-controls]"),
     ).toBeVisible();
-    await expect(wideFigure.locator("[data-mermaid-zoom-fit]")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    const fitScale = Number(await wideStage.getAttribute("data-zoom-scale"));
-    expect(fitScale).toBeLessThan(60);
-
-    // Clicking % button or Fit toggle zooms to readable 100% scale
-    await wideFigure.locator("[data-mermaid-zoom-reset]").click();
     await expect(wideStage).toHaveAttribute("data-zoom-scale", "100");
     await expect(wideFigure.locator("[data-mermaid-zoom-reset]")).toHaveText(
       "100%",
+    );
+    await expect(wideFigure.locator("[data-mermaid-zoom-fit]")).toHaveAttribute(
+      "aria-pressed",
+      "false",
     );
     const stageBox = await wideStage.boundingBox();
     expect(stageBox?.height ?? 0).toBeGreaterThanOrEqual(210);
@@ -296,6 +321,11 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
       "aria-pressed",
       "true",
     );
+    const fitScale = Number(await wideStage.getAttribute("data-zoom-scale"));
+    expect(fitScale).toBeLessThan(60);
+
+    await wideFigure.locator("[data-mermaid-zoom-reset]").click();
+    await expect(wideStage).toHaveAttribute("data-zoom-scale", "100");
 
     // Theme switch updates --pele-accent without replacing SVG node
     await page.evaluate(() => {
@@ -509,7 +539,7 @@ test.describe("responsive layout and mobile navigation", () => {
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ["/", ARTICLE_PATH]) {
+      for (const path of ["/", ARTICLE_PATH, "/about/"]) {
         await page.goto(path);
         const overflow = await page.evaluate(
           () =>
@@ -546,9 +576,21 @@ test.describe("responsive layout and mobile navigation", () => {
     await menuBtn.click();
     await expect(drawer).toBeVisible();
     await expect(menuBtn).toHaveAttribute("aria-expanded", "true");
+    expect(
+      await page.evaluate(() => ({
+        mainInert: Boolean(document.getElementById("main-content")?.inert),
+        rootOverflow: document.documentElement.style.overflow,
+      })),
+    ).toEqual({ mainInert: true, rootOverflow: "hidden" });
 
     await menuBtn.click();
     await expect(drawer).toBeHidden();
+    expect(
+      await page.evaluate(() => ({
+        mainInert: Boolean(document.getElementById("main-content")?.inert),
+        rootOverflow: document.documentElement.style.overflow,
+      })),
+    ).toEqual({ mainInert: false, rootOverflow: "" });
 
     // Opening search modal closes an open mobile nav drawer
     await menuBtn.click();
@@ -737,12 +779,15 @@ test.describe("navigation loading cursor and duplicate-click guard", () => {
     ).toBe(true);
 
     await page.keyboard.press("Escape");
-    expect(
-      await page.evaluate(() => ({
-        hasClass: document.documentElement.classList.contains("loading-cursor"),
-        hasProbe: Boolean(document.querySelector("[data-nav-loading-probe]")),
-      })),
-    ).toEqual({ hasClass: false, hasProbe: false });
+    await expect
+      .poll(() =>
+        page.evaluate(() => ({
+          hasClass:
+            document.documentElement.classList.contains("loading-cursor"),
+          hasBar: Boolean(document.querySelector("[data-nav-loading-bar]")),
+        })),
+      )
+      .toEqual({ hasClass: false, hasBar: false });
 
     await page.evaluate(() => {
       window.__raen0lStartNavLoading?.("/archives/");

@@ -46,7 +46,7 @@ const updatedDateStr = post.data.updatedDate
 >
   <!-- 1. Zed-style Article Header Block (left-aligned H1, lean metadata) -->
   <header class="relative px-4 py-7 lg:px-12 lg:py-14">
-    <div class="flex max-w-[850px] flex-col gap-5">
+    <div class="mx-auto flex w-full max-w-[42em] flex-col gap-5 xl:mx-0 xl:max-w-[850px]">
       <div
         data-pagefind-ignore
         class="text-muted-foreground flex items-center gap-2 font-mono text-xs"
@@ -56,12 +56,8 @@ const updatedDateStr = post.data.updatedDate
           class="hover:text-primary -my-1.5 inline-flex min-h-11 items-center gap-1 py-1.5 transition-colors sm:min-h-9"
         >
           <ArrowLeft className="size-3.5" strokeWidth={2} />
-          <span>返回 {SITE.title}</span>
+          <span>返回文章列表</span>
         </a>
-        <span aria-hidden="true" class="opacity-40">
-          /
-        </span>
-        <span>文章</span>
       </div>
 
       <h1
@@ -114,11 +110,11 @@ const updatedDateStr = post.data.updatedDate
       </div>
 
       {post.data.tags.length > 0 && (
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-2">
           {post.data.tags.map((tag) => (
             <a
               href={getTagUrl(normalizeTagSlug(tag))}
-              class="zed-badge hover:border-primary/60 min-h-11 px-3 transition-colors sm:min-h-6 sm:px-2"
+              class="zed-badge hover:border-primary/60 transition-colors"
             >
               {tag}
             </a>
