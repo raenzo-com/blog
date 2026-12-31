@@ -9,16 +9,48 @@ on:
 permissions:
   contents: read
 
+# Only PR runs cancel each other. A deploy already in flight for an earlier
+# merge is left to finish; the next merge queues behind it.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NODE_VERSION: "26"
 
+# PRs run the four required checks and, when the diff touches a site file,
+# deploy a Worker Preview. A push to main goes straight to deploy without
+# re-running the checks. See docs/adr/0012-deploy-main-without-reverification.md.
 jobs:
+  changes:
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      site: ${{ steps.filter.outputs.site }}
+    steps:
+      - name: Detect site-affecting changes
+        uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          # Anything not listed as non-site counts as a site change, so a new
+          # top-level file can never silently skip the preview.
+          predicate-quantifier: "some-with-excludes"
+          filters: |
+            site:
+              - "**"
+              - "!docs/**"
+              - "!/*.md"
+              - "!.github/**"
+              - "!.impeccable/**"
+              - "!.gitignore"
+              - "!.prettierignore"
+
   lint:
-    if: github.event.action != 'closed'
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -41,7 +73,7 @@ jobs:
         run: npm run format:check
 
   typecheck:
-    if: github.event.action != 'closed'
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -61,7 +93,7 @@ jobs:
         run: npm run check
 
   unit:
-    if: github.event.action != 'closed'
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -81,7 +113,7 @@ jobs:
         run: npm run test
 
   build-e2e:
-    if: github.event.action != 'closed'
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -102,8 +134,10 @@ jobs:
           PUBLIC_COMMIT_ID: ${{ github.event.pull_request.head.sha || github.sha }}
         run: npm run build
 
+      # Headless runs use chromium-headless-shell; the full Chromium download
+      # was never exercised by the suite.
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell
 
       - name: E2E smoke tests
         run: npm run test:e2e
@@ -116,11 +150,12 @@ jobs:
           retention-days: 1
 
   preview:
-    needs: [lint, typecheck, unit, build-e2e]
+    needs: [lint, typecheck, unit, build-e2e, changes]
     if: >-
       github.event_name == 'pull_request' &&
       github.event.action != 'closed' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.changes.outputs.site == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -136,8 +171,13 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Resolve wrangler version
+        id: wrangler
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package-lock.json').packages['node_modules/wrangler'].version")"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Download built site
         uses: actions/download-artifact@v8
@@ -169,9 +209,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
+          WRANGLER_VERSION: ${{ steps.wrangler.outputs.version }}
         run: |
           set -euo pipefail
-          output="$(npx wrangler preview --name "pr-${PR_NUMBER}" --message "PR #${PR_NUMBER} @ ${COMMIT_SHA}" --json)"
+          output="$(npx --yes "wrangler@${WRANGLER_VERSION}" preview --name "pr-${PR_NUMBER}" --message "PR #${PR_NUMBER} @ ${COMMIT_SHA}" --json)"
           printf '%s\n' "$output"
           preview_url="$(jq -er '.preview_urls[0] // .preview.urls[0]' <<<"$output")"
           deployment_url="$(jq -r '.deployment_urls[0] // .deployment.urls[0] // empty' <<<"$output")"
@@ -239,8 +280,13 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Resolve wrangler version
+        id: wrangler
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package-lock.json').packages['node_modules/wrangler'].version")"
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Check Cloudflare credentials
         id: cf
@@ -260,8 +306,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          WRANGLER_VERSION: ${{ steps.wrangler.outputs.version }}
         run: |
-          if output="$(npx wrangler preview delete --name "pr-${PR_NUMBER}" --skip-confirmation 2>&1)"; then
+          if output="$(npx --yes "wrangler@${WRANGLER_VERSION}" preview delete --name "pr-${PR_NUMBER}" --skip-confirmation 2>&1)"; then
             printf '%s\n' "$output"
           else
             printf '%s\n' "$output"
@@ -273,10 +320,7 @@ jobs:
           fi
 
   deploy:
-    needs: [lint, typecheck, unit, build-e2e]
-    if: >-
-      github.event_name == 'push' &&
-      github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -292,11 +336,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Download built site
-        uses: actions/download-artifact@v8
-        with:
-          name: dist
-          path: dist
+      - name: Build site & Pagefind index
+        env:
+          PUBLIC_COMMIT_ID: ${{ github.sha }}
+        run: npm run build
 
       - name: Check Cloudflare credentials
         id: cf
@@ -310,10 +353,26 @@ jobs:
             echo "configured=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Warn when Cloudflare credentials are missing
+        if: steps.cf.outputs.configured != 'true'
+        run: echo "::warning::Cloudflare credentials are not configured; skipping production deploy."
+
       - name: Deploy to Cloudflare Workers (main)
         if: steps.cf.outputs.configured == 'true'
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          npx wrangler deploy --message "main@${COMMIT_SHA}"
+
+      - name: Probe production
+        if: steps.cf.outputs.configured == 'true'
+        run: |
+          set -euo pipefail
+          for path in "/" "/archives/" "/rss.xml"; do
+            curl --fail --silent --show-error --location \
+              --retry 5 --retry-delay 2 --retry-all-errors \
+              --output /dev/null "https://www.raenzo.com${path}"
+          done
