@@ -4,6 +4,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { getDevFontCss } from "../lib/fonts";
 import { SITE } from "../lib/site";
+import { ClientRouter } from "astro:transitions";
 
 interface Props {
   title: string;
@@ -28,22 +29,6 @@ const canonicalUrl =
   !noindex && Astro.site ? new URL(currentPath, Astro.site).href : null;
 const ogImageUrl = new URL("/og.png", siteUrl).href;
 const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
-const speculationRulesJson = JSON.stringify({
-  prefetch: [
-    {
-      where: {
-        and: [
-          { href_matches: "/*" },
-          { not: { href_matches: "/rss.xml" } },
-          { not: { href_matches: "/sitemap*.xml" } },
-          { not: { href_matches: "/robots.txt" } },
-          { not: { selector_matches: "[download], [data-no-prefetch]" } },
-        ],
-      },
-      eagerness: "moderate",
-    },
-  ],
-});
 ---
 
 <!doctype html>
@@ -289,6 +274,13 @@ const speculationRulesJson = JSON.stringify({
       })();
     </script>
 
+    <!-- Client-side navigation: fetch + DOM swap keeps the current page on screen until the next one
+         is ready, so browsers without Chromium's paint holding (Safari, Firefox) no longer blank between
+         Posts. `fallback="swap"` skips the fade in engines lacking View Transitions. Prefetch is
+         Astro's own (ClientRouter enables it: all links, hover + tap) — a Speculation-Rules prefetch
+         is navigation-only and its cache is invisible to the router's fetch. See ADR-0012. -->
+    <ClientRouter fallback="swap" />
+
     <!-- Build-time subsetted web fonts (inlined & preloaded in production; local source WOFF2 in dev) -->
     {import.meta.env.DEV ? (
       <style is:inline data-font-faces set:html={devFontCss} />
@@ -336,65 +328,6 @@ const speculationRulesJson = JSON.stringify({
       import { initNavigationLoading } from "../lib/navigation-loading";
 
       initNavigationLoading();
-    </script>
-
-    <!-- Hover/pointerdown HTML prefetch: native Speculation Rules on Chromium + lightweight fallback elsewhere (0 external JS bundles) -->
-    <script is:inline type="speculationrules" set:html={speculationRulesJson} />
-    <script is:inline>
-      (function () {
-        if (
-          typeof HTMLScriptElement !== "undefined" &&
-          HTMLScriptElement.supports &&
-          HTMLScriptElement.supports("speculationrules")
-        ) {
-          return;
-        }
-        const conn = navigator.connection;
-        if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) {
-          return;
-        }
-        const prefetched = new Set();
-        function maybePrefetch(event) {
-          const target = event.target;
-          const anchor =
-            target && target.closest ? target.closest("a[href]") : null;
-          if (
-            !anchor ||
-            anchor.hasAttribute("download") ||
-            anchor.hasAttribute("data-no-prefetch")
-          ) {
-            return;
-          }
-          let url;
-          try {
-            url = new URL(anchor.getAttribute("href") || "", location.href);
-          } catch {
-            return;
-          }
-          if (
-            url.origin !== location.origin ||
-            (url.pathname === location.pathname &&
-              url.search === location.search) ||
-            /\.(xml|txt|json|pdf|zip|png|svg|webp|woff2)$/i.test(url.pathname)
-          ) {
-            return;
-          }
-          const href = url.origin + url.pathname + url.search;
-          if (prefetched.has(href)) return;
-          prefetched.add(href);
-          const link = document.createElement("link");
-          link.rel = "prefetch";
-          link.as = "document";
-          link.href = href;
-          document.head.appendChild(link);
-        }
-        document.addEventListener("pointerover", maybePrefetch, {
-          passive: true,
-        });
-        document.addEventListener("touchstart", maybePrefetch, {
-          passive: true,
-        });
-      })();
     </script>
   </body>
 </html>

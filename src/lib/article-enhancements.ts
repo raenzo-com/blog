@@ -1,6 +1,6 @@
 import { Heti } from "tailwindcss-heti/addon";
 import { copyTextToClipboard, initHeadingCopyLinks } from "./heading-links";
-import type { TocController } from "./toc-controller";
+import type { MermaidZoomHandle } from "./mermaid-zoom";
 
 const COPY_SUCCESS_MS = 1600;
 const COPY_ERROR_MS = 1800;
@@ -141,6 +141,32 @@ function syncScrollableTables(article: HTMLElement): void {
   });
 }
 
+/** Zoom handles belong to the Mermaid figures of one page; a later page releases the detached ones. */
+const pageScopedZoom: Array<{
+  figure: HTMLElement;
+  handle: MermaidZoomHandle;
+}> = [];
+
+/**
+ * Client-side navigation swaps the DOM without unloading the window, so enhancements
+ * from the previous page keep their global listeners until something releases them.
+ * The table of contents is released whenever the current page has none; zoom handles
+ * are released once their figure is gone.
+ */
+function releaseDetachedEnhancements(): void {
+  if (!document.querySelector("[data-toc-link]")) {
+    window.__raen0lTocController?.destroy();
+    window.__raen0lTocController = undefined;
+  }
+
+  for (let i = pageScopedZoom.length - 1; i >= 0; i--) {
+    const entry = pageScopedZoom[i];
+    if (entry.figure.isConnected) continue;
+    entry.handle.destroy();
+    pageScopedZoom.splice(i, 1);
+  }
+}
+
 export interface EnhanceArticleOptions {
   enableToc?: boolean;
 }
@@ -148,8 +174,11 @@ export interface EnhanceArticleOptions {
 /**
  * Shared client-side prose enhancements for both PostLayout and PageLayout:
  * Heti spacing, heading anchor buttons, build/fallback code-copy wiring, TOC spy, and Mermaid zoom.
+ * Idempotent per page (wired flags) and safe to re-run on every `astro:page-load`.
  */
 export function enhanceArticleProse(options: EnhanceArticleOptions = {}): void {
+  releaseDetachedEnhancements();
+
   const article = document.getElementById("article-body");
   if (!article) return;
 
@@ -167,14 +196,10 @@ export function enhanceArticleProse(options: EnhanceArticleOptions = {}): void {
 
   if (options.enableToc) {
     void import("./toc-controller").then(({ initArticleToc }) => {
-      const win = window as Window & {
-        __raen0lTocController?: TocController;
-      };
-      if (win.__raen0lTocController) {
-        win.__raen0lTocController.destroy();
-        win.__raen0lTocController = undefined;
-      }
-      win.__raen0lTocController = initArticleToc(article);
+      // The reader may have navigated on while the chunk loaded; the new page runs its own pass.
+      if (!article.isConnected) return;
+      window.__raen0lTocController?.destroy();
+      window.__raen0lTocController = initArticleToc(article);
     });
   }
 
@@ -198,10 +223,12 @@ export function enhanceArticleProse(options: EnhanceArticleOptions = {}): void {
 
     void import("./mermaid-zoom").then(({ attachMermaidZoom }) => {
       mermaidFigures.forEach((figure) => {
-        if (figure.dataset.zoomWired !== "true") {
-          figure.dataset.zoomWired = "true";
-          attachMermaidZoom(figure, { announce });
+        if (figure.dataset.zoomWired === "true" || !figure.isConnected) {
+          return;
         }
+        figure.dataset.zoomWired = "true";
+        const handle = attachMermaidZoom(figure, { announce });
+        if (handle) pageScopedZoom.push({ figure, handle });
       });
     });
   }

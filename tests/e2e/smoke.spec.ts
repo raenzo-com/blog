@@ -210,15 +210,16 @@ test.describe("Pagefind search modal and /search/ page", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    // Budget check: 0 external JS bundles and 0 Pagefind requests on homepage initial load
+    // Budget check: the ClientRouter is the homepage's only external JS bundle, and Pagefind
+    // stays unloaded until search opens (ADR-0012, ADR-0007)
     expect(
       requestedUrls.some((url) => url.includes("/pagefind/")),
       "pagefind should not be loaded before opening search",
     ).toBe(false);
     expect(
-      requestedUrls.some((url) => /\/_astro\/.*\.js/.test(url)),
-      "homepage should ship 0 external JS bundles",
-    ).toBe(false);
+      requestedUrls.filter((url) => /\/_astro\/.*\.js/.test(url)),
+      "homepage should ship only the ClientRouter bundle",
+    ).toEqual([expect.stringMatching(/\/_astro\/ClientRouter\..*\.js/)]);
 
     // Open with Ctrl+K
     await page.keyboard.press("Control+k");
@@ -772,8 +773,10 @@ test.describe("navigation loading cursor and duplicate-click guard", () => {
       };
     });
 
+    // The first click is taken over by the ClientRouter (defaultPrevented), after this guard has
+    // already started the wait cursor; the duplicate click is blocked here, before the router sees it
     expect(clickResult).toEqual({
-      firstPrevented: false,
+      firstPrevented: true,
       hasClass: true,
       rootCursor: "wait",
       linkCursor: "wait",

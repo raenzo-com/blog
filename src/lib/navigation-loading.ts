@@ -182,6 +182,15 @@ function getAnchorFromEventTarget(
   return el ? el.closest<HTMLAnchorElement>("a[href]") : null;
 }
 
+/** `astro:before-preparation`, fired by Astro's ClientRouter when any of its navigations start. */
+interface NavigationStartEvent extends Event {
+  to: URL;
+}
+
+function isNavigationStartEvent(event: Event): event is NavigationStartEvent {
+  return "to" in event && event.to instanceof URL;
+}
+
 export function initNavigationLoading(
   options: NavigationLoadingOptions = {},
 ): () => void {
@@ -297,22 +306,34 @@ export function initNavigationLoading(
     }
   };
 
-  document.addEventListener("click", onClick);
+  // ClientRouter navigations that are not link clicks (back/forward, navigate()) announce
+  // themselves here; a click already started the state for the same href, which is a no-op.
+  const onNavigationStart = (event: Event) => {
+    if (isNavigationStartEvent(event)) {
+      state.start(event.to.href);
+    }
+  };
+
+  // Capture phase on the window: the ClientRouter listens on the document and skips clicks that
+  // are already `defaultPrevented`, so the duplicate-click guard has to see the click first.
+  window.addEventListener("click", onClick, { capture: true });
   document.addEventListener("keydown", onKeyDown);
   document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("pageshow", onPageShow);
   window.addEventListener("pagehide", onClear);
+  document.addEventListener("astro:before-preparation", onNavigationStart);
   document.addEventListener("astro:before-swap", onClear);
   document.addEventListener("astro:after-swap", onClear);
   document.addEventListener("astro:page-load", onClear);
 
   const destroy = () => {
     state.clear();
-    document.removeEventListener("click", onClick);
+    window.removeEventListener("click", onClick, { capture: true });
     document.removeEventListener("keydown", onKeyDown);
     document.removeEventListener("visibilitychange", onVisibilityChange);
     window.removeEventListener("pageshow", onPageShow);
     window.removeEventListener("pagehide", onClear);
+    document.removeEventListener("astro:before-preparation", onNavigationStart);
     document.removeEventListener("astro:before-swap", onClear);
     document.removeEventListener("astro:after-swap", onClear);
     document.removeEventListener("astro:page-load", onClear);

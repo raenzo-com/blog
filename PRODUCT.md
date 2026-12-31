@@ -34,7 +34,7 @@ This is the log unit of a personal four-unit formation, **`1S 0L 2C 2D`** ("One 
 ## Capabilities and Constraints
 
 - Static Astro 7 site with Tailwind v4, deployed as a single Cloudflare Worker with static assets (ADR-0003, ADR-0008).
-- Pages are static and ship close to zero JS. React islands stay minimal (ADR-0010). Mermaid is compiled to inline SVG at build time (ADR-0006). Search uses a static Pagefind Chinese index (ADR-0007).
+- Pages are static and ship close to zero JS. React islands stay minimal (ADR-0010). Same-site navigation runs through Astro's ClientRouter so the current page stays on screen until the next one is ready (ADR-0012). Mermaid is compiled to inline SVG at build time (ADR-0006). Search uses a static Pagefind Chinese index (ADR-0007).
 - Content model: folder-per-post MDX at `/posts/<slug>/`, lean frontmatter, drafts and future-dated posts filtered from production, and no `/posts/` index. Other routes: `/archives/`, `/tags/`, `/search/`, `/about/`, 404, RSS (excerpts only), sitemap (ADR-0009).
 - Chinese-first reading: the Heti rules (`tailwindcss-heti`) apply to the **Article Body** only, with zh-CN justification and self-hosted, subset CJK fonts (ADR-0005).
 - Every change lands as a squash-merged PR after the `lint`, `typecheck`, `unit` and `build-e2e` checks pass (ADR-0011).

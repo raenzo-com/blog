@@ -8,6 +8,13 @@ export interface TocController {
   closeDropdown?: () => void;
 }
 
+// The live controller for the current Article Body, shared with the header's search dialog.
+declare global {
+  interface Window {
+    __raen0lTocController?: TocController;
+  }
+}
+
 interface HeadingEntry {
   slug: string;
   text: string;
