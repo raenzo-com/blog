@@ -23,10 +23,25 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
             Unit 0L // {SITE.tagline}
           </p>
           <p class="text-body max-w-md text-sm leading-relaxed">
-            记录系统工程、中文网页排版与工具链演进的个人静态日志。
+            {SITE.motto} 记录系统工程、中文网页排版与工具链演进的个人静态日志。
           </p>
-          <p class="text-muted-foreground pt-1 font-mono text-[11px]">
-            © {year} {SITE.author} ·{" "}
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5 font-mono text-[11px] tracking-[0.03em]">
+            <a
+              href="/about/#formation"
+              class="touch-target-coarse inline-flex min-h-11 items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground md:min-h-0"
+            >
+              <span class="text-brand-lavender">1S</span>
+              <span class="text-primary font-semibold">0L</span>
+              <span class="text-brand-lavender">2C</span>
+              <span class="text-brand-lavender">2D</span>
+              <span aria-hidden="true" class="opacity-45">
+                ·
+              </span>
+              <span>{SITE.formationPhrase}</span>
+            </a>
+          </div>
+          <p class="text-muted-foreground pt-0.5 font-mono text-[11px]">
+            © {year} {SITE.author} ({SITE.authorHandle} · {SITE.authorUnit}) ·{" "}
             <span class="text-brand-lavender">raenzo.com</span> ·{" "}
             <span title="Build commit">{commitId}</span>
           </p>

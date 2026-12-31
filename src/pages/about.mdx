@@ -1,52 +1,75 @@
 ---
 layout: ../layouts/PageLayout.astro
 title: "关于 RaeN 0L"
-description: "Ryan Valor 的个人博客 RaeN 0L（Unit 0L）：关于写作初衷、中文网页排版与静态站点技术栈。"
+description: "Ryan Valor（ry2d / Unit 2D）的个人博客 RaeN 0L（Unit 0L）：关于 1S 0L 2C 2D 编队体系、写作初衷与静态站点技术栈。"
 ---
 
 import { Image } from "astro:assets";
 import avatarImg from "../assets/avatar.png";
+import UnitFormationDossier from "../components/UnitFormationDossier.astro";
 
-<div class="bg-card mb-10 flex flex-col gap-4 rounded-[4px] border border-[var(--hairline-strong)] p-5 sm:flex-row sm:items-center">
-  <div class="shrink-0 self-start rounded-[4px] border border-[var(--hairline-strong)] bg-[#181825] p-1">
-    <Image
-      src={avatarImg}
-      alt="Ryan Valor 的 RV 徽章头像"
-      width={160}
-      height={160}
-      format="webp"
-      quality={85}
-      loading="lazy"
-      decoding="async"
-      class="size-20 rounded-[2px]"
-    />
-  </div>
-  <div class="min-w-0">
-    <div class="text-foreground font-serif text-lg font-semibold">
-      Ryan Valor
+<div class="not-heti relative mb-10 flex flex-col gap-4 rounded-[4px] border border-[var(--hairline-strong)] bg-[var(--card-surface)] p-5 shadow-[var(--card-inset)] sm:flex-row sm:items-center">
+  <span
+    aria-hidden="true"
+    class="border-brand-lavender/70 pointer-events-none absolute -top-px -left-px size-2.5 border-t-[1.5px] border-l-[1.5px]"
+  ></span>
+  <span
+    aria-hidden="true"
+    class="border-brand-lavender/70 pointer-events-none absolute -right-px -bottom-px size-2.5 border-r-[1.5px] border-b-[1.5px]"
+  ></span>
+
+<div class="shrink-0 self-start rounded-[4px] border border-[var(--hairline-strong)] bg-[#181825] p-1">
+  <Image
+    src={avatarImg}
+    alt="Ryan Valor（Unit 2D / ry2d）的 RV 徽章头像"
+    width={160}
+    height={160}
+    format="webp"
+    quality={85}
+    loading="lazy"
+    decoding="async"
+    class="block size-20 rounded-[2px]"
+  />
+</div>
+
+  <div class="min-w-0 flex-1">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-foreground font-serif text-lg font-semibold">
+        Ryan Valor
+      </span>
+      <span class="yorha-unit-chip">ry2d</span>
+      <span class="yorha-unit-chip yorha-unit-chip-active">UNIT 2D</span>
     </div>
-    <div class="text-primary mt-1 font-mono text-[11px] tracking-[0.08em] uppercase">
-      Unit 0L // Personal Archive
+    <div class="text-brand-lavender mt-1 font-mono text-[11px] tracking-[0.06em] uppercase">
+      Code 2, Type Director / Dev // 1S 0L 2C 2D
     </div>
     <div class="text-body mt-2 text-sm leading-relaxed">
-      Built to last. Rebuilt anyway.
+      Built to last. Rebuilt anyway. — 「一缕灵魂，见证今日」
     </div>
   </div>
 </div>
 
-欢迎来到 **RaeN 0L**（`raenzo.com`，Unit 0L）。这里是 Ryan Valor 的个人空间，用来记录系统工程实践、前端排版细节、工具链演进，以及那些并不必要的重构背后的理由。
+欢迎来到 **RaeN 0L**（`raenzo.com`，Unit 0L）。这里是 **Ryan Valor**（全平台简称 `ry2d` / Unit 2D）的个人空间，用来记录系统工程实践、Homelab 与 Agent 基础设施折腾、中文网页排版细节，以及那些并不必要的重构背后的理由。
 
 > Everything that works is designed to be rebuilt. 一切能跑的系统，终将被推倒重构。
 
+<div id="formation" class="scroll-mt-28"></div>
+
+## 编队代号体系：1S 0L 2C 2D
+
+仿 _NieR:Automata_ YoRHa 机体编号美学（`Code` + `Type`），我将个人日常维护的几套独立系统编成一支四机编队——按序连读恰好拼出完整英文短句 **`One soul to see today`**（「一缕灵魂，见证今日」）：`1`（One）+ `S` + `0L`（soul）+ `2C`（to see）+ `2D`（today）。
+
+<UnitFormationDossier />
+
 ## 写作与内容
 
-本站使用纯静态的 MDX 内容管线，所有文章按文件夹独立组织，配图与正文共置。内容以简体中文为主，尽量追求清晰、准确、可复现的表达。
+本站使用纯静态的 MDX 内容管线，所有文章按文件夹独立组织，配图与正文共置。内容以简体中文为主，尽量追求清晰、准确、可复现的表达——正如另一句自勉：**Code says how. This log says why.**
 
 ## 技术与排版说明
 
 - **构建框架**：Astro 7（默认 Sätteri 管线）与 Tailwind CSS v4。
-- **色彩主题**：Catppuccin Latte（浅色）与 Mocha（深色），默认跟随系统并支持手动切换持久化；强调色映射到 RaeN 0L 品牌绿与薰衣草细节。
-- **字体与排版**：正文使用系统无衬线字体零加载开销；标题采用自托管分片的 Noto Serif SC，代码采用 Maple Mono Normal NF CN，引用与图注采用 LXGW WenKai GB，正文区域启用赫蹏（Heti）中文排版规则。
+- **色彩与秩序**：Catppuccin Latte（浅色）与 Mocha（深色）双主题跟随系统并持久化手动选择；强调色映射到品牌绿与薰衣草紫细节，搭配克制的 YoRHa 几何标线与蓝图边栏。
+- **字体与排版**：正文使用系统无衬线字体零加载开销；标题采用构建期静态子集化的 Noto Serif SC，代码采用 Maple Mono Normal NF CN，引用与图注采用 LXGW WenKai GB，正文区域启用赫蹏（Heti）中文排版规则。
 - **图表与搜索**：Mermaid 图表在构建期由 Pele 编译为内联 SVG；全文检索基于 Pagefind 静态中文索引。
 - **部署托管**：单 Worker 的 Cloudflare Workers Static Assets 静态部署。
 

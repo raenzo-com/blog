@@ -24,6 +24,22 @@ test.describe("routes and feeds", () => {
     for (const asset of ["/favicon.svg", "/og.png", "/avatar.png"]) {
       expect((await request.get(asset)).status(), asset).toBe(200);
     }
+
+    // Hero and footer expose the 1S 0L 2C 2D formation and ry2d / UNIT 2D author identity
+    await expect(
+      page.locator('main a[href="/about/#formation"]'),
+    ).toBeVisible();
+    await expect(page.locator("main")).toContainText("ry2d");
+    await expect(page.locator("footer")).toContainText("One soul to see today");
+    await expect(page.locator("footer")).toContainText("UNIT 2D");
+
+    // About page presents the UNIT 2D dossier and all four formation units
+    await page.goto("/about/");
+    await expect(page.locator("#article-body")).toContainText("UNIT 2D");
+    await expect(page.locator("#article-body")).toContainText("ry2d");
+    for (const code of ["1S", "0L", "2C", "2D"]) {
+      await expect(page.locator("#article-body dl")).toContainText(code);
+    }
   });
 
   test("core routes return 200 with single H1 and proper landmarks", async ({
@@ -523,7 +539,7 @@ test.describe("responsive layout and mobile navigation", () => {
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      for (const path of ["/", ARTICLE_PATH]) {
+      for (const path of ["/", ARTICLE_PATH, "/about/"]) {
         await page.goto(path);
         const overflow = await page.evaluate(
           () =>

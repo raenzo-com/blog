@@ -81,8 +81,18 @@
       color-mix(in oklab, var(--catppuccin-color-surface0) 75%, transparent);
     --rail-grid-color: color-mix(
       in oklab,
-      var(--brand-accent) 12%,
+      var(--brand-lavender) 11%,
       transparent
+    );
+    --yorha-dot-color: color-mix(
+      in oklab,
+      var(--brand-lavender) 22%,
+      var(--catppuccin-color-surface1)
+    );
+    --yorha-node-border: color-mix(
+      in oklab,
+      var(--brand-lavender) 54%,
+      var(--hairline-strong)
     );
     --code-surface: color-mix(
       in oklab,
@@ -127,8 +137,18 @@
       color-mix(in oklab, var(--catppuccin-color-crust) 45%, transparent);
     --rail-grid-color: color-mix(
       in oklab,
-      var(--catppuccin-color-surface1) 26%,
+      var(--catppuccin-color-surface1) 28%,
       transparent
+    );
+    --yorha-dot-color: color-mix(
+      in oklab,
+      var(--catppuccin-color-surface1) 78%,
+      var(--brand-lavender)
+    );
+    --yorha-node-border: color-mix(
+      in oklab,
+      var(--brand-lavender) 46%,
+      var(--hairline-strong)
     );
     --code-surface: var(--catppuccin-color-mantle);
     --card-surface: color-mix(
@@ -189,8 +209,18 @@
         color-mix(in oklab, var(--catppuccin-color-crust) 45%, transparent);
       --rail-grid-color: color-mix(
         in oklab,
-        var(--catppuccin-color-surface1) 26%,
+        var(--catppuccin-color-surface1) 28%,
         transparent
+      );
+      --yorha-dot-color: color-mix(
+        in oklab,
+        var(--catppuccin-color-surface1) 78%,
+        var(--brand-lavender)
+      );
+      --yorha-node-border: color-mix(
+        in oklab,
+        var(--brand-lavender) 46%,
+        var(--hairline-strong)
       );
       --code-surface: var(--catppuccin-color-mantle);
       --card-surface: color-mix(
@@ -221,6 +251,8 @@
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    caret-color: var(--brand-accent);
+    scrollbar-color: var(--hairline-strong) transparent;
   }
 
   body {
@@ -305,16 +337,78 @@
   color: var(--muted-fg);
 }
 
-/* 6x6px blueprint corner diamond node */
+/* 7x7px blueprint / YoRHa corner diamond node */
 .zed-node {
   position: absolute;
   width: 7px;
   height: 7px;
   transform: rotate(45deg);
-  border: 1px solid var(--hairline-strong);
+  border: 1px solid var(--yorha-node-border);
   background-color: var(--catppuccin-color-base);
   pointer-events: none;
   z-index: 10;
+}
+
+.zed-node-accent {
+  border-color: color-mix(
+    in oklab,
+    var(--brand-accent) 68%,
+    var(--hairline-strong)
+  );
+  background-color: color-mix(
+    in oklab,
+    var(--brand-accent) 22%,
+    var(--catppuccin-color-base)
+  );
+}
+
+/* Subtle YoRHa technical dot matrix echoing og.svg / avatar.svg */
+.yorha-dot-field {
+  background-image: radial-gradient(
+    circle,
+    var(--yorha-dot-color) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+/* Formation code chip (1S / 0L / 2C / 2D) */
+.yorha-unit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.375rem;
+  padding-inline: 0.4375rem;
+  border-radius: 2px;
+  border: 1px solid
+    color-mix(in oklab, var(--brand-lavender) 38%, var(--hairline-strong));
+  background-color: color-mix(
+    in oklab,
+    var(--brand-lavender) 7%,
+    var(--catppuccin-color-base)
+  );
+  color: var(--brand-lavender);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.yorha-unit-chip-active {
+  border-color: color-mix(
+    in oklab,
+    var(--brand-accent) 62%,
+    var(--hairline-strong)
+  );
+  background-color: color-mix(
+    in oklab,
+    var(--brand-accent) 12%,
+    var(--catppuccin-color-base)
+  );
+  color: var(--brand-accent);
+  font-weight: 600;
 }
 
 /* Zed post card */
