@@ -253,6 +253,12 @@
     -webkit-font-smoothing: antialiased;
     caret-color: var(--brand-accent);
     scrollbar-color: var(--hairline-strong) transparent;
+    /* Reserve the vertical scrollbar track on every page (and while html is
+       overflow:hidden for the search dialog / mobile nav) so short pages such
+       as /archives/ get the same content width as long ones and the centered
+       shell never shifts sideways between navigations. No-op for overlay
+       scrollbars (mobile, default macOS). */
+    scrollbar-gutter: stable;
   }
 
   body {
