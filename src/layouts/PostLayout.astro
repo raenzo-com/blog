@@ -45,8 +45,8 @@ const updatedDateStr = post.data.updatedDate
   ogType="article"
 >
   <!-- 1. Zed-style Article Header Block (left-aligned H1, lean metadata) -->
-  <header class="relative px-4 py-7 lg:px-12 lg:py-14">
-    <div class="mx-auto flex w-full max-w-[42em] flex-col gap-5 xl:mx-0 xl:max-w-[850px]">
+  <header class="relative px-[16px] py-7 lg:px-[48px] lg:py-14">
+    <div class="post-header-inner mx-auto flex w-full max-w-[42em] flex-col gap-5">
       <div
         data-pagefind-ignore
         class="text-muted-foreground flex items-center gap-2 font-mono text-xs"
@@ -168,14 +168,11 @@ const updatedDateStr = post.data.updatedDate
   <!-- Sticky Top TOC with reading progress ring for tablet (1024px) & mobile (< xl) -->
   <TableOfContents headings={headings} variant="top" />
 
-  <!-- 2. Two-column content shell: 42em (672px) article measure + 240px right sticky TOC on xl+ -->
-  <section class="relative px-4 py-8 lg:px-12 lg:py-12">
-    <div class="flex flex-col gap-12 xl:flex-row-reverse xl:items-start xl:justify-between">
-      <!-- Desktop Sticky Right TOC (xl+ so 1024px never dips below 42em) -->
-      <TableOfContents headings={headings} variant="rail" />
-
-      <!-- Main Article Column: 42em (~672px at 16px body) -->
-      <div class="mx-auto w-full max-w-[42em] min-w-0 xl:mx-0">
+  <!-- 2. Two-column content shell: 42em (672px) article measure + 240px right sticky TOC on >= 64em -->
+  <section class="relative px-[16px] py-8 lg:px-[48px] lg:py-12">
+    <div class="post-body-layout flex flex-col gap-[48px]">
+      <!-- Main Article Column: 42em (~672px at 16px body); stays left-aligned even when TOC is omitted -->
+      <div class="post-article-col mx-auto w-full max-w-[42em] min-w-0">
         <!-- Article body scoped strictly to .article-body.heti (Pagefind body marker) -->
         <article id="article-body" class="article-body heti" data-pagefind-body>
           <slot />
@@ -250,6 +247,9 @@ const updatedDateStr = post.data.updatedDate
           </nav>
         )}
       </div>
+
+      <!-- Desktop Sticky Right TOC (active when post-shell >= 64em) -->
+      <TableOfContents headings={headings} variant="rail" />
     </div>
   </section>
 </BaseLayout>

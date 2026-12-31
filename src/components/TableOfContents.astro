@@ -21,7 +21,8 @@ const showToc = tocItems.length >= 3;
   <aside
     data-toc-rail
     data-pagefind-ignore
-    class="sticky top-24 hidden w-[240px] flex-none flex-col gap-2.5 xl:flex"
+    aria-labelledby="toc-rail-heading"
+    class="sticky top-[calc(var(--site-header-height,58px)+24px)] w-[240px] flex-none flex-col gap-2.5"
   >
     <div id="toc-rail-heading" class="zed-subheader flex items-center gap-1.5">
       <List className="text-muted-foreground size-3.5" strokeWidth={2} />
@@ -30,7 +31,7 @@ const showToc = tocItems.length >= 3;
     <nav
       aria-labelledby="toc-rail-heading"
       data-toc-rail-scroll
-      class="toc-no-scrollbar relative max-h-[calc(100vh-10rem)] overflow-y-auto pr-1"
+      class="toc-no-scrollbar relative max-h-[calc(100dvh-var(--site-header-height,58px)-5rem)] overflow-y-auto pr-1"
     >
       <span
         aria-hidden="true"
@@ -59,7 +60,7 @@ const showToc = tocItems.length >= 3;
   <div
     data-toc-top-shell
     data-pagefind-ignore
-    class="sticky top-[var(--site-header-height,58px)] z-30 w-full xl:hidden"
+    class="sticky top-[var(--site-header-height,58px)] z-30 w-full"
   >
     <nav aria-label="目录" data-toc-top-nav class="relative w-full">
       <div
@@ -78,7 +79,7 @@ const showToc = tocItems.length >= 3;
           data-toc-top-summary
           aria-expanded="false"
           aria-controls="toc-top-panel"
-          class="zed-border bg-background relative flex h-11 w-full cursor-pointer items-center overflow-hidden border-b px-4 text-left select-none sm:h-10 lg:px-12"
+          class="zed-border bg-background relative flex h-11 w-full cursor-pointer items-center overflow-hidden border-b px-[16px] text-left select-none sm:h-10 lg:px-[48px]"
         >
           <span
             aria-hidden="true"
@@ -122,7 +123,7 @@ const showToc = tocItems.length >= 3;
             aria-hidden="true"
             class="from-background pointer-events-none sticky inset-x-0 top-0 z-10 -mb-6 h-6 bg-gradient-to-b to-transparent"
           ></div>
-          <div class="px-4 py-2.5 lg:px-12">
+          <div class="px-[16px] py-2.5 lg:px-[48px]">
             <ul class="zed-border mx-auto w-full max-w-[42em] space-y-1 border-l pl-3.5">
               {tocItems.map((heading) => (
                 <li class={heading.depth === 3 ? "pl-3.5" : ""}>

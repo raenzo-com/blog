@@ -112,7 +112,9 @@
 
 .mermaid-zoom-controls {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  max-width: 100%;
   gap: 0.25rem;
   padding-right: 0.45rem;
   border-right: 1px solid var(--hairline);
@@ -136,6 +138,7 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   text-transform: none;
   letter-spacing: 0;
   cursor: pointer;
@@ -570,17 +573,44 @@
 .article-body.heti
   .heading-anchor[data-copy-error="true"]
   .heading-anchor-badge {
-  border-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-red) 60%,
-    transparent
-  );
+  border-color: color-mix(in oklab, var(--brand-destructive) 60%, transparent);
   background-color: color-mix(
     in oklab,
-    var(--catppuccin-color-red) 14%,
+    var(--brand-destructive) 14%,
     var(--card-surface)
   );
-  color: var(--catppuccin-color-red);
+  color: var(--brand-destructive);
+}
+
+.article-body.heti .heading-anchor-error-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  padding: 0.2rem 0.5rem;
+  border-radius: 2px;
+  border: 1px solid
+    color-mix(in oklab, var(--brand-destructive) 55%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--brand-destructive) 14%,
+    var(--card-surface)
+  );
+  color: var(--brand-destructive);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.article-body.heti
+  .heading-anchor[data-copy-error="true"]
+  .heading-anchor-error-tip {
+  display: inline-block;
 }
 
 @media (max-width: 1023px), (any-pointer: coarse) {
@@ -627,15 +657,20 @@
     .heading-anchor-badge {
     border-color: color-mix(
       in oklab,
-      var(--catppuccin-color-red) 60%,
+      var(--brand-destructive) 60%,
       transparent
     );
     background-color: color-mix(
       in oklab,
-      var(--catppuccin-color-red) 14%,
+      var(--brand-destructive) 14%,
       var(--card-surface)
     );
-    color: var(--catppuccin-color-red);
+    color: var(--brand-destructive);
+  }
+
+  .article-body.heti .heading-anchor-error-tip {
+    left: auto;
+    right: 0;
   }
 }
 
@@ -793,6 +828,7 @@
   color: var(--catppuccin-color-subtext1);
   font-family: var(--font-mono);
   font-size: 0.75rem;
+  white-space: nowrap;
   text-transform: none;
   letter-spacing: 0;
   cursor: pointer;
@@ -818,84 +854,29 @@
 }
 
 .article-body.heti .code-copy-btn[data-copy-state="error"] {
-  border-color: color-mix(
-    in oklab,
-    var(--catppuccin-color-red) 60%,
-    transparent
-  );
+  border-color: color-mix(in oklab, var(--brand-destructive) 60%, transparent);
   background-color: color-mix(
     in oklab,
-    var(--catppuccin-color-red) 14%,
+    var(--brand-destructive) 14%,
     var(--catppuccin-color-base)
   );
-  color: var(--catppuccin-color-red);
+  color: var(--brand-destructive);
 }
 
-@media (any-pointer: coarse) {
-  .article-body.heti .code-copy-btn,
-  .mermaid-zoom-btn {
-    position: relative;
-    min-width: 32px;
-    min-height: 30px;
-    padding-inline: 0.55rem;
-  }
-
-  .article-body.heti .code-copy-btn::after,
-  .mermaid-zoom-btn::after {
-    content: "";
-    position: absolute;
-    inset: -7px -6px;
-  }
-
-  .mermaid-header-actions {
-    gap: 0.75rem;
-  }
-
-  .mermaid-zoom-controls {
-    gap: 0.75rem;
-  }
-
-  .mermaid-source-summary {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-  }
-
-  .article-body.heti details:not(.mermaid-source) > summary {
-    min-height: 44px;
-    padding-block: 0.65rem;
-  }
-
-  .article-body.heti sup > a[id^="user-content-fnref-"] {
-    position: relative;
-    min-width: 24px;
-    min-height: 24px;
-    padding: 0.2rem 0.35rem;
-    margin: -0.2rem -0.1rem;
-    text-align: center;
-  }
-
-  .article-body.heti sup > a[id^="user-content-fnref-"]::before {
-    content: "";
-    position: absolute;
-    inset: -10px -10px;
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  .article-body.heti a[data-footnote-backref] {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    margin: -0.5rem 0;
-  }
-
-  .mermaid-figure[data-wide-diagram="true"] .mermaid-stage,
-  .mermaid-stage[data-zoom-active="true"] {
-    height: clamp(148px, calc(var(--mermaid-h, 160px) + 72px), 440px);
-  }
+.article-body.heti .copy-error-banner {
+  padding: 0.35rem 0.85rem;
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--brand-destructive) 40%, var(--hairline));
+  background-color: color-mix(
+    in oklab,
+    var(--brand-destructive) 14%,
+    var(--catppuccin-color-base)
+  );
+  color: var(--brand-destructive);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0;
 }
 
 .article-body.heti pre.astro-code {
@@ -1234,8 +1215,118 @@
   margin-left: 0.25rem;
 }
 
+/* Post shell container: switch between single-column top TOC and two-column
+   right TOC rail using em-measured inline width so 200% text scaling on desktop
+   keeps a comfortable reading measure instead of crushing prose beside the rail. */
+#main-content {
+  container-type: inline-size;
+  container-name: post-shell;
+}
+
+#main-content [data-toc-rail] {
+  display: none;
+}
+
+#main-content [data-toc-top-shell] {
+  display: block;
+}
+
+@container post-shell (min-width: 64em) {
+  #main-content .post-header-inner {
+    margin-inline: 0;
+    max-width: 850px;
+  }
+
+  #main-content .post-body-layout {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  #main-content .post-article-col {
+    margin-inline: 0;
+  }
+
+  #main-content [data-toc-rail] {
+    display: flex;
+  }
+
+  #main-content [data-toc-top-shell] {
+    display: none;
+  }
+}
+
 /* Heti spacing custom elements */
 .article-body.heti heti-spacing {
   display: inline;
   letter-spacing: 0;
+}
+
+/* Coarse-pointer touch minimums live at the end of the stylesheet so they win
+   over equal-specificity base rules such as details:not(.mermaid-source) > summary. */
+@media (any-pointer: coarse) {
+  .article-body.heti .code-copy-btn,
+  .mermaid-zoom-btn {
+    position: relative;
+    min-width: 32px;
+    min-height: 30px;
+    padding-inline: 0.55rem;
+  }
+
+  .article-body.heti .code-copy-btn::after,
+  .mermaid-zoom-btn::after {
+    content: "";
+    position: absolute;
+    inset: -7px -6px;
+  }
+
+  .mermaid-header-actions {
+    gap: 0.75rem;
+  }
+
+  .mermaid-zoom-controls {
+    gap: 0.75rem;
+  }
+
+  .mermaid-source-summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .article-body.heti details:not(.mermaid-source) > summary {
+    min-height: 44px;
+    padding-block: 0.65rem;
+  }
+
+  .article-body.heti sup > a[id^="user-content-fnref-"] {
+    position: relative;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0.2rem 0.35rem;
+    margin: -0.2rem -0.1rem;
+    text-align: center;
+  }
+
+  .article-body.heti sup > a[id^="user-content-fnref-"]::before {
+    content: "";
+    position: absolute;
+    inset: -10px -10px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .article-body.heti a[data-footnote-backref] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -0.5rem 0;
+  }
+
+  .mermaid-figure[data-wide-diagram="true"] .mermaid-stage,
+  .mermaid-stage[data-zoom-active="true"] {
+    height: clamp(148px, calc(var(--mermaid-h, 160px) + 72px), 440px);
+  }
 }

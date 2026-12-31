@@ -56,7 +56,7 @@
   --color-muted-foreground: var(--muted-fg);
   --color-accent: var(--brand-accent);
   --color-accent-foreground: var(--catppuccin-color-base);
-  --color-destructive: var(--catppuccin-color-red);
+  --color-destructive: var(--brand-destructive);
   --color-border: var(--catppuccin-color-surface0);
   --color-border-strong: var(--catppuccin-color-surface1);
   --color-input: var(--catppuccin-color-overlay0);
@@ -74,6 +74,8 @@
     color: var(--catppuccin-color-text);
     --brand-accent: #266b28;
     --brand-lavender: #5457b8;
+    /* WCAG AA darkened Latte destructive red: >= 5.1:1 on 14%-tinted base & card */
+    --brand-destructive: #ab0c2e;
     /* WCAG AA darkened Latte muted neutral: 5.21:1 on base, 4.85:1 on mantle */
     --muted-fg: #60637a;
     --sh-alt: 6px 6px 0 color-mix(in oklab, var(--brand-accent) 8%, transparent);
@@ -129,6 +131,7 @@
     color: var(--catppuccin-color-text);
     --brand-accent: #a6e3a1;
     --brand-lavender: #b4befe;
+    --brand-destructive: var(--catppuccin-color-red);
     --muted-fg: var(--catppuccin-color-subtext0);
     /* Neutral dark surfaces & shadows so Mocha stays pure #1e1e2e without black-vs-blue patches */
     --sh-alt: 5px 5px 0
@@ -202,6 +205,7 @@
       --catppuccin-color-red: #f38ba8;
       --brand-accent: #a6e3a1;
       --brand-lavender: #b4befe;
+      --brand-destructive: var(--catppuccin-color-red);
       --muted-fg: var(--catppuccin-color-subtext0);
       --sh-alt: 5px 5px 0
         color-mix(in oklab, var(--catppuccin-color-crust) 55%, transparent);
@@ -259,6 +263,17 @@
        shell never shifts sideways between navigations. No-op for overlay
        scrollbars (mobile, default macOS). */
     scrollbar-gutter: stable;
+  }
+
+  /* Keep reverse-Tab keyboard focus clear of the sticky site header (and sticky
+     TOC bar on posts) without putting scroll-padding-top on html, which makes
+     Chromium jump scrollY when clicking controls inside the sticky header. */
+  main
+    :is(a, button, summary, input, select, textarea, pre, [tabindex]):not(
+      [data-toc-top-shell] *
+    ),
+  footer :is(a, button, summary, input, select, textarea, [tabindex]) {
+    scroll-margin-top: var(--page-scroll-padding-top, 5rem);
   }
 
   body {

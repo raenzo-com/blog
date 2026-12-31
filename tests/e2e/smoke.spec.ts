@@ -792,7 +792,7 @@ test.describe("responsive layout and mobile navigation", () => {
       false,
     );
 
-    // Open again and click a TOC link: updates hash and auto-closes
+    // Open again and click a TOC link: updates hash, moves keyboard focus to heading, and auto-closes
     await topSummary.click();
     await expect(topDetails).toHaveAttribute("data-toc-state", "open");
     const firstTopLink = page.locator('a[data-toc-variant="top"]').first();
@@ -805,6 +805,25 @@ test.describe("responsive layout and mobile navigation", () => {
         page.evaluate(() => decodeURIComponent(window.location.hash.slice(1))),
       )
       .toBe(firstSlug);
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.id ?? ""))
+      .toBe(firstSlug);
+    await expect(page.locator("#main-content > section")).toHaveJSProperty(
+      "inert",
+      false,
+    );
+
+    // Opening mobile nav drawer while TOC is open closes TOC without clearing footer.inert
+    await topSummary.click();
+    await expect(topDetails).toHaveAttribute("data-toc-state", "open");
+    await menuBtn.click();
+    await expect(topDetails).toHaveAttribute("data-toc-state", "closed");
+    await expect(drawer).toBeVisible();
+    await page.waitForTimeout(350);
+    await expect(page.locator("#main-content")).toHaveJSProperty("inert", true);
+    await expect(page.locator("body > footer")).toHaveJSProperty("inert", true);
+    await menuBtn.click();
+    await expect(drawer).toBeHidden();
 
     // Open again and click outside the floating dropdown to close
     await topSummary.click();

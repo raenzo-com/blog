@@ -4,6 +4,7 @@ export interface HeadingCopyOptions {
 }
 
 const DEFAULT_COPIED_DURATION_MS = 2200;
+const COPY_ERROR_DURATION_MS = 4000;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 export function buildHeadingUrl(
@@ -33,6 +34,11 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
     return false;
   }
 
+  const prevFocus =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+
   const textarea = document.createElement("textarea");
   textarea.value = text;
   textarea.setAttribute("readonly", "");
@@ -50,6 +56,9 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
     return false;
   } finally {
     textarea.remove();
+    if (prevFocus && prevFocus.isConnected) {
+      prevFocus.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -181,6 +190,11 @@ export function initHeadingCopyLinks(
       );
       copyBtn.title = "点击复制章节链接";
       copyBtn.append(createAnchorBadge());
+      const errorTip = document.createElement("span");
+      errorTip.className = "heading-anchor-error-tip not-heti";
+      errorTip.setAttribute("aria-hidden", "true");
+      errorTip.textContent = "复制失败，地址栏已更新";
+      copyBtn.append(errorTip);
       heading.append(copyBtn);
 
       let resetTimer: number | null = null;
@@ -205,7 +219,7 @@ export function initHeadingCopyLinks(
             resetTimer = window.setTimeout(() => {
               delete copyBtn.dataset.copyError;
               resetTimer = null;
-            }, 1800);
+            }, COPY_ERROR_DURATION_MS);
             return;
           }
 
