@@ -17,3 +17,4 @@ Every change lands on `main` through a squash-merged PR. A ruleset on `main` req
 - Worker Previews is an open beta and its URL setting depends on `preview_urls: true` staying in `wrangler.jsonc`.
 - Fork PRs still get check results and can merge, but no Preview URL; same-repo PRs get one sticky comment updated on each push.
 - Supersedes the CI/preview description in ADR 0008; the single Workers Static Assets deployment model itself is unchanged.
+- The main-push re-verification and the always-on preview trigger described above are superseded by ADR 0012.
