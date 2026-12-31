@@ -1,5 +1,3 @@
-const RING_RADIUS = 7;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 const XL_MEDIA_QUERY = "(min-width: 1280px)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
@@ -75,10 +73,6 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   const topCount = document.querySelector<HTMLElement>(
     "[data-toc-progress-count]",
   );
-  const progressRing = document.querySelector<SVGCircleElement>(
-    "[data-toc-progress-ring]",
-  );
-
   const railScroll = document.querySelector<HTMLElement>(
     "[data-toc-rail-scroll]",
   );
@@ -206,34 +200,24 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     railIndicator.style.opacity = "1";
   }
 
-  function updateProgressRing() {
-    if (!progressRing) return;
-
-    const offset = getScrollOffset();
-    const maxScrollY = Math.max(
-      0,
-      document.documentElement.scrollHeight - window.innerHeight,
+  function isPastArticleBottom(): boolean {
+    const triggerY = getScrollOffset() + 12;
+    return (
+      articleHeight > 0 &&
+      window.scrollY + triggerY >= articleTop + articleHeight
     );
+  }
 
-    let progress = 0;
-    if (articleHeight > 0 && maxScrollY > 0) {
-      const startY = Math.max(0, articleTop - offset);
-      const naturalEndY = Math.max(startY, articleTop + articleHeight - offset);
-      const endY = Math.min(naturalEndY, maxScrollY);
-      const span = endY - startY;
-
-      if (span <= 0) {
-        progress = window.scrollY >= startY ? 1 : 0;
-      } else if (window.scrollY >= endY) {
-        progress = 1;
-      } else if (window.scrollY > startY) {
-        progress = Math.min(Math.max((window.scrollY - startY) / span, 0), 1);
-      }
+  // Past the Article Body the sticky bar parks itself (visibility only, so its
+  // height stays in flow and nothing shifts); it returns when the reader scrolls back up.
+  function syncTopShellVisibility() {
+    if (!topShell) return;
+    if (isPastArticleBottom()) {
+      if (isDropdownOpen) closeDropdown(false);
+      topShell.dataset.pastArticle = "true";
+    } else {
+      delete topShell.dataset.pastArticle;
     }
-
-    const dashOffset = RING_CIRCUMFERENCE * (1 - progress);
-    progressRing.style.strokeDashoffset = dashOffset.toFixed(3);
-    progressRing.dataset.progress = Math.round(progress * 100).toString();
   }
 
   function computeActiveIndex(): number {
@@ -242,9 +226,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     const maxScrollY =
       document.documentElement.scrollHeight - window.innerHeight;
     const atPageBottom = maxScrollY > 0 && window.scrollY >= maxScrollY - 4;
-    const pastArticleBottom =
-      articleHeight > 0 &&
-      window.scrollY + triggerY >= articleTop + articleHeight;
+    const pastArticleBottom = isPastArticleBottom();
 
     if (atPageBottom || pastArticleBottom) {
       return headings.length - 1;
@@ -266,8 +248,9 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     currentScrollIndex = activeIndex;
 
     const activeSlug = activeIndex >= 0 ? headings[activeIndex].slug : null;
-    const railIndex = activeIndex >= 0 ? activeIndex : 0;
-    const railSlug = headings[railIndex]?.slug ?? null;
+    // Before the first heading is reached nothing is current: no rail link is
+    // marked and the indicator stays parked, so rail and bar agree with each other.
+    const railSlug = activeSlug;
 
     for (const link of topLinks) {
       const isActive =
@@ -295,12 +278,18 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
         activeIndex >= 0 ? headings[activeIndex].text : defaultTopLabel;
     }
     if (topCount) {
-      topCount.textContent = `${activeIndex >= 0 ? activeIndex + 1 : 0} / ${headings.length}`;
+      if (activeIndex >= 0) {
+        topCount.textContent = `第 ${activeIndex + 1} / ${headings.length} 节`;
+        topCount.hidden = false;
+      } else {
+        topCount.textContent = "";
+        topCount.hidden = true;
+      }
     }
 
-    updateRailIndicator(railIndex);
+    updateRailIndicator(activeIndex);
     if (xlMql.matches) {
-      scrollLinkIntoContainer(railScroll, railLinks[railIndex], !initial);
+      scrollLinkIntoContainer(railScroll, railLinks[activeIndex], !initial);
     } else if (isDropdownOpen && activeIndex >= 0) {
       scrollLinkIntoContainer(topPanel, topLinks[activeIndex], !initial);
     }
@@ -440,7 +429,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     if (isDropdownOpen) {
       syncScrimTop();
     }
-    updateProgressRing();
+    syncTopShellVisibility();
     applyActiveState(computeActiveIndex(), false);
   }
 
@@ -514,7 +503,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     if (isDropdownOpen) {
       syncScrimTop();
     }
-    updateProgressRing();
+    syncTopShellVisibility();
     applyActiveState(computeActiveIndex(), true);
   }
 
@@ -545,8 +534,8 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       ? new ResizeObserver(() => {
           syncChromeMetrics();
           syncArticleMetrics();
-          updateProgressRing();
-          updateRailIndicator(currentScrollIndex >= 0 ? currentScrollIndex : 0);
+          syncTopShellVisibility();
+          updateRailIndicator(currentScrollIndex);
         })
       : null;
 
@@ -559,7 +548,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   // Initial paint sync
   syncChromeMetrics();
   syncArticleMetrics();
-  updateProgressRing();
+  syncTopShellVisibility();
   applyActiveState(computeActiveIndex(), true);
 
   return {

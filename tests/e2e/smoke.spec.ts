@@ -395,9 +395,14 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     await expect(page.locator("[data-toc-top-shell]")).toBeHidden();
 
     const railIndicator = page.locator("[data-toc-rail-indicator]");
-    await expect(railIndicator).toHaveCSS("opacity", "1");
-
     const railLinks = railAside.locator('a[data-toc-variant="rail"]');
+    // At the top of the page no heading has been reached: nothing is current and the indicator is parked
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(railIndicator).toHaveCSS("opacity", "0");
+    await expect(
+      railAside.locator('a[data-toc-variant="rail"][aria-current]'),
+    ).toHaveCount(0);
+
     const firstRailLink = railLinks.first();
     const firstRailSlug = await firstRailLink.getAttribute("data-toc-link");
     await firstRailLink.click();
@@ -407,6 +412,7 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
       )
       .toBe(firstRailSlug);
     await expect(firstRailLink).toHaveAttribute("data-active", "true");
+    await expect(railIndicator).toHaveCSS("opacity", "1");
     const firstIndicatorTop = await railIndicator.evaluate((el) =>
       parseFloat(el.style.top || "0"),
     );
@@ -592,7 +598,7 @@ test.describe("responsive layout and mobile navigation", () => {
     });
   }
 
-  test("mobile nav drawer opens and closes cleanly and sticky top TOC with progress ring works below xl", async ({
+  test("mobile nav drawer opens and closes cleanly and sticky top TOC works below xl", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 812 });
@@ -655,23 +661,35 @@ test.describe("responsive layout and mobile navigation", () => {
     const topDetails = page.locator("[data-toc-top-details]");
     const topSummary = page.locator("[data-toc-top-summary]");
     const topLabel = page.locator("[data-toc-current-label]");
-    const progressRing = page.locator("[data-toc-progress-ring]");
+    const progressCount = page.locator("[data-toc-progress-count]");
 
     await expect(topShell).toBeVisible();
     await expect(page.locator('aside[aria-label="本页目录"]')).toBeHidden();
     await expect(topLabel).toHaveText("目录");
-    await expect(progressRing).toHaveAttribute("data-progress", "0");
+    // No heading reached yet: no counter and no ring, so nothing reads as "0 / N loading"
+    await expect(progressCount).toBeHidden();
+    await expect(page.locator("[data-toc-progress-ring]")).toHaveCount(0);
 
-    // Scroll into article body: bar sticks below header, progress ring advances, label tracks active heading
+    // Scroll into article body: bar sticks below header, counter reads "第 n / N 节", label tracks active heading
     await page.evaluate(() =>
       window.scrollTo({ top: 900, behavior: "instant" }),
     );
-    await expect
-      .poll(async () =>
-        Number(await progressRing.getAttribute("data-progress")),
-      )
-      .toBeGreaterThan(0);
+    await expect(progressCount).toBeVisible();
+    await expect(progressCount).toHaveText(/^第 \d+ \/ \d+ 节$/);
     await expect(topLabel).not.toHaveText("目录");
+
+    // Past the Article Body the bar parks itself instead of reading "N / N" over the footer
+    await page.evaluate(() =>
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "instant",
+      }),
+    );
+    await expect(topShell).toBeHidden();
+    await page.evaluate(() =>
+      window.scrollTo({ top: 900, behavior: "instant" }),
+    );
+    await expect(topShell).toBeVisible();
 
     // Opening mobile drawer mid-article overlays cleanly without jumping scrollY
     const beforeDrawerScrollY = await page.evaluate(() => window.scrollY);
