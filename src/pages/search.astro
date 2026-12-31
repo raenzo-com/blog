@@ -115,6 +115,15 @@ const recentPosts = allPosts.slice(0, 3);
     clearSearch?: () => void;
   }
 
+  declare global {
+    interface Window {
+      __raen0lSearchPopstateBound?: boolean;
+    }
+  }
+
+  // The current page's URL-query applier, re-bound by every setupInlineSearch() run.
+  let applyUrlQueryForPage: (() => Promise<void>) | null = null;
+
   interface SearchClientModule {
     attachPagefindSearch: (options: {
       input: HTMLInputElement;
@@ -182,8 +191,10 @@ const recentPosts = allPosts.slice(0, 3);
       } else {
         url.searchParams.delete("q");
       }
+      // Keep the entry's existing state (Astro's ClientRouter stores its history index
+      // there) so back/forward to a query still takes the client-side route.
       window.history.replaceState(
-        null,
+        window.history.state,
         "",
         url.pathname + url.search + url.hash,
       );
@@ -264,15 +275,27 @@ const recentPosts = allPosts.slice(0, 3);
           controller.warmIndex();
         }
       };
-
-      window.addEventListener("popstate", () => {
-        void applyUrlQuery();
-      });
+      applyUrlQueryForPage = applyUrlQuery;
 
       await applyUrlQuery();
     } catch {
       renderScriptError();
     }
+  }
+
+  // In-page history traversals (query to query) re-run the search. One listener serves
+  // every visit because client-side navigation re-runs setupInlineSearch without a new
+  // window; under the ClientRouter the router itself reloads the page and applies the URL.
+  if (!window.__raen0lSearchPopstateBound) {
+    window.__raen0lSearchPopstateBound = true;
+    window.addEventListener("popstate", () => {
+      if (
+        document.querySelector('meta[name="astro-view-transitions-enabled"]')
+      ) {
+        return;
+      }
+      void applyUrlQueryForPage?.();
+    });
   }
 
   setupInlineSearch();
