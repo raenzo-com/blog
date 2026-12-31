@@ -73,6 +73,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   const topCount = document.querySelector<HTMLElement>(
     "[data-toc-progress-count]",
   );
+  const railAside = document.querySelector<HTMLElement>("[data-toc-rail]");
   const railScroll = document.querySelector<HTMLElement>(
     "[data-toc-rail-scroll]",
   );
@@ -86,6 +87,8 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   );
 
   const xlMql = window.matchMedia(XL_MEDIA_QUERY);
+  const isRailMode = () =>
+    railAside ? getComputedStyle(railAside).display !== "none" : xlMql.matches;
   const reducedMotionMql = window.matchMedia(REDUCED_MOTION_QUERY);
   const prefersReducedMotion = () => reducedMotionMql.matches;
 
@@ -105,7 +108,12 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   const footerEl = document.querySelector<HTMLElement>("body > footer");
   if (footerEl) inertTargets.push(footerEl);
   const setPageInert = (value: boolean) => {
-    for (const el of inertTargets) el.inert = value;
+    const mobileDrawer = document.getElementById("mobile-nav-drawer");
+    const mobileDrawerOpen = Boolean(mobileDrawer && !mobileDrawer.hidden);
+    for (const el of inertTargets) {
+      if (!value && mobileDrawerOpen && el === footerEl) continue;
+      el.inert = value;
+    }
   };
 
   let headerHeight = 57;
@@ -137,6 +145,10 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       }
     }
 
+    document.documentElement.style.setProperty(
+      "--site-header-height",
+      `${headerHeight}px`,
+    );
     if (topShell) {
       topShell.style.setProperty("--site-header-height", `${headerHeight}px`);
     }
@@ -151,9 +163,11 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       }
     }
 
-    articleEl.style.setProperty(
-      "--article-scroll-margin",
-      `${getScrollOffset() + 8}px`,
+    const scrollOffset = getScrollOffset() + 8;
+    articleEl.style.setProperty("--article-scroll-margin", `${scrollOffset}px`);
+    document.documentElement.style.setProperty(
+      "--page-scroll-padding-top",
+      `${scrollOffset}px`,
     );
   }
 
@@ -164,7 +178,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   }
 
   function getScrollOffset(): number {
-    if (xlMql.matches) {
+    if (isRailMode()) {
       return headerHeight + 24;
     }
     return headerHeight + topBarHeight + 14;
@@ -194,7 +208,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   }
 
   function updateRailIndicator(railIndex: number) {
-    if (!railScroll || !railIndicator || !xlMql.matches) return;
+    if (!railScroll || !railIndicator || !isRailMode()) return;
     const activeLink = railLinks[railIndex];
     if (!activeLink) {
       railIndicator.style.opacity = "0";
@@ -305,7 +319,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     }
 
     updateRailIndicator(activeIndex);
-    if (xlMql.matches) {
+    if (isRailMode()) {
       scrollLinkIntoContainer(railScroll, railLinks[activeIndex], !initial);
     } else if (isDropdownOpen && activeIndex >= 0) {
       scrollLinkIntoContainer(topPanel, topLinks[activeIndex], !initial);
@@ -406,6 +420,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     if (topScrim) topScrim.hidden = true;
     if (topFadeTop) topFadeTop.hidden = true;
     if (topFade) topFade.hidden = true;
+    setPageInert(false);
 
     const finalize = () => {
       clearTransition();
@@ -413,7 +428,6 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
         topPanel.hidden = true;
         topPanel.style.maxHeight = "";
       }
-      setPageInert(false);
     };
 
     if (prefersReducedMotion()) {
@@ -474,6 +488,10 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     if (!target) return;
 
     event.preventDefault();
+    if (link.dataset.tocVariant === "top" && isDropdownOpen) {
+      closeDropdown(false);
+    }
+
     const top = Math.max(
       0,
       target.getBoundingClientRect().top + window.scrollY - getScrollOffset(),
@@ -495,10 +513,6 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       top,
       behavior: prefersReducedMotion() ? "auto" : "smooth",
     });
-
-    if (link.dataset.tocVariant === "top" && isDropdownOpen) {
-      closeDropdown(false);
-    }
   }
 
   function handleDocumentClick(event: MouseEvent) {
@@ -517,6 +531,9 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   }
 
   function handleResize() {
+    if (isRailMode() && isDropdownOpen) {
+      closeDropdown(false);
+    }
     syncChromeMetrics();
     syncArticleMetrics();
     if (isDropdownOpen) {
@@ -526,10 +543,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     applyActiveState(computeActiveIndex(), true);
   }
 
-  function handleBreakpointChange(event: MediaQueryListEvent) {
-    if (event.matches && isDropdownOpen) {
-      closeDropdown(false);
-    }
+  function handleBreakpointChange() {
     handleResize();
   }
 
@@ -551,6 +565,9 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   const resizeObserver =
     typeof ResizeObserver !== "undefined"
       ? new ResizeObserver(() => {
+          if (isRailMode() && isDropdownOpen) {
+            closeDropdown(false);
+          }
           syncChromeMetrics();
           syncArticleMetrics();
           syncTopShellVisibility();
@@ -579,6 +596,9 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       }
       clearTransition();
       delete document.documentElement.dataset.tocOpen;
+      document.documentElement.style.removeProperty(
+        "--page-scroll-padding-top",
+      );
       setPageInert(false);
       topSummary?.removeEventListener("click", handleSummaryClick);
       topPanel?.removeEventListener("scroll", syncTopPanelFade);

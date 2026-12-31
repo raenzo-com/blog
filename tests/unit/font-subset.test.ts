@@ -118,6 +118,10 @@ describe("mergeWithBaseline & injectFontHeadTags", () => {
       "已重置为清晰视图",
       "已复制",
       "复制失败",
+      "复制失败，已选中代码，请手动复制",
+      "复制失败，已展开源码，请手动复制",
+      "复制失败，地址栏已更新",
+      "第 1 / 11 节",
     ];
     for (const phrase of dynamicMonoStrings) {
       for (const ch of phrase) {

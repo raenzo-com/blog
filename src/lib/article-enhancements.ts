@@ -3,7 +3,41 @@ import { copyTextToClipboard, initHeadingCopyLinks } from "./heading-links";
 import type { MermaidZoomHandle } from "./mermaid-zoom";
 
 const COPY_SUCCESS_MS = 1600;
-const COPY_ERROR_MS = 1800;
+const COPY_ERROR_MS = 4000;
+
+function selectElementText(el: HTMLElement | null): void {
+  if (!el || typeof window === "undefined") return;
+  try {
+    const selection = window.getSelection();
+    if (!selection) return;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  } catch {
+    // ignore selection failures in restricted environments
+  }
+}
+
+function showCopyErrorBanner(
+  anchorHeader: HTMLElement | null,
+  message: string,
+): HTMLDivElement | null {
+  if (!anchorHeader?.parentElement) return null;
+  const existing = anchorHeader.parentElement.querySelector<HTMLDivElement>(
+    ":scope > .copy-error-banner",
+  );
+  if (existing) {
+    existing.textContent = message;
+    return existing;
+  }
+  const banner = document.createElement("div");
+  banner.className = "copy-error-banner not-heti";
+  banner.setAttribute("aria-hidden", "true");
+  banner.textContent = message;
+  anchorHeader.insertAdjacentElement("afterend", banner);
+  return banner;
+}
 
 function createLiveAnnouncer(): (message: string) => void {
   return (msg: string) => {
@@ -16,21 +50,33 @@ function createLiveAnnouncer(): (message: string) => void {
   };
 }
 
+interface CopyButtonOptions {
+  errorMessage?: string;
+  errorAnnounce?: string;
+  onError?: () => void;
+}
+
 function wireCopyButton(
   btn: HTMLButtonElement,
   getText: () => string,
   successMsg: string,
   announce: (msg: string) => void,
+  options: CopyButtonOptions = {},
 ): void {
   if (btn.dataset.copyWired === "true") return;
   btn.dataset.copyWired = "true";
 
   let resetTimer: number | null = null;
+  let activeBanner: HTMLDivElement | null = null;
 
   btn.addEventListener("click", () => {
     if (resetTimer !== null) {
       window.clearTimeout(resetTimer);
       resetTimer = null;
+    }
+    if (activeBanner) {
+      activeBanner.remove();
+      activeBanner = null;
     }
 
     const text = getText();
@@ -47,10 +93,22 @@ function wireCopyButton(
       } else {
         btn.textContent = "复制失败";
         btn.dataset.copyState = "error";
-        announce("复制失败，请手动选择复制");
+        options.onError?.();
+        const headerEl = btn.closest<HTMLElement>(
+          ".code-block-header, .mermaid-header",
+        );
+        activeBanner = showCopyErrorBanner(
+          headerEl,
+          options.errorMessage ?? "复制失败，请手动选择复制",
+        );
+        announce(options.errorAnnounce ?? "复制失败，请手动选择复制");
         resetTimer = window.setTimeout(() => {
           btn.textContent = "复制";
           delete btn.dataset.copyState;
+          if (activeBanner) {
+            activeBanner.remove();
+            activeBanner = null;
+          }
           resetTimer = null;
         }, COPY_ERROR_MS);
       }
@@ -74,6 +132,11 @@ function ensureFallbackCodeShells(
           () => pre.textContent ?? "",
           "代码已复制到剪贴板",
           announce,
+          {
+            errorMessage: "复制失败，已选中代码，请手动复制",
+            errorAnnounce: "复制失败，已选中代码，请手动复制",
+            onError: () => selectElementText(pre.querySelector("code") ?? pre),
+          },
         );
       }
       return;
@@ -101,6 +164,11 @@ function ensureFallbackCodeShells(
       () => pre.textContent ?? "",
       "代码已复制到剪贴板",
       announce,
+      {
+        errorMessage: "复制失败，已选中代码，请手动复制",
+        errorAnnounce: "复制失败，已选中代码，请手动复制",
+        onError: () => selectElementText(pre.querySelector("code") ?? pre),
+      },
     );
 
     header.append(label, copyBtn);
@@ -217,6 +285,21 @@ export function enhanceArticleProse(options: EnhanceArticleOptions = {}): void {
           () => copyBtn.dataset.mermaidSource ?? "",
           "Mermaid 源码已复制到剪贴板",
           announce,
+          {
+            errorMessage: "复制失败，已展开源码，请手动复制",
+            errorAnnounce: "复制失败，已展开 Mermaid 源码，请手动复制",
+            onError: () => {
+              const sourceDetails = figure.querySelector<HTMLDetailsElement>(
+                "details.mermaid-source",
+              );
+              if (sourceDetails) {
+                sourceDetails.open = true;
+                selectElementText(
+                  sourceDetails.querySelector<HTMLElement>("pre code, pre"),
+                );
+              }
+            },
+          },
         );
       }
     });
