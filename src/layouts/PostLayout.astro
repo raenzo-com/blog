@@ -60,12 +60,23 @@ const updatedDateStr = post.data.updatedDate
         </a>
       </div>
 
-      <h1
-        data-pagefind-meta="title"
-        class="text-foreground font-serif text-[1.875rem] leading-[1.25] font-semibold tracking-[0.01em] text-balance sm:text-[2rem]"
-      >
-        {post.data.title}
-      </h1>
+      <!-- Bracketed title frame: lavender registration brackets mark the log entry's title block -->
+      <div class="relative w-fit max-w-full">
+        <span
+          aria-hidden="true"
+          class="border-brand-lavender/75 pointer-events-none absolute -top-2 -left-2 size-3 border-t-[1.5px] border-l-[1.5px]"
+        ></span>
+        <h1
+          data-pagefind-meta="title"
+          class="text-foreground font-serif text-[1.875rem] leading-[1.25] font-semibold tracking-[0.01em] text-balance sm:text-[2rem]"
+        >
+          {post.data.title}
+        </h1>
+        <span
+          aria-hidden="true"
+          class="border-brand-lavender/75 pointer-events-none absolute -right-2 -bottom-2 size-3 border-r-[1.5px] border-b-[1.5px]"
+        ></span>
+      </div>
 
       <p
         data-pagefind-meta="description"
@@ -76,6 +87,23 @@ const updatedDateStr = post.data.updatedDate
 
       <!-- Metadata row: dates + CJK-aware reading time -->
       <div class="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 font-mono text-xs tabular-nums">
+        <!-- Unit stamp: 0L filed this entry (live), 2D wrote it; links to the formation dossier -->
+        <a
+          href="/about/#formation"
+          title={`${SITE.formation} · ${SITE.formationPhrase}（${SITE.formationZh}）`}
+          aria-label={`Unit 0L 发布 · Unit 2D 撰写 · 查看 ${SITE.formation} 编队档案`}
+          data-pagefind-ignore
+          class="touch-target-coarse any-pointer-coarse:-my-[11px] inline-flex items-center gap-1"
+        >
+          <span class="yorha-unit-chip yorha-unit-chip-active">
+            <span
+              aria-hidden="true"
+              class="bg-primary inline-block size-1.5 rounded-full"
+            ></span>
+            <span>0L</span>
+          </span>
+          <span class="yorha-unit-chip">2D</span>
+        </a>
         <span class="inline-flex items-center gap-1.5">
           <Calendar className="text-primary/80 size-3.5" strokeWidth={1.8} />
           <span>
