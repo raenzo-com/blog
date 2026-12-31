@@ -25,7 +25,7 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
   >
     <div id="toc-rail-heading" class="zed-subheader flex items-center gap-1.5">
       <List className="text-primary size-3.5" strokeWidth={2} />
-      <span>目录 · On This Page</span>
+      <span>本页目录</span>
     </div>
     <nav
       aria-labelledby="toc-rail-heading"
@@ -59,17 +59,24 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
   <div
     data-toc-top-shell
     data-pagefind-ignore
-    class="sticky top-[var(--site-header-height,57px)] z-30 w-full xl:hidden"
+    class="sticky top-[var(--site-header-height,58px)] z-30 w-full xl:hidden"
   >
     <nav aria-label="移动端文章目录" data-toc-top-nav class="relative w-full">
-      <details data-toc-top-details class="toc-top-details group relative">
+      <div
+        data-toc-top-scrim
+        hidden
+        aria-hidden="true"
+        class="fixed inset-x-0 top-[calc(var(--site-header-height,58px)+var(--toc-top-height,44px))] bottom-0 z-0 bg-black/25 backdrop-blur-[1px] sm:top-[calc(var(--site-header-height,58px)+var(--toc-top-height,40px))]"
+      ></div>
+      <details data-toc-top-details class="toc-top-details group relative z-10">
         <summary
           data-toc-top-summary
-          class="zed-border bg-background/90 relative flex h-11 w-full cursor-pointer list-none items-center overflow-hidden border-b px-4 backdrop-blur-sm select-none sm:h-10 lg:px-12 [&::-webkit-details-marker]:hidden"
+          aria-expanded="false"
+          class="zed-border bg-background relative flex h-11 w-full cursor-pointer list-none items-center overflow-hidden border-b px-4 select-none sm:h-10 lg:px-12 [&::-webkit-details-marker]:hidden"
         >
           <span
             aria-hidden="true"
-            class="toc-top-grid pointer-events-none absolute inset-0 z-0"
+            class="toc-top-grid pointer-events-none absolute inset-0 z-0 opacity-45"
           ></span>
 
           <span class="relative z-10 mx-auto flex w-full max-w-[42em] items-center justify-between gap-3">
@@ -124,17 +131,17 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
 
         <div
           data-toc-top-panel
-          class="toc-no-scrollbar toc-top-panel zed-border bg-background/95 absolute inset-x-0 top-full max-h-[45dvh] overflow-y-auto border-b shadow-[var(--sh-alt)] backdrop-blur-md"
+          class="toc-thin-scrollbar toc-top-panel zed-border-strong bg-background absolute inset-x-0 top-full max-h-[55dvh] overflow-y-auto border-b shadow-[var(--sh-alt)]"
         >
           <div class="px-4 py-2.5 lg:px-12">
-            <ul class="zed-border mx-auto w-full max-w-[42em] space-y-0.5 border-l pl-3.5 font-serif">
+            <ul class="zed-border mx-auto w-full max-w-[42em] space-y-1 border-l pl-3.5 font-serif">
               {tocItems.map((heading) => (
                 <li class={heading.depth === 3 ? "pl-3.5" : ""}>
                   <a
                     href={`#${heading.slug}`}
                     data-toc-link={heading.slug}
                     data-toc-variant="top"
-                    class="text-body hover:text-primary flex min-h-9 items-center py-1.5 text-[0.875rem] leading-[1.45] transition-colors"
+                    class="text-body hover:text-primary flex min-h-11 items-center py-1.5 text-[0.875rem] leading-[1.45] transition-colors sm:min-h-9"
                   >
                     {heading.text}
                   </a>
@@ -142,6 +149,12 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
               ))}
             </ul>
           </div>
+          <div
+            data-toc-top-fade
+            hidden
+            aria-hidden="true"
+            class="from-background pointer-events-none sticky inset-x-0 bottom-0 h-8 bg-gradient-to-t to-transparent"
+          ></div>
         </div>
       </details>
     </nav>
@@ -160,6 +173,20 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
 
   .toc-no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  .toc-thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--hairline-strong) transparent;
+  }
+
+  .toc-thin-scrollbar::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .toc-thin-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--hairline-strong);
+    border-radius: 999px;
   }
 
   .toc-top-grid {

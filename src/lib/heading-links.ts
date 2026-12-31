@@ -140,53 +140,22 @@ export function initHeadingCopyLinks(
       const id = heading.id;
       const headingLabel = (heading.textContent ?? "").trim();
       const encodedHash = `#${encodeURIComponent(id)}`;
-      const hasNestedLink = heading.querySelector("a") !== null;
 
-      const anchor = document.createElement("a");
-      anchor.href = encodedHash;
-      anchor.dataset.headingCopyLink = id;
-      anchor.setAttribute(
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "heading-anchor not-heti";
+      copyBtn.dataset.headingCopyLink = id;
+      copyBtn.setAttribute(
         "aria-label",
-        headingLabel ? `复制章节链接：${headingLabel}` : "复制章节链接",
+        headingLabel ? `复制章节「${headingLabel}」的链接` : "复制章节链接",
       );
-      anchor.title = "点击复制章节链接";
-
-      const badge = createAnchorBadge();
-
-      if (hasNestedLink) {
-        anchor.className = "heading-anchor heading-anchor-standalone not-heti";
-        anchor.append(badge);
-        heading.append(anchor);
-      } else {
-        anchor.className = "heading-anchor";
-        const textSpan = document.createElement("span");
-        textSpan.className = "heading-anchor-text";
-        while (heading.firstChild) {
-          textSpan.append(heading.firstChild);
-        }
-        anchor.append(textSpan, badge);
-        heading.append(anchor);
-      }
+      copyBtn.title = "点击复制章节链接";
+      copyBtn.append(createAnchorBadge());
+      heading.append(copyBtn);
 
       let resetTimer: number | null = null;
 
-      anchor.addEventListener("click", (event) => {
-        if (
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey ||
-          event.button !== 0
-        ) {
-          return;
-        }
-
-        const selection = window.getSelection()?.toString().trim();
-        if (selection) {
-          event.preventDefault();
-          return;
-        }
-
+      copyBtn.addEventListener("click", () => {
         const url = buildHeadingUrl(id);
         void copyTextToClipboard(url).then((ok) => {
           if (!ok) {
@@ -194,11 +163,15 @@ export function initHeadingCopyLinks(
             return;
           }
 
+          if (window.location.hash !== encodedHash) {
+            window.history.replaceState(null, "", encodedHash);
+          }
+
           if (resetTimer !== null) {
             window.clearTimeout(resetTimer);
           }
 
-          anchor.dataset.copied = "true";
+          copyBtn.dataset.copied = "true";
           heading.dataset.copied = "true";
           announce?.(
             headingLabel
@@ -207,7 +180,7 @@ export function initHeadingCopyLinks(
           );
 
           resetTimer = window.setTimeout(() => {
-            delete anchor.dataset.copied;
+            delete copyBtn.dataset.copied;
             delete heading.dataset.copied;
             resetTimer = null;
           }, copiedDurationMs);

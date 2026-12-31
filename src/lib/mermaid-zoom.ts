@@ -76,9 +76,15 @@ export interface MermaidZoomHandle {
   destroy: () => void;
 }
 
+export interface MermaidZoomOptions {
+  announce?: (message: string) => void;
+}
+
 export function attachMermaidZoom(
   figure: HTMLElement,
+  options: MermaidZoomOptions = {},
 ): MermaidZoomHandle | null {
+  const { announce } = options;
   const stage = figure.querySelector<HTMLElement>("[data-mermaid-stage]");
   const controls = figure.querySelector<HTMLElement>(
     "[data-mermaid-zoom-controls]",
@@ -145,7 +151,13 @@ export function attachMermaidZoom(
 
   controls.replaceChildren(zoomOutBtn, pctBtn, zoomInBtn, fitBtn);
 
-  // Subtle bottom horizontal pan-position indicator
+  // Subtle bottom horizontal pan-position indicator & drag/shortcut cue below diagram canvas
+  const panHint = document.createElement("div");
+  panHint.className = "mermaid-zoom-hint";
+  panHint.setAttribute("aria-hidden", "true");
+  panHint.hidden = true;
+  panHint.textContent = "双指缩放 · 拖拽平移 · 双击切换全览";
+
   const panTrack = document.createElement("div");
   panTrack.className = "mermaid-pan-track";
   panTrack.setAttribute("aria-hidden", "true");
@@ -154,6 +166,7 @@ export function attachMermaidZoom(
   panThumb.className = "mermaid-pan-thumb";
   panTrack.append(panThumb);
   stage.append(panTrack);
+  stage.insertAdjacentElement("afterend", panHint);
 
   const getViewport = (): Size => ({
     width: Math.max(stage.clientWidth, 1),
@@ -186,13 +199,28 @@ export function attachMermaidZoom(
     );
 
     stage.dataset.zoomScale = String(Math.round(scale * 100));
-    stage.style.touchAction = canPanY ? "none" : "pan-y";
+    // Never trap vertical page scrolling on touch unless the user zoomed into a multi-axis pan state
+    stage.style.touchAction =
+      canPanY && userModified ? "none" : canPanX ? "pan-y" : "auto";
+
+    if (isAtFit() && !userModified) {
+      stage.style.height = `${Math.max(96, Math.min(440, Math.round(natural.height * fit + 40)))}px`;
+    } else {
+      stage.style.height = "";
+    }
 
     pctBtn.textContent = `${Math.round(scale * 100)}%`;
-    zoomOutBtn.disabled = scale <= fit * 1.01;
-    zoomInBtn.disabled = scale >= MAX_SCALE * 0.99;
+    zoomOutBtn.setAttribute(
+      "aria-disabled",
+      scale <= fit * 1.01 ? "true" : "false",
+    );
+    zoomInBtn.setAttribute(
+      "aria-disabled",
+      scale >= MAX_SCALE * 0.99 ? "true" : "false",
+    );
     fitBtn.setAttribute("aria-pressed", isAtFit() ? "true" : "false");
 
+    panHint.hidden = false;
     if (canPanX) {
       const totalW = natural.width + VIEWPORT_PAD * 2;
       const leftPct = Math.max(
@@ -211,19 +239,19 @@ export function attachMermaidZoom(
     }
   };
 
-  const resetToReadable = () => {
+  const resetToReadable = (modified = true) => {
     scale = getReadableScale();
     x = -VIEWPORT_PAD;
     y = -VIEWPORT_PAD;
-    userModified = false;
+    userModified = modified;
     render();
   };
 
-  const fitAll = () => {
+  const fitAll = (modified = true) => {
     scale = getFitScale();
     x = -VIEWPORT_PAD;
     y = -VIEWPORT_PAD;
-    userModified = true;
+    userModified = modified;
     render();
   };
 
@@ -265,8 +293,12 @@ export function attachMermaidZoom(
     stage.setAttribute("tabindex", "0");
     stage.setAttribute("role", "region");
     stage.setAttribute("aria-label", "可拖拽缩放的 Mermaid 图表画布");
+    stage.setAttribute(
+      "aria-keyshortcuts",
+      "+ - 0 f ArrowUp ArrowDown ArrowLeft ArrowRight",
+    );
     controls.hidden = false;
-    resetToReadable();
+    fitAll(false);
   };
 
   const deactivate = () => {
@@ -278,23 +310,30 @@ export function attachMermaidZoom(
     stage.removeAttribute("tabindex");
     stage.removeAttribute("role");
     stage.removeAttribute("aria-label");
+    stage.removeAttribute("aria-keyshortcuts");
     stage.style.touchAction = "";
+    stage.style.height = "";
     controls.hidden = true;
+    panHint.hidden = true;
     panTrack.hidden = true;
     svg.setAttribute("viewBox", originalViewBox);
   };
 
   const syncMode = () => {
-    // Use figure width minus comfortable stage padding so mode check never oscillates
+    // Only auto-activate pan/zoom for wide horizontal diagrams or extreme overflows;
+    // normal vertical flowcharts scale fluidly to mobile width without clipping or scroll traps.
     const availableWidth = Math.max(figure.clientWidth - 32, 1);
-    const needsZoom = natural.width > availableWidth * 1.05;
+    const isWideDiagram = figure.dataset.wideDiagram === "true";
+    const needsZoom = isWideDiagram
+      ? natural.width > availableWidth * 1.05
+      : natural.width > availableWidth * 1.85;
     if (needsZoom) {
       if (!active) {
         activate();
       } else if (!userModified) {
-        resetToReadable();
+        fitAll(false);
       } else if (isAtFit()) {
-        fitAll();
+        fitAll(true);
       } else {
         render();
       }
@@ -303,15 +342,31 @@ export function attachMermaidZoom(
     }
   };
 
-  // Button actions
-  const onZoomInClick = () => zoomAt(scale * ZOOM_STEP);
-  const onZoomOutClick = () => zoomAt(scale / ZOOM_STEP);
-  const onPctClick = () => resetToReadable();
+  // Button actions (respect aria-disabled without dropping keyboard focus)
+  const announceZoom = () => {
+    announce?.(`图表缩放至 ${Math.round(scale * 100)}%`);
+  };
+  const onZoomInClick = () => {
+    if (zoomInBtn.getAttribute("aria-disabled") === "true") return;
+    zoomAt(scale * ZOOM_STEP);
+    announceZoom();
+  };
+  const onZoomOutClick = () => {
+    if (zoomOutBtn.getAttribute("aria-disabled") === "true") return;
+    zoomAt(scale / ZOOM_STEP);
+    announceZoom();
+  };
+  const onPctClick = () => {
+    resetToReadable();
+    announce?.(`已重置为清晰视图（${Math.round(scale * 100)}%）`);
+  };
   const onFitClick = () => {
     if (isAtFit()) {
       resetToReadable();
+      announce?.(`已切换为清晰视图（${Math.round(scale * 100)}%）`);
     } else {
       fitAll();
+      announce?.(`已切换为全览视图（${Math.round(scale * 100)}%）`);
     }
   };
 
@@ -369,7 +424,7 @@ export function attachMermaidZoom(
     const dy = e.clientY - prev.y;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    if (e.pointerType === "mouse" || canPanY) {
+    if (e.pointerType === "mouse" || (canPanY && userModified)) {
       panBy(dx, dy);
     } else if (canPanX && Math.abs(dx) > Math.abs(dy)) {
       stage.dataset.dragging = "true";
@@ -431,12 +486,15 @@ export function attachMermaidZoom(
       case "+":
       case "=":
         zoomAt(scale * ZOOM_STEP);
+        announceZoom();
         break;
       case "-":
         zoomAt(scale / ZOOM_STEP);
+        announceZoom();
         break;
       case "0":
         resetToReadable();
+        announce?.(`已重置为清晰视图（${Math.round(scale * 100)}%）`);
         break;
       case "f":
       case "F":
@@ -493,6 +551,7 @@ export function attachMermaidZoom(
       stage.removeEventListener("dblclick", onDblClick);
       stage.removeEventListener("keydown", onKeyDown);
       deactivate();
+      panHint.remove();
       panTrack.remove();
       controls.replaceChildren();
     },

@@ -10,30 +10,40 @@ import {
 interface Props {
   post: PostLike;
   isNewest?: boolean;
+  class?: string;
 }
 
-const { post, isNewest = false } = Astro.props;
+const { post, isNewest = false, class: className = "" } = Astro.props;
 const postUrl = getPostUrl(post);
 const dateStr = formatDate(post.data.pubDate);
 const stats = estimateReadingTime(post.body);
 const visibleTags = post.data.tags.slice(0, 2);
+const extraTagCount = Math.max(0, post.data.tags.length - visibleTags.length);
 ---
 
 <a
   href={postUrl}
-  class="zed-card group flex min-h-[186px] flex-col justify-between p-4 text-left no-underline"
+  class:list={[
+    "zed-card group flex min-h-[186px] flex-col justify-between p-4 text-left no-underline",
+    className,
+  ]}
 >
   <div class="flex flex-col gap-2.5">
     <!-- Top meta bar: date + reading time + optional Newest badge -->
-    <div class="flex items-center justify-between gap-2">
-      <div class="text-muted-foreground flex items-center gap-1.5 font-mono text-[0.6875rem] tabular-nums">
-        <time datetime={post.data.pubDate.toISOString()}>{dateStr}</time>
+    <div class="flex flex-wrap items-center justify-between gap-1.5">
+      <div class="text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[0.6875rem] tabular-nums">
+        <time
+          class="whitespace-nowrap"
+          datetime={post.data.pubDate.toISOString()}
+        >
+          {dateStr}
+        </time>
         <span aria-hidden="true" class="opacity-40">
           ·
         </span>
-        <span>约 {stats.minutes} 分钟</span>
+        <span class="whitespace-nowrap">约 {stats.minutes} 分钟</span>
       </div>
-      {isNewest && <span class="zed-badge">最新</span>}
+      {isNewest && <span class="zed-badge shrink-0">最新</span>}
     </div>
 
     <!-- Title -->
@@ -49,10 +59,11 @@ const visibleTags = post.data.tags.slice(0, 2);
 
   <!-- Bottom tags + directional arrow -->
   <div class="zed-border mt-4 flex items-center justify-between gap-2 border-t pt-2.5">
-    <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+    <div class="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[0.6875rem] text-muted-foreground">
       {visibleTags.map((tag) => (
-        <span class="zed-badge zed-badge-neutral">{tag}</span>
+        <span class="whitespace-nowrap">#{tag}</span>
       ))}
+      {extraTagCount > 0 && <span class="opacity-75">+{extraTagCount}</span>}
     </div>
     <ArrowRight
       className="text-muted-foreground group-hover:text-primary size-3.5 shrink-0 transition-all group-hover:translate-x-0.5"

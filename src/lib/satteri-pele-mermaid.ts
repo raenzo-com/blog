@@ -3,9 +3,23 @@ import { PeleError, render } from "pele";
 import type { HastNode, HastPluginEntry } from "satteri";
 
 const FONT_SANS =
-  '"SF Pro", "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif';
+  '"SF Pro", "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif';
 const FONT_MONO =
-  '"Maple Mono Normal NF CN", "JetBrains Mono", "Cascadia Code", Consolas, monospace';
+  '"Maple Mono Normal NF CN", "JetBrains Mono", "Cascadia Code", Consolas, "Noto Sans Mono CJK SC", monospace';
+
+const DIAGRAM_TYPE_LABELS: Record<string, string> = {
+  flowchart: "流程图",
+  sequence: "时序图",
+  gantt: "甘特图",
+  state: "状态图",
+  class: "类图",
+  er: "实体关系图",
+  pie: "饼图",
+};
+
+function getLocalizedDiagramLabel(type: string): string {
+  return DIAGRAM_TYPE_LABELS[type] ?? `${type} 图表`;
+}
 
 export function fnv1aHex(input: string): string {
   let hash = 0x811c9dc5;
@@ -115,7 +129,7 @@ export function createPeleMermaidPlugin(
               "data-natural-height": String(naturalHeight),
               "data-wide-diagram": isWide ? "true" : "false",
               style: `--mermaid-w: ${naturalWidth}px; --mermaid-h: ${naturalHeight}px;`,
-              "aria-label": `Mermaid ${rendered.type} 图表`,
+              "aria-label": `Mermaid ${getLocalizedDiagramLabel(rendered.type)}`,
             },
             children: [
               {
@@ -132,7 +146,7 @@ export function createPeleMermaidPlugin(
                     children: [
                       {
                         type: "text",
-                        value: `mermaid · ${rendered.type}`,
+                        value: `Mermaid · ${getLocalizedDiagramLabel(rendered.type)}`,
                       },
                     ],
                   },
@@ -175,6 +189,39 @@ export function createPeleMermaidPlugin(
                   "data-mermaid-stage": "true",
                 },
                 children: svgFragment.children as HastNode[],
+              },
+              {
+                type: "element",
+                tagName: "details",
+                properties: {
+                  className: ["mermaid-source"],
+                  "data-pagefind-ignore": "all",
+                },
+                children: [
+                  {
+                    type: "element",
+                    tagName: "summary",
+                    properties: {
+                      className: ["mermaid-source-summary"],
+                    },
+                    children: [{ type: "text", value: "查看 Mermaid 源码" }],
+                  },
+                  {
+                    type: "element",
+                    tagName: "pre",
+                    properties: {
+                      className: ["mermaid-source-pre"],
+                    },
+                    children: [
+                      {
+                        type: "element",
+                        tagName: "code",
+                        properties: {},
+                        children: [{ type: "text", value: source }],
+                      },
+                    ],
+                  },
+                ],
               },
             ],
           } as unknown as HastNode;

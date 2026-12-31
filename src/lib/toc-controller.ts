@@ -5,6 +5,7 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 export interface TocController {
   destroy: () => void;
+  closeDropdown?: () => void;
 }
 
 interface HeadingEntry {
@@ -56,6 +57,8 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     "[data-toc-top-summary]",
   );
   const topPanel = document.querySelector<HTMLElement>("[data-toc-top-panel]");
+  const topFade = document.querySelector<HTMLElement>("[data-toc-top-fade]");
+  const topScrim = document.querySelector<HTMLElement>("[data-toc-top-scrim]");
   const topLabel = document.querySelector<HTMLElement>(
     "[data-toc-current-label]",
   );
@@ -93,6 +96,9 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   if (topDetails) {
     topDetails.dataset.tocState = isDropdownOpen ? "open" : "closed";
   }
+  if (topSummary) {
+    topSummary.setAttribute("aria-expanded", isDropdownOpen ? "true" : "false");
+  }
 
   function syncChromeMetrics() {
     if (siteHeaderBar) {
@@ -115,8 +121,16 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       const rect = topSummary.getBoundingClientRect();
       if (rect.height > 0) {
         topBarHeight = Math.round(rect.height);
+        if (topShell) {
+          topShell.style.setProperty("--toc-top-height", `${topBarHeight}px`);
+        }
       }
     }
+
+    articleEl.style.setProperty(
+      "--article-scroll-margin",
+      `${getScrollOffset() + 8}px`,
+    );
   }
 
   function syncArticleMetrics() {
@@ -283,17 +297,28 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     }
   }
 
+  function syncTopPanelFade() {
+    if (!topPanel || !topFade) return;
+    const hasOverflow = topPanel.scrollHeight > topPanel.clientHeight + 4;
+    const atBottom =
+      topPanel.scrollTop + topPanel.clientHeight >= topPanel.scrollHeight - 4;
+    topFade.hidden = !isDropdownOpen || !hasOverflow || atBottom;
+  }
+
   function openDropdown() {
     if (!topDetails || !topPanel || isDropdownOpen) return;
     clearTransition();
     isDropdownOpen = true;
     topDetails.dataset.tocState = "open";
     topDetails.open = true;
+    topSummary?.setAttribute("aria-expanded", "true");
+    if (topScrim) topScrim.hidden = false;
 
     const scrollActive = () => {
       if (currentScrollIndex >= 0) {
         scrollLinkIntoContainer(topPanel, topLinks[currentScrollIndex], false);
       }
+      syncTopPanelFade();
     };
 
     if (prefersReducedMotion()) {
@@ -302,7 +327,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       return;
     }
 
-    const maxPx = Math.round(window.innerHeight * 0.45);
+    const maxPx = Math.round(window.innerHeight * 0.55);
     topPanel.style.maxHeight = "0px";
     // Force layout flush before transitioning max-height
     void topPanel.offsetHeight;
@@ -336,6 +361,9 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     clearTransition();
     isDropdownOpen = false;
     topDetails.dataset.tocState = "closed";
+    topSummary?.setAttribute("aria-expanded", "false");
+    if (topScrim) topScrim.hidden = true;
+    if (topFade) topFade.hidden = true;
 
     const finalize = () => {
       clearTransition();
@@ -407,7 +435,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       target.getBoundingClientRect().top + window.scrollY - getScrollOffset(),
     );
 
-    history.replaceState(null, "", `#${slug}`);
+    history.pushState(null, "", `#${slug}`);
     window.scrollTo({
       top,
       behavior: prefersReducedMotion() ? "auto" : "smooth",
@@ -421,7 +449,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   function handleDocumentClick(event: MouseEvent) {
     if (!isDropdownOpen || !topNav) return;
     const target = event.target as Node | null;
-    if (target && !topNav.contains(target)) {
+    if (target && (target === topScrim || !topNav.contains(target))) {
       closeDropdown(false);
     }
   }
@@ -449,6 +477,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
 
   // Bind interactions
   topSummary?.addEventListener("click", handleSummaryClick);
+  topPanel?.addEventListener("scroll", syncTopPanelFade, { passive: true });
   const allLinks = [...railLinks, ...topLinks];
   for (const link of allLinks) {
     link.addEventListener("click", handleTocLinkClick);
@@ -484,6 +513,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   applyActiveState(computeActiveIndex(), true);
 
   return {
+    closeDropdown: () => closeDropdown(false),
     destroy() {
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
@@ -491,6 +521,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       }
       clearTransition();
       topSummary?.removeEventListener("click", handleSummaryClick);
+      topPanel?.removeEventListener("scroll", syncTopPanelFade);
       for (const link of allLinks) {
         link.removeEventListener("click", handleTocLinkClick);
       }

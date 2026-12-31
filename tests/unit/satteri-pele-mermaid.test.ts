@@ -47,7 +47,7 @@ describe("satteri-pele-mermaid plugin", () => {
     expect(a).toMatch(/^m-0-[0-9a-f]{8}$/);
   });
 
-  it("replaces mermaid fenced pre/code with inline SVG figure and copy button (no source details)", () => {
+  it("replaces mermaid fenced pre/code with inline SVG figure, copy button, and collapsible source details", () => {
     const visit = resolveVisitor({ maxWidth: 672 });
 
     let replaced: unknown = null;
@@ -98,10 +98,13 @@ describe("satteri-pele-mermaid plugin", () => {
 
     const header = figure.children?.[0];
     const stage = figure.children?.[1];
+    const details = figure.children?.[2];
     expect(header?.tagName).toBe("div");
     expect(header?.properties?.className).toEqual(["mermaid-header"]);
     expect(stage?.tagName).toBe("div");
     expect(stage?.properties?.className).toEqual(["mermaid-stage"]);
+    expect(details?.tagName).toBe("details");
+    expect(details?.properties?.className).toEqual(["mermaid-source"]);
 
     const actions = header?.children?.[1];
     const copyBtn = actions?.children?.find(
@@ -111,10 +114,9 @@ describe("satteri-pele-mermaid plugin", () => {
     expect(copyBtn?.properties?.["data-mermaid-source"]).toBe(
       mermaidSource.replace(/\n$/, ""),
     );
-    // Ensure no collapsible source viewer exists anywhere in the figure
-    const serialized = JSON.stringify(figure);
-    expect(serialized).not.toContain('"details"');
-    expect(serialized).not.toContain("mermaid-source-pre");
+    const serialized = JSON.stringify(details);
+    expect(serialized).toContain("mermaid-source-pre");
+    expect(serialized).toContain("A[开始] --> B[结束]");
   });
 
   it("throws a detailed error with file path and line on invalid mermaid syntax", () => {

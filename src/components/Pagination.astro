@@ -10,7 +10,29 @@ interface Props {
 }
 
 const { page, totalPages, prevUrl, nextUrl } = Astro.props;
-const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+function getWindowedPages(
+  current: number,
+  total: number,
+): Array<number | "ellipsis"> {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages = new Set<number>([1, total, current]);
+  if (current - 1 >= 1) pages.add(current - 1);
+  if (current + 1 <= total) pages.add(current + 1);
+  const sorted = [...pages].sort((a, b) => a - b);
+  const result: Array<number | "ellipsis"> = [];
+  for (let i = 0; i < sorted.length; i++) {
+    if (i > 0 && sorted[i] - sorted[i - 1] > 1) {
+      result.push("ellipsis");
+    }
+    result.push(sorted[i]);
+  }
+  return result;
+}
+
+const pageItems = getWindowedPages(page, totalPages);
 ---
 
 {totalPages > 1 && (
@@ -26,33 +48,40 @@ const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
         <a
           href={prevUrl}
           rel="prev"
-          class="zed-border-strong text-foreground hover:border-primary/45 hover:text-primary inline-flex min-h-9 items-center rounded-[4px] border px-3 transition-colors sm:min-h-8 sm:px-2.5"
+          class="touch-target-coarse zed-border-strong text-foreground hover:border-primary/45 hover:text-primary inline-flex min-h-11 items-center rounded-[4px] border px-3 transition-colors sm:min-h-8 sm:px-2.5"
         >
           上一页
         </a>
       ) : (
         <span
           aria-disabled="true"
-          class="zed-border inline-flex min-h-9 items-center rounded-[4px] border px-3 opacity-45 sm:min-h-8 sm:px-2.5"
+          class="zed-border inline-flex min-h-11 items-center rounded-[4px] border px-3 opacity-45 sm:min-h-8 sm:px-2.5"
         >
           上一页
         </span>
       )}
 
-      {pageNumbers.map((num) =>
-        num === page ? (
+      {pageItems.map((item) =>
+        item === "ellipsis" ? (
+          <span
+            aria-hidden="true"
+            class="inline-flex min-h-8 min-w-6 items-center justify-center px-1 opacity-60"
+          >
+            …
+          </span>
+        ) : item === page ? (
           <span
             aria-current="page"
-            class="border-primary/40 bg-primary/10 text-primary inline-flex min-h-9 min-w-9 items-center justify-center rounded-[4px] border px-2 font-medium sm:min-h-8 sm:min-w-8"
+            class="border-[color-mix(in_oklab,var(--brand-accent)_55%,var(--hairline-strong))] bg-primary/10 text-primary inline-flex min-h-11 min-w-11 items-center justify-center rounded-[4px] border px-2 font-medium sm:min-h-8 sm:min-w-8"
           >
-            {num}
+            {item}
           </span>
         ) : (
           <a
-            href={getPageUrl(num)}
-            class="zed-border-strong text-body hover:border-primary/45 hover:text-primary inline-flex min-h-9 min-w-9 items-center justify-center rounded-[4px] border px-2 transition-colors sm:min-h-8 sm:min-w-8"
+            href={getPageUrl(item)}
+            class="touch-target-coarse zed-border-strong text-body hover:border-primary/45 hover:text-primary inline-flex min-h-11 min-w-11 items-center justify-center rounded-[4px] border px-2 transition-colors sm:min-h-8 sm:min-w-8"
           >
-            {num}
+            {item}
           </a>
         ),
       )}
@@ -61,14 +90,14 @@ const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
         <a
           href={nextUrl}
           rel="next"
-          class="zed-border-strong text-foreground hover:border-primary/45 hover:text-primary inline-flex min-h-9 items-center rounded-[4px] border px-3 transition-colors sm:min-h-8 sm:px-2.5"
+          class="touch-target-coarse zed-border-strong text-foreground hover:border-primary/45 hover:text-primary inline-flex min-h-11 items-center rounded-[4px] border px-3 transition-colors sm:min-h-8 sm:px-2.5"
         >
           下一页
         </a>
       ) : (
         <span
           aria-disabled="true"
-          class="zed-border inline-flex min-h-9 items-center rounded-[4px] border px-3 opacity-45 sm:min-h-8 sm:px-2.5"
+          class="zed-border inline-flex min-h-11 items-center rounded-[4px] border px-3 opacity-45 sm:min-h-8 sm:px-2.5"
         >
           下一页
         </span>

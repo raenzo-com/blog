@@ -1,6 +1,7 @@
 export const LOADING_CURSOR_CLASS = "loading-cursor";
 export const LOADING_PROBE_ATTR = "data-nav-loading-probe";
-export const DEFAULT_NAV_LOADING_TIMEOUT_MS = 12_000;
+export const DEFAULT_NAV_LOADING_TIMEOUT_MS = 2_500;
+export const DUPLICATE_CLICK_DEBOUNCE_MS = 400;
 
 export interface NavLinkLike {
   getAttribute(name: string): string | null;
@@ -23,6 +24,7 @@ export interface NavigationLoadingState {
 
 export interface NavigationLoadingOptions {
   timeoutMs?: number;
+  debounceMs?: number;
 }
 
 interface EarlyNavLoadingBootstrap {
@@ -68,6 +70,11 @@ export function normalizeInternalUrl(
     return null;
   }
 
+  // Non-HTML feed/sitemap/asset endpoints may download in-place without navigating
+  if (/\.(xml|txt|json|pdf|zip|png|svg|webp|woff2)$/i.test(parsed.pathname)) {
+    return null;
+  }
+
   return parsed.href;
 }
 
@@ -99,25 +106,45 @@ export function createNavigationLoadingState(
   options: NavigationLoadingOptions = {},
 ): NavigationLoadingState {
   const timeoutMs = options.timeoutMs ?? DEFAULT_NAV_LOADING_TIMEOUT_MS;
+  const debounceMs = options.debounceMs ?? DUPLICATE_CLICK_DEBOUNCE_MS;
   let pendingHref: string | null = null;
+  let blockedHref: string | null = null;
   let resetTimer: ReturnType<typeof setTimeout> | null = null;
+  let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
   const clear = () => {
     if (resetTimer !== null) {
       clearTimeout(resetTimer);
       resetTimer = null;
     }
+    if (debounceTimer !== null) {
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
     pendingHref = null;
+    blockedHref = null;
     onToggle(false);
   };
 
   const start = (targetHref: string): boolean => {
-    if (pendingHref === targetHref) {
+    if (blockedHref === targetHref) {
       return false;
     }
 
     pendingHref = targetHref;
+    blockedHref = targetHref;
     onToggle(true);
+
+    if (debounceTimer !== null) {
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
+    if (debounceMs > 0) {
+      debounceTimer = setTimeout(() => {
+        debounceTimer = null;
+        blockedHref = null;
+      }, debounceMs);
+    }
 
     if (resetTimer !== null) {
       clearTimeout(resetTimer);
@@ -128,6 +155,7 @@ export function createNavigationLoadingState(
       resetTimer = setTimeout(() => {
         resetTimer = null;
         pendingHref = null;
+        blockedHref = null;
         onToggle(false);
       }, timeoutMs);
     }
@@ -283,8 +311,15 @@ export function initNavigationLoading(
     state.clear();
   };
 
+  const onVisibilityChange = () => {
+    if (document.visibilityState === "hidden") {
+      state.clear();
+    }
+  };
+
   document.addEventListener("click", onClick);
   document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("pageshow", onPageShow);
   window.addEventListener("pagehide", onClear);
   document.addEventListener("astro:before-swap", onClear);
@@ -295,6 +330,7 @@ export function initNavigationLoading(
     state.clear();
     document.removeEventListener("click", onClick);
     document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
     window.removeEventListener("pageshow", onPageShow);
     window.removeEventListener("pagehide", onClear);
     document.removeEventListener("astro:before-swap", onClear);

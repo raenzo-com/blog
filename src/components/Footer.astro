@@ -2,7 +2,7 @@
 import { SITE } from "../lib/site";
 import BrandMark from "./BrandMark.astro";
 
-const year = 2026;
+const year = new Date().getFullYear();
 const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
 ---
 
@@ -23,7 +23,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
             Unit 0L // {SITE.motto}
           </p>
           <p class="text-body max-w-md text-sm leading-relaxed">
-            {SITE.description}
+            记录系统工程、中文网页排版与工具链演进的个人静态日志。
           </p>
           <p class="text-muted-foreground pt-1 font-mono text-[11px]">
             © {year} {SITE.author} ·{" "}
@@ -34,11 +34,11 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
 
         <div class="flex flex-col gap-2">
           <h2 class="zed-subheader">导航</h2>
-          <ul class="space-y-0 text-sm md:space-y-1.5">
+          <ul class="space-y-1 text-sm md:space-y-1.5">
             <li>
               <a
                 href="/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
               >
                 首页
               </a>
@@ -46,7 +46,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
             <li>
               <a
                 href="/archives/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
               >
                 归档
               </a>
@@ -54,7 +54,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
             <li>
               <a
                 href="/tags/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
               >
                 标签
               </a>
@@ -62,36 +62,38 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
             <li>
               <a
                 href="/about/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
               >
                 关于
-              </a>
-            </li>
-            <li>
-              <a
-                href="/search/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
-              >
-                搜索
-              </a>
-            </li>
-            <li>
-              <a
-                href="/rss.xml"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 inline-flex min-h-10 items-center underline underline-offset-3 md:min-h-0"
-              >
-                RSS 订阅
               </a>
             </li>
           </ul>
         </div>
 
         <div class="flex flex-col gap-2">
-          <h2 class="zed-subheader">排版与配色</h2>
-          <ul class="text-muted-foreground space-y-1.5 font-mono text-xs leading-relaxed">
+          <h2 class="zed-subheader">检索与技术栈</h2>
+          <ul class="space-y-1 text-sm md:space-y-1.5">
+            <li>
+              <a
+                href="/search/"
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
+              >
+                站内搜索
+              </a>
+            </li>
+            <li>
+              <a
+                href="/rss.xml"
+                data-no-wait-cursor
+                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
+              >
+                RSS 订阅
+              </a>
+            </li>
+          </ul>
+          <ul class="text-muted-foreground pt-1 space-y-1 font-mono text-xs leading-relaxed">
             <li>Catppuccin Latte / Mocha</li>
-            <li>Noto Serif SC · Maple Mono NF CN</li>
-            <li>LXGW WenKai GB · Heti</li>
+            <li>Noto Serif SC · Maple Mono · LXGW</li>
             <li>Astro 7 · Sätteri · Pele</li>
           </ul>
         </div>

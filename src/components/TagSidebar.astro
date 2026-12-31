@@ -17,10 +17,7 @@ if (
 ) {
   const activeTag = tags.find((t) => t.slug === activeTagSlug);
   if (activeTag) {
-    visibleTags = [
-      ...visibleTags.slice(0, Math.max(0, maxVisible - 1)),
-      activeTag,
-    ];
+    visibleTags = [...visibleTags, activeTag];
   }
 }
 const hasMoreTags = tags.length > visibleTags.length;
@@ -29,59 +26,96 @@ const hasMoreTags = tags.length > visibleTags.length;
 <aside
   id="tags"
   aria-label="按标签浏览"
-  class="zed-border border-b py-4 lg:sticky lg:top-[57px] lg:col-span-1 lg:self-start lg:border-b-0 lg:py-8"
+  class="zed-border border-b py-4 lg:sticky lg:top-[58px] lg:col-span-1 lg:self-start lg:border-b-0 lg:py-8"
 >
-  <div class="zed-subheader zed-border flex items-center justify-between border-b px-4 pb-2.5 lg:border-b-0 lg:px-5">
-    <span>标签 · Tags</span>
-    <span class="text-muted-foreground text-[11px] lg:hidden">左右滑动</span>
+  <div class="zed-subheader zed-border flex items-center justify-between gap-2 border-b px-4 pb-2.5 lg:border-b-0 lg:px-5">
+    <span>标签</span>
+    <div class="flex items-center gap-3">
+      <span
+        data-tag-scroll-hint
+        class="text-muted-foreground hidden text-[11px] lg:hidden"
+      >
+        左右滑动
+      </span>
+      {hasMoreTags && (
+        <a
+          href="/tags/"
+          class="text-primary hover:underline -my-2 inline-flex min-h-11 items-center px-1 text-[11px] whitespace-nowrap underline-offset-2 lg:my-0 lg:min-h-0 lg:px-0"
+        >
+          全部 ({tags.length}) →
+        </a>
+      )}
+    </div>
   </div>
 
-  <ul class="flex overflow-x-auto px-2 pt-2 text-sm lg:flex-col lg:px-0 lg:pt-1">
-    <li class="shrink-0 lg:w-full">
-      <a
-        href="/"
-        aria-current={activeTagSlug === "all" ? "page" : undefined}
-        class:list={[
-          "flex min-h-10 w-full items-center justify-between gap-2 border-b-2 px-3 py-2 text-left whitespace-nowrap transition-colors lg:min-h-0 lg:border-b-0 lg:border-l-2 lg:px-5 lg:py-2",
-          activeTagSlug === "all"
-            ? "border-primary bg-primary/8 text-primary font-medium"
-            : "text-body hover:bg-primary/8 hover:text-primary border-transparent",
-        ]}
-      >
-        <span>全部文章</span>
-        <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
-          {totalCount}
-        </span>
-      </a>
-    </li>
-    {visibleTags.map((tag) => (
+  <div class="relative">
+    <ul
+      data-tag-scroll-list
+      class="flex gap-1.5 overflow-x-auto px-2 pt-2 text-sm lg:flex-col lg:gap-0 lg:px-0 lg:pt-1"
+    >
       <li class="shrink-0 lg:w-full">
         <a
-          href={getTagUrl(tag.slug)}
-          aria-current={activeTagSlug === tag.slug ? "page" : undefined}
+          href="/"
+          aria-current={activeTagSlug === "all" ? "page" : undefined}
           class:list={[
-            "flex min-h-10 w-full items-center justify-between gap-2 border-b-2 px-3 py-2 text-left whitespace-nowrap transition-colors lg:min-h-0 lg:border-b-0 lg:border-l-2 lg:px-5 lg:py-2",
-            activeTagSlug === tag.slug
+            "flex min-h-11 w-full items-center justify-between gap-2 border-b-2 px-3 py-2 text-left whitespace-nowrap transition-colors lg:min-h-0 lg:border-b-0 lg:border-l-2 lg:px-5 lg:py-2",
+            activeTagSlug === "all"
               ? "border-primary bg-primary/8 text-primary font-medium"
               : "text-body hover:bg-primary/8 hover:text-primary border-transparent",
           ]}
         >
-          <span>{tag.label}</span>
+          <span>全部文章</span>
           <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
-            {tag.count}
+            {totalCount}
           </span>
         </a>
       </li>
-    ))}
-    {hasMoreTags && (
-      <li class="shrink-0 lg:mt-1 lg:w-full">
-        <a
-          href="/tags/"
-          class="text-muted-foreground hover:text-primary flex min-h-10 w-full items-center justify-between gap-2 px-3 py-2 font-mono text-xs whitespace-nowrap transition-colors lg:min-h-0 lg:px-5 lg:py-2"
-        >
-          <span>全部标签 ({tags.length}) →</span>
-        </a>
-      </li>
-    )}
-  </ul>
+      {visibleTags.map((tag) => (
+        <li class="shrink-0 lg:w-full">
+          <a
+            href={getTagUrl(tag.slug)}
+            aria-current={activeTagSlug === tag.slug ? "page" : undefined}
+            class:list={[
+              "flex min-h-11 w-full items-center justify-between gap-2 border-b-2 px-3 py-2 text-left whitespace-nowrap transition-colors lg:min-h-0 lg:border-b-0 lg:border-l-2 lg:px-5 lg:py-2",
+              activeTagSlug === tag.slug
+                ? "border-primary bg-primary/8 text-primary font-medium"
+                : "text-body hover:bg-primary/8 hover:text-primary border-transparent",
+            ]}
+          >
+            <span>{tag.label}</span>
+            <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
+              {tag.count}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <span
+      aria-hidden="true"
+      data-tag-scroll-fade
+      class="from-background pointer-events-none absolute top-0 right-0 bottom-0 hidden w-8 bg-gradient-to-l to-transparent lg:hidden"
+    ></span>
+  </div>
 </aside>
+
+<script is:inline>
+  (function () {
+    function syncTagOverflow() {
+      const list = document.querySelector("[data-tag-scroll-list]");
+      const hint = document.querySelector("[data-tag-scroll-hint]");
+      const fade = document.querySelector("[data-tag-scroll-fade]");
+      if (!list) return;
+      const overflows = list.scrollWidth > list.clientWidth + 4;
+      const atEnd = list.scrollLeft + list.clientWidth >= list.scrollWidth - 4;
+      if (hint) hint.classList.toggle("hidden", !overflows);
+      if (fade) fade.classList.toggle("hidden", !overflows || atEnd);
+    }
+    syncTagOverflow();
+    const list = document.querySelector("[data-tag-scroll-list]");
+    if (list && !list.dataset.scrollBound) {
+      list.dataset.scrollBound = "true";
+      list.addEventListener("scroll", syncTagOverflow, { passive: true });
+      window.addEventListener("resize", syncTagOverflow, { passive: true });
+    }
+  })();
+</script>

@@ -53,11 +53,15 @@ const updatedDateStr = post.data.updatedDate
       >
         <a
           href="/"
-          class="hover:text-primary -my-1.5 inline-flex min-h-9 items-center gap-1 py-1.5 transition-colors"
+          class="hover:text-primary -my-1.5 inline-flex min-h-11 items-center gap-1 py-1.5 transition-colors sm:min-h-9"
         >
           <ArrowLeft className="size-3.5" strokeWidth={2} />
           <span>返回 {SITE.title}</span>
         </a>
+        <span aria-hidden="true" class="opacity-40">
+          /
+        </span>
+        <span>文章</span>
       </div>
 
       <h1
@@ -114,7 +118,7 @@ const updatedDateStr = post.data.updatedDate
           {post.data.tags.map((tag) => (
             <a
               href={getTagUrl(normalizeTagSlug(tag))}
-              class="zed-badge hover:border-primary/60 min-h-8 px-2.5 transition-colors sm:min-h-6 sm:px-2"
+              class="zed-badge hover:border-primary/60 min-h-11 px-3 transition-colors sm:min-h-6 sm:px-2"
             >
               {tag}
             </a>
@@ -166,7 +170,7 @@ const updatedDateStr = post.data.updatedDate
               <h2 class="text-foreground font-serif text-[1.125rem] font-semibold">
                 相关文章
               </h2>
-              <span class="zed-subheader">Related Posts</span>
+              <span class="zed-subheader">延伸阅读</span>
             </div>
             <div class="-mx-2.5 space-y-1">
               {relatedPosts.map((rel) => (
@@ -190,7 +194,7 @@ const updatedDateStr = post.data.updatedDate
               >
                 <span class="zed-subheader inline-flex items-center gap-1">
                   <ArrowLeft className="size-3" strokeWidth={2} />
-                  <span>上一篇 · Older</span>
+                  <span>较早一篇</span>
                 </span>
                 <span class="text-foreground group-hover:text-primary line-clamp-2 font-serif text-[0.9375rem] font-medium transition-colors">
                   {prevPost.data.title}
@@ -206,7 +210,7 @@ const updatedDateStr = post.data.updatedDate
                 class="zed-card group flex flex-col items-end gap-1.5 p-3.5 text-right no-underline"
               >
                 <span class="zed-subheader inline-flex items-center gap-1">
-                  <span>下一篇 · Newer</span>
+                  <span>较新一篇</span>
                   <ArrowRight className="size-3" strokeWidth={2} />
                 </span>
                 <span class="text-foreground group-hover:text-primary line-clamp-2 font-serif text-[0.9375rem] font-medium transition-colors">
@@ -225,120 +229,9 @@ const updatedDateStr = post.data.updatedDate
 
 <!-- Article-only enhancements: Heti autoSpacing, heading anchors, code/Mermaid copy, TOC spy, default-on wide Mermaid zoom -->
 <script>
-  import { Heti } from "tailwindcss-heti/addon";
-  import { initHeadingCopyLinks } from "../lib/heading-links";
-  import { attachMermaidZoom } from "../lib/mermaid-zoom";
-  import { initArticleToc, type TocController } from "../lib/toc-controller";
+  import { enhanceArticleProse } from "../lib/article-enhancements";
 
-  function enhanceArticlePage() {
-    const article = document.getElementById("article-body");
-    if (!article) return;
-
-    const announce = (msg: string) => {
-      const live = document.getElementById("article-live-region");
-      if (live) {
-        live.textContent = "";
-        requestAnimationFrame(() => {
-          live.textContent = msg;
-        });
-      }
-    };
-
-    const wireCopyButton = (
-      btn: HTMLButtonElement,
-      getText: () => string,
-      successMsg: string,
-    ) => {
-      if (btn.dataset.copyWired === "true") return;
-      btn.dataset.copyWired = "true";
-      btn.addEventListener("click", async () => {
-        const text = getText();
-        try {
-          await navigator.clipboard.writeText(text);
-          btn.textContent = "已复制";
-          announce(successMsg);
-          setTimeout(() => {
-            btn.textContent = "复制";
-          }, 1600);
-        } catch {
-          btn.textContent = "复制失败";
-          announce("复制失败，请手动选择复制");
-        }
-      });
-    };
-
-    // 1. Guarded Heti autoSpacing (CJK-Latin gap + punctuation compression), article-only
-    if (article.dataset.hetiSpaced !== "true") {
-      article.dataset.hetiSpaced = "true";
-      const heti = new Heti("#article-body");
-      heti.spacingElement(article);
-    }
-
-    // 2. Zed-style click-to-copy heading links on h2 / h3 / h4 + footnote localization
-    initHeadingCopyLinks(article, { announce });
-
-    // 3. Wrap Shiki pre.astro-code blocks in Zed blueprint frame + copy button
-    article
-      .querySelectorAll<HTMLPreElement>("pre.astro-code")
-      .forEach((pre) => {
-        if (pre.parentElement?.classList.contains("code-block-shell")) return;
-        const lang = pre.getAttribute("data-language") || "text";
-        const shell = document.createElement("div");
-        shell.className = "code-block-shell not-heti";
-
-        const header = document.createElement("div");
-        header.className = "code-block-header";
-
-        const label = document.createElement("span");
-        label.textContent = lang;
-
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "code-copy-btn";
-        copyBtn.textContent = "复制";
-        wireCopyButton(
-          copyBtn,
-          () => pre.textContent ?? "",
-          "代码已复制到剪贴板",
-        );
-
-        header.append(label, copyBtn);
-        pre.parentNode?.insertBefore(shell, pre);
-        shell.append(header, pre);
-      });
-
-    // 4. Unified responsive TOC controller (sticky top progress ring + desktop sliding rail)
-    const win = window as Window & {
-      __raen0lTocController?: TocController;
-    };
-    if (win.__raen0lTocController) {
-      win.__raen0lTocController.destroy();
-      win.__raen0lTocController = undefined;
-    }
-    win.__raen0lTocController = initArticleToc(article);
-
-    // 5. Wire Mermaid copy buttons & default-on readable zoom for wide diagrams
-    article
-      .querySelectorAll<HTMLElement>("figure.mermaid-figure")
-      .forEach((figure) => {
-        const copyBtn = figure.querySelector<HTMLButtonElement>(
-          "[data-mermaid-copy-btn]",
-        );
-        if (copyBtn) {
-          wireCopyButton(
-            copyBtn,
-            () => copyBtn.dataset.mermaidSource ?? "",
-            "Mermaid 源码已复制到剪贴板",
-          );
-        }
-
-        if (figure.dataset.zoomWired !== "true") {
-          figure.dataset.zoomWired = "true";
-          attachMermaidZoom(figure);
-        }
-      });
-  }
-
-  enhanceArticlePage();
-  document.addEventListener("astro:page-load", enhanceArticlePage);
+  const run = () => enhanceArticleProse({ enableToc: true });
+  run();
+  document.addEventListener("astro:page-load", run);
 </script>

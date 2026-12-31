@@ -82,6 +82,9 @@ test.describe("routes and feeds", () => {
     const notFound = await page.goto("/this-page-does-not-exist/");
     expect(notFound?.status()).toBe(404);
     await expect(page.locator("h1")).toContainText("页面未找到");
+    await expect(
+      page.locator("main button[data-search-trigger]"),
+    ).toBeVisible();
   });
 });
 
@@ -206,11 +209,16 @@ test.describe("Pagefind search modal and /search/ page", () => {
     const options = page.locator('#inline-search-results [role="option"]');
     await expect(options.first()).toBeVisible({ timeout: 10_000 });
     expect(await options.count()).toBeGreaterThanOrEqual(1);
+
+    // Rapid query change + immediate Enter must settle on the new query rather than stale previous result
+    await input.fill("Mermaid");
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/posts/hello-raen-0l/");
   });
 });
 
 test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
-  test("renders inline Pele SVGs, copy buttons without source details, default-on readable zoom for wide diagrams, and theme CSS vars swap without SVG re-render", async ({
+  test("renders inline Pele SVGs, copy buttons and collapsible source details, default-on readable zoom for wide diagrams, and theme CSS vars swap without SVG re-render", async ({
     page,
     context,
   }) => {
@@ -227,8 +235,11 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     const narrowFigure = figures.nth(0);
     const wideFigure = figures.nth(1);
 
-    // Neither diagram exposes collapsible source viewer; both have copy buttons like code blocks
-    await expect(page.locator("details.mermaid-source")).toHaveCount(0);
+    // Both diagrams expose collapsible source details alongside copy buttons
+    await expect(page.locator("details.mermaid-source")).toHaveCount(2);
+    await expect(
+      narrowFigure.locator("details.mermaid-source pre.mermaid-source-pre"),
+    ).toContainText("flowchart TD");
 
     await expect(narrowFigure.locator("svg.pele")).toBeVisible();
     await expect(narrowFigure.locator("[data-mermaid-copy-btn]")).toBeVisible();
@@ -250,23 +261,14 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     expect(copiedMermaid).toContain("flowchart TD");
     expect(copiedMermaid).toContain("读取 localStorage.theme");
 
-    // Wide horizontal diagram has zoom active by default at crisp 100% readable scale
+    // Wide horizontal diagram opens in fit-to-width overview and zooms crisply to 100% on demand
     await expect(wideFigure.locator("svg.pele")).toBeVisible();
     await expect(wideFigure.locator("[data-mermaid-copy-btn]")).toBeVisible();
     const wideStage = wideFigure.locator("[data-mermaid-stage]");
     await expect(wideStage).toHaveAttribute("data-zoom-active", "true");
-    await expect(wideStage).toHaveAttribute("data-zoom-scale", "100");
     await expect(
       wideFigure.locator("[data-mermaid-zoom-controls]"),
     ).toBeVisible();
-    await expect(wideFigure.locator("[data-mermaid-zoom-reset]")).toHaveText(
-      "100%",
-    );
-    const stageBox = await wideStage.boundingBox();
-    expect(stageBox?.height ?? 0).toBeGreaterThanOrEqual(210);
-
-    // Zoom controls work: fit overview -> reset back to 100% -> zoom in
-    await wideFigure.locator("[data-mermaid-zoom-fit]").click();
     await expect(wideFigure.locator("[data-mermaid-zoom-fit]")).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -274,14 +276,26 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     const fitScale = Number(await wideStage.getAttribute("data-zoom-scale"));
     expect(fitScale).toBeLessThan(60);
 
+    // Clicking % button or Fit toggle zooms to readable 100% scale
     await wideFigure.locator("[data-mermaid-zoom-reset]").click();
     await expect(wideStage).toHaveAttribute("data-zoom-scale", "100");
+    await expect(wideFigure.locator("[data-mermaid-zoom-reset]")).toHaveText(
+      "100%",
+    );
+    const stageBox = await wideStage.boundingBox();
+    expect(stageBox?.height ?? 0).toBeGreaterThanOrEqual(210);
 
     await wideFigure.locator("[data-mermaid-zoom-in]").click();
     const zoomedInScale = Number(
       await wideStage.getAttribute("data-zoom-scale"),
     );
     expect(zoomedInScale).toBeGreaterThan(100);
+
+    await wideFigure.locator("[data-mermaid-zoom-fit]").click();
+    await expect(wideFigure.locator("[data-mermaid-zoom-fit]")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
 
     // Theme switch updates --pele-accent without replacing SVG node
     await page.evaluate(() => {
@@ -346,10 +360,12 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
       0,
     );
 
-    // Code block wrapped with copy button
-    await expect(page.locator(".code-block-shell .code-copy-btn")).toHaveCount(
-      1,
-    );
+    // Code block wrapped with copy button and ignored by Pagefind
+    await expect(
+      page.locator(
+        '.code-block-shell[data-pagefind-ignore="all"] .code-copy-btn',
+      ),
+    ).toHaveCount(1);
 
     // Heti autoSpacing applied to article prose and 0 mutations inside code/Mermaid
     const hetiCounts = await page.evaluate(() => ({
@@ -368,20 +384,19 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     await expect(page.locator('section[aria-label="相关文章"]')).toBeVisible();
     await expect(page.locator('nav[aria-label="上下篇导航"]')).toBeVisible();
 
-    // Zed-style heading click-to-copy link: clicking heading text copies full #slug URL & shows check state
+    // Zed-style heading click-to-copy button: keeps heading semantics clean, copies full #slug URL without scroll jump
     const firstH2 = page.locator("#article-body h2[id]").first();
     const firstH2Id = (await firstH2.getAttribute("id")) ?? "";
-    const firstH2Link = firstH2.locator("a.heading-anchor");
-    await expect(firstH2Link).toBeVisible();
-    await expect(firstH2Link.locator(".heading-anchor-text")).toHaveText(
-      /为什么采用静态优先的架构/,
-    );
-    // Footnote label must not be wrapped with a copy-link anchor
-    await expect(page.locator("#footnote-label a.heading-anchor")).toHaveCount(
+    const firstH2CopyBtn = firstH2.locator("button.heading-anchor");
+    await expect(firstH2).toContainText(/为什么采用静态优先的架构/);
+    await expect(firstH2.locator("a.heading-anchor")).toHaveCount(0);
+    await expect(firstH2CopyBtn).toBeAttached();
+    // Footnote label must not get a copy-link button
+    await expect(page.locator("#footnote-label .heading-anchor")).toHaveCount(
       0,
     );
 
-    // Hovering a heading must not change its height or shift following prose (overrides Heti a:hover)
+    // Hovering a heading must not change its height or shift following prose
     await firstH2.scrollIntoViewIfNeeded();
     const beforeHoverMetrics = await firstH2.evaluate((el) => {
       const next = el.nextElementSibling;
@@ -391,7 +406,8 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
         nextOffset: next ? next.getBoundingClientRect().top - rect.top : null,
       };
     });
-    await firstH2Link.hover();
+    await firstH2.hover();
+    await expect(firstH2CopyBtn).toBeVisible();
     const afterHoverMetrics = await firstH2.evaluate((el) => {
       const next = el.nextElementSibling;
       const rect = el.getBoundingClientRect();
@@ -403,8 +419,8 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     expect(afterHoverMetrics.height).toBe(beforeHoverMetrics.height);
     expect(afterHoverMetrics.nextOffset).toBe(beforeHoverMetrics.nextOffset);
 
-    await firstH2Link.click();
-    await expect(firstH2Link).toHaveAttribute("data-copied", "true");
+    await firstH2CopyBtn.click();
+    await expect(firstH2CopyBtn).toHaveAttribute("data-copied", "true");
     await expect
       .poll(() =>
         page.evaluate(() => decodeURIComponent(window.location.hash.slice(1))),
@@ -421,9 +437,10 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     // Also works on h3 headings
     const firstH3 = page.locator("#article-body h3[id]").first();
     const firstH3Id = (await firstH3.getAttribute("id")) ?? "";
-    const firstH3Link = firstH3.locator("a.heading-anchor");
-    await firstH3Link.click();
-    await expect(firstH3Link).toHaveAttribute("data-copied", "true");
+    const firstH3CopyBtn = firstH3.locator("button.heading-anchor");
+    await firstH3.hover();
+    await firstH3CopyBtn.click();
+    await expect(firstH3CopyBtn).toHaveAttribute("data-copied", "true");
     const copiedH3Url = await page.evaluate(() =>
       navigator.clipboard.readText(),
     );
@@ -431,13 +448,14 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
       firstH3Id,
     );
 
-    // Static prose pages (/about/) also wire click-to-copy heading links
+    // Static prose pages (/about/) also wire click-to-copy heading buttons
     await page.goto("/about/");
     const aboutH2 = page.locator("#article-body h2[id]").first();
     const aboutH2Id = (await aboutH2.getAttribute("id")) ?? "";
-    const aboutH2Link = aboutH2.locator("a.heading-anchor");
-    await aboutH2Link.click();
-    await expect(aboutH2Link).toHaveAttribute("data-copied", "true");
+    const aboutH2CopyBtn = aboutH2.locator("button.heading-anchor");
+    await aboutH2.hover();
+    await aboutH2CopyBtn.click();
+    await expect(aboutH2CopyBtn).toHaveAttribute("data-copied", "true");
     const copiedAboutUrl = await page.evaluate(() =>
       navigator.clipboard.readText(),
     );
@@ -445,6 +463,43 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     expect(decodeURIComponent(new URL(copiedAboutUrl).hash.slice(1))).toBe(
       aboutH2Id,
     );
+
+    // Markdown syntax post: figcaption spans full figure width and task checkboxes are labeled
+    await page.goto("/posts/markdown-syntax-test/");
+    const captionWidthCheck = await page.evaluate(() => {
+      const fig = document.querySelector(
+        "#article-body figure:not(.mermaid-figure)",
+      );
+      const cap = fig?.querySelector("figcaption");
+      if (!fig || !cap) return null;
+      return {
+        figWidth: fig.clientWidth,
+        capWidth: cap.getBoundingClientRect().width,
+        capDisplay: getComputedStyle(cap).display,
+      };
+    });
+    expect(captionWidthCheck?.capDisplay).toBe("block");
+    expect(captionWidthCheck?.capWidth ?? 0).toBeCloseTo(
+      captionWidthCheck?.figWidth ?? -1,
+      0,
+    );
+
+    const checkboxes = page.locator('#article-body input[type="checkbox"]');
+    expect(await checkboxes.count()).toBeGreaterThan(0);
+    for (const cb of await checkboxes.all()) {
+      const label = await cb.getAttribute("aria-label");
+      expect(label?.trim().length ?? 0).toBeGreaterThan(0);
+    }
+    expect(
+      await page.evaluate(
+        () =>
+          getComputedStyle(document.querySelector("li.task-list-item")!)
+            .listStyleType,
+      ),
+    ).toBe("none");
+    await expect(
+      page.locator("#article-body .table-scroll-wrap table"),
+    ).toHaveCount(1);
   });
 });
 
@@ -477,12 +532,40 @@ test.describe("responsive layout and mobile navigation", () => {
     await expect(menuBtn).toBeVisible();
     await expect(drawer).toBeHidden();
 
+    // Vertical narrow Mermaid flowchart on mobile stays fluid and never traps vertical scrolling
+    const narrowStage = page
+      .locator(
+        'figure.mermaid-figure[data-wide-diagram="false"] [data-mermaid-stage]',
+      )
+      .first();
+    await expect(narrowStage).not.toHaveAttribute("data-zoom-active", "true");
+    expect(
+      await narrowStage.evaluate((el) => getComputedStyle(el).touchAction),
+    ).not.toBe("none");
+
     await menuBtn.click();
     await expect(drawer).toBeVisible();
     await expect(menuBtn).toHaveAttribute("aria-expanded", "true");
 
     await menuBtn.click();
     await expect(drawer).toBeHidden();
+
+    // Opening search modal closes an open mobile nav drawer
+    await menuBtn.click();
+    await expect(drawer).toBeVisible();
+    await page.locator("[data-search-trigger]").first().click();
+    await expect(page.locator("#site-search-dialog")).toBeVisible();
+    await expect(drawer).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#site-search-dialog")).toBeHidden();
+
+    // Resizing past desktop breakpoint closes an open mobile nav drawer cleanly
+    await menuBtn.click();
+    await expect(drawer).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 812 });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(drawer).toBeHidden();
+    await expect(menuBtn).toHaveAttribute("aria-expanded", "false");
 
     // Sticky top TOC visible at 375px, desktop rail hidden
     const topShell = page.locator("[data-toc-top-shell]");
@@ -506,6 +589,17 @@ test.describe("responsive layout and mobile navigation", () => {
       )
       .toBeGreaterThan(0);
     await expect(topLabel).not.toHaveText("目录");
+
+    // Opening mobile drawer mid-article overlays cleanly without jumping scrollY
+    const beforeDrawerScrollY = await page.evaluate(() => window.scrollY);
+    await menuBtn.click();
+    await expect(drawer).toBeVisible();
+    const afterDrawerScrollY = await page.evaluate(() => window.scrollY);
+    expect(
+      Math.abs(afterDrawerScrollY - beforeDrawerScrollY),
+    ).toBeLessThanOrEqual(1);
+    await menuBtn.click();
+    await expect(drawer).toBeHidden();
 
     const stickyMetrics = await page.evaluate(() => {
       const header = document.querySelector("body > header > .zed-shell-grid");
@@ -621,11 +715,11 @@ test.describe("navigation loading cursor and duplicate-click guard", () => {
   }) => {
     await page.goto(ARTICLE_PATH);
 
-    // Same-page hash link should never activate loading cursor
-    const firstHeadingAnchor = page
-      .locator("a[data-heading-copy-link]")
+    // Same-page heading copy button should never activate loading cursor
+    const firstHeadingBtn = page
+      .locator("button[data-heading-copy-link]")
       .first();
-    await firstHeadingAnchor.click();
+    await firstHeadingBtn.click();
     expect(
       await page.evaluate(() =>
         document.documentElement.classList.contains("loading-cursor"),
