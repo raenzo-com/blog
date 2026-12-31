@@ -357,8 +357,10 @@ All canonical URLs use trailing slash. All routes use the Zed-style shell.
 - `www.raenzo.com` is canonical Custom Domain; apex `raenzo.com` gets a Cloudflare zone 301 Redirect Rule to `www.raenzo.com` (outside repo). Zone `raenzo.com` is in the same Cloudflare account with Cloudflare-managed DNS.
 - `workers_dev: false` disables the production workers.dev route; `preview_urls: true` explicitly enables PR Version URLs (`<version>-raenzo-blog.<subdomain>.workers.dev`).
 - `public/_headers`:
-  - `/_astro/*` and `/pagefind/*`: `Cache-Control: public, max-age=31536000, immutable`
-  - HTML routes: leave Cloudflare default `public, max-age=0, must-revalidate`
+  - `/*` (HTML routes & feeds): `Cache-Control: public, max-age=300, stale-while-revalidate=86400`
+  - `/avatar.png`, `/favicon.svg`, `/og.png`: `! Cache-Control` + `Cache-Control: public, max-age=86400, stale-while-revalidate=604800`
+  - `/_astro/*`, `/assets/fonts/*`, `/pagefind/fragment/*`, `/pagefind/index/*`: `! Cache-Control` + `Cache-Control: public, max-age=31536000, immutable`
+  - `/pagefind/pagefind-entry.json`, `/pagefind/pagefind.js`, `/pagefind/pagefind-worker.js`: `! Cache-Control` + `Cache-Control: public, max-age=300, must-revalidate`
   - baseline security headers: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` minimal.
   - No strict CSP in v1; when added later, Pagefind needs `'wasm-unsafe-eval'` and `worker-src 'self' blob:`. Keep `_headers` ordering/duplicate-header rules in mind.
 

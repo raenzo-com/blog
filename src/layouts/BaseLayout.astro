@@ -28,6 +28,22 @@ const canonicalUrl =
   !noindex && Astro.site ? new URL(currentPath, Astro.site).href : null;
 const ogImageUrl = new URL("/og.png", siteUrl).href;
 const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
+const speculationRulesJson = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [
+          { href_matches: "/*" },
+          { not: { href_matches: "/rss.xml" } },
+          { not: { href_matches: "/sitemap*.xml" } },
+          { not: { href_matches: "/robots.txt" } },
+          { not: { selector_matches: "[download], [data-no-prefetch]" } },
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+});
 ---
 
 <!doctype html>
@@ -320,6 +336,65 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
       import { initNavigationLoading } from "../lib/navigation-loading";
 
       initNavigationLoading();
+    </script>
+
+    <!-- Hover/pointerdown HTML prefetch: native Speculation Rules on Chromium + lightweight fallback elsewhere (0 external JS bundles) -->
+    <script is:inline type="speculationrules" set:html={speculationRulesJson} />
+    <script is:inline>
+      (function () {
+        if (
+          typeof HTMLScriptElement !== "undefined" &&
+          HTMLScriptElement.supports &&
+          HTMLScriptElement.supports("speculationrules")
+        ) {
+          return;
+        }
+        const conn = navigator.connection;
+        if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) {
+          return;
+        }
+        const prefetched = new Set();
+        function maybePrefetch(event) {
+          const target = event.target;
+          const anchor =
+            target && target.closest ? target.closest("a[href]") : null;
+          if (
+            !anchor ||
+            anchor.hasAttribute("download") ||
+            anchor.hasAttribute("data-no-prefetch")
+          ) {
+            return;
+          }
+          let url;
+          try {
+            url = new URL(anchor.getAttribute("href") || "", location.href);
+          } catch {
+            return;
+          }
+          if (
+            url.origin !== location.origin ||
+            (url.pathname === location.pathname &&
+              url.search === location.search) ||
+            /\.(xml|txt|json|pdf|zip|png|svg|webp|woff2)$/i.test(url.pathname)
+          ) {
+            return;
+          }
+          const href = url.origin + url.pathname + url.search;
+          if (prefetched.has(href)) return;
+          prefetched.add(href);
+          const link = document.createElement("link");
+          link.rel = "prefetch";
+          link.as = "document";
+          link.href = href;
+          document.head.appendChild(link);
+        }
+        document.addEventListener("pointerover", maybePrefetch, {
+          passive: true,
+        });
+        document.addEventListener("touchstart", maybePrefetch, {
+          passive: true,
+        });
+      })();
     </script>
   </body>
 </html>
