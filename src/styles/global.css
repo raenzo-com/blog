@@ -293,6 +293,17 @@
   }
 }
 
+/* Theme flips must land in one frame. Component color transitions (cards, controls, copy
+   buttons) would otherwise animate from the old palette while text/background tokens
+   have already flipped, flashing half-themed surfaces. applyTheme() adds this class,
+   flushes style, then removes it synchronously. */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 /* ============================================================================
    Zed.dev/blog Blueprint Shell Primitives
    ============================================================================ */

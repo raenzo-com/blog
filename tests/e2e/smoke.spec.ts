@@ -198,6 +198,51 @@ test.describe("Catppuccin theme state and persistence", () => {
     expect(consoleErrors).toEqual([]);
     await context.close();
   });
+
+  test("flips the palette in one frame without animating card, search, or copy-button transitions", async ({
+    page,
+  }) => {
+    await page.goto(ARTICLE_PATH);
+    await page.locator('[data-theme-option="mocha"]').click();
+    await expect(page.locator("html")).toHaveClass(/\bmocha\b/);
+
+    const result = await page.evaluate(() => {
+      const selectors = [
+        "[data-search-trigger]",
+        ".zed-card",
+        ".code-copy-btn",
+      ];
+      const targets = selectors.map((selector) =>
+        document.querySelector<HTMLElement>(selector),
+      );
+      const before = targets.map((el) =>
+        el ? getComputedStyle(el).backgroundColor : null,
+      );
+      localStorage.setItem("theme", "latte");
+      (
+        window as unknown as {
+          __applyRaen0lTheme: (doc: Document) => void;
+        }
+      ).__applyRaen0lTheme(document);
+      const after = targets.map((el) =>
+        el ? getComputedStyle(el).backgroundColor : null,
+      );
+      return {
+        found: targets.every((el) => el !== null),
+        changed: before.some((color, i) => color !== after[i]),
+        runningTransitions: document
+          .getAnimations()
+          .filter((animation) => "transitionProperty" in animation).length,
+        rootClass: document.documentElement.className,
+      };
+    });
+
+    expect(result.found).toBe(true);
+    expect(result.changed).toBe(true);
+    expect(result.runningTransitions).toBe(0);
+    expect(result.rootClass).toContain("latte");
+    expect(result.rootClass).not.toContain("theme-switching");
+  });
 });
 
 test.describe("Pagefind search modal and /search/ page", () => {

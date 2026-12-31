@@ -113,11 +113,20 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
           const root = doc.documentElement;
           const pref = getStoredPreference();
           const resolved = resolveFlavour(pref);
+          const isLiveDoc = doc === document;
 
+          // Suppress component color transitions so the palette swaps in one frame
+          // instead of animating cards/buttons/copy controls from the old theme.
+          if (isLiveDoc) root.classList.add("theme-switching");
           root.classList.remove("latte", "mocha");
           root.classList.add(resolved);
           root.dataset.theme = pref;
           root.dataset.flavour = resolved;
+          if (isLiveDoc) {
+            // Commit the new palette while transitions are off before restoring them.
+            void getComputedStyle(root).backgroundColor;
+            root.classList.remove("theme-switching");
+          }
 
           doc
             .querySelectorAll(
