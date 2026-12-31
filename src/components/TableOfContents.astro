@@ -12,11 +12,12 @@ const tocItems = headings.filter(
   (h) => (h.depth === 2 || h.depth === 3) && h.slug !== "footnote-label",
 );
 
-const RING_RADIUS = 7;
-const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
+// Both variants only earn their place once an Article Body has at least three headings;
+// shorter Posts get no TOC chrome at all.
+const showToc = tocItems.length >= 3;
 ---
 
-{tocItems.length > 0 && variant === "rail" && (
+{showToc && variant === "rail" && (
   <aside
     aria-label="本页目录"
     data-toc-rail
@@ -55,7 +56,7 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
   </aside>
 )}
 
-{tocItems.length > 0 && variant === "top" && (
+{showToc && variant === "top" && (
   <div
     data-toc-top-shell
     data-pagefind-ignore
@@ -86,54 +87,21 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
           ></span>
 
           <span class="relative z-10 mx-auto flex w-full max-w-[42em] items-center justify-between gap-3">
-            <span class="flex min-w-0 flex-1 items-center gap-2.5">
-              <svg
-                aria-hidden="true"
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                class="shrink-0 -rotate-90"
-              >
-                <circle
-                  cx="8"
-                  cy="8"
-                  r={RING_RADIUS}
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  class="text-[var(--hairline-strong)]"
-                />
-                <circle
-                  data-toc-progress-ring
-                  data-progress="0"
-                  cx="8"
-                  cy="8"
-                  r={RING_RADIUS}
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-dasharray={RING_CIRCUMFERENCE}
-                  stroke-dashoffset={RING_CIRCUMFERENCE}
-                  class="text-primary"
-                />
-              </svg>
-              <span
-                data-toc-current-label
-                data-default-text="目录"
-                class="text-primary min-w-0 truncate font-serif text-sm font-semibold"
-              >
-                目录
-              </span>
+            <span
+              data-toc-current-label
+              data-default-text="目录"
+              class="text-primary min-w-0 flex-1 truncate font-serif text-sm font-semibold"
+            >
+              目录
             </span>
 
             <span class="flex shrink-0 items-center gap-2">
+              {/* Section counter: hidden until the reader reaches a heading, then "第 n / N 节" */}
               <span
                 data-toc-progress-count
+                hidden
                 class="text-muted-foreground font-mono text-[11px] tabular-nums"
-              >
-                0 / {tocItems.length}
-              </span>
+              ></span>
               <ChevronDown
                 aria-hidden="true"
                 className="toc-top-chevron text-muted-foreground size-4 shrink-0"
@@ -243,7 +211,22 @@ const RING_CIRCUMFERENCE = (2 * Math.PI * RING_RADIUS).toFixed(4);
     transform: rotate(180deg);
   }
 
+  /* Past the Article Body the sticky bar parks itself: no "N / N" over related posts
+     or the footer. Visibility only, so its height stays in flow and nothing shifts. */
+  [data-toc-top-shell] {
+    transition:
+      opacity 150ms ease,
+      visibility 150ms ease;
+  }
+
+  [data-toc-top-shell][data-past-article="true"] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    [data-toc-top-shell],
     .toc-rail-indicator,
     .toc-top-panel,
     .toc-top-chevron {

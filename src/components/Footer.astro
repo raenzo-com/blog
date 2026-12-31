@@ -8,6 +8,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
 
 <footer
   data-pagefind-ignore
+  data-build={commitId}
   class="zed-border bg-background text-foreground relative w-full border-t"
 >
   <div class="zed-shell-grid relative">
@@ -23,7 +24,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
             Unit 0L // {SITE.tagline}
           </p>
           <p class="text-body max-w-md text-sm leading-relaxed">
-            {SITE.motto} 记录系统工程、中文网页排版与工具链演进的个人静态日志。
+            记录系统工程、中文网页排版与工具链演进的个人静态日志。
           </p>
           <div class="flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5 font-mono text-[11px] tracking-[0.03em]">
             <a
@@ -42,8 +43,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
           </div>
           <p class="text-muted-foreground pt-0.5 font-mono text-[11px]">
             © {year} {SITE.author} ({SITE.authorHandle} · {SITE.authorUnit}) ·{" "}
-            <span>raenzo.com</span> ·{" "}
-            <span title="Build commit">rev {commitId}</span>
+            <span>raenzo.com</span>
           </p>
         </div>
 
@@ -87,7 +87,7 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
           </div>
 
           <div class="flex flex-col gap-2">
-            <h2 class="zed-subheader">检索与技术栈</h2>
+            <h2 class="zed-subheader">检索</h2>
             <ul class="space-y-1 text-sm md:space-y-1.5">
               <li>
                 <a
@@ -107,15 +107,6 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
                   RSS 订阅
                 </a>
               </li>
-            </ul>
-            <ul class="text-muted-foreground pt-1 space-y-1 font-mono text-xs leading-relaxed">
-              <li>Catppuccin Latte / Mocha</li>
-              <li class="flex flex-wrap gap-x-2 gap-y-0.5">
-                <span class="whitespace-nowrap">Noto Serif SC</span>
-                <span class="whitespace-nowrap">Maple Mono</span>
-                <span class="whitespace-nowrap">LXGW</span>
-              </li>
-              <li>Astro 7 · Sätteri · Pele</li>
             </ul>
           </div>
         </div>

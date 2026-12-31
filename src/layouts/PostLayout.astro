@@ -206,10 +206,13 @@ const updatedDateStr = post.data.updatedDate
             data-pagefind-ignore
             class="zed-border mt-10 grid grid-cols-1 gap-3 border-t pt-8 sm:grid-cols-2"
           >
-            {prevPost ? (
+            {prevPost && (
               <a
                 href={getPostUrl(prevPost)}
-                class="zed-card group flex flex-col gap-1.5 p-3.5 no-underline"
+                class:list={[
+                  "zed-card group flex flex-col gap-1.5 p-3.5 no-underline",
+                  !nextPost && "sm:col-span-2",
+                ]}
               >
                 <span class="zed-subheader inline-flex items-center gap-1">
                   <ArrowLeft className="size-3" strokeWidth={2} />
@@ -219,14 +222,15 @@ const updatedDateStr = post.data.updatedDate
                   {prevPost.data.title}
                 </span>
               </a>
-            ) : (
-              <div class="hidden sm:block" />
             )}
 
-            {nextPost ? (
+            {nextPost && (
               <a
                 href={getPostUrl(nextPost)}
-                class="zed-card group flex flex-col items-end gap-1.5 p-3.5 text-right no-underline"
+                class:list={[
+                  "zed-card group flex flex-col gap-1.5 p-3.5 no-underline",
+                  prevPost ? "items-end text-right" : "sm:col-span-2",
+                ]}
               >
                 <span class="zed-subheader inline-flex items-center gap-1">
                   <span>较新一篇</span>
@@ -236,8 +240,6 @@ const updatedDateStr = post.data.updatedDate
                   {nextPost.data.title}
                 </span>
               </a>
-            ) : (
-              <div class="hidden sm:block" />
             )}
           </nav>
         )}
