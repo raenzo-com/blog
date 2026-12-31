@@ -38,7 +38,7 @@ const showToc = tocItems.length >= 3;
         data-toc-rail-indicator
         class="toc-rail-indicator bg-primary pointer-events-none absolute top-0 left-0.5 w-0.5 rounded-full opacity-0"
       ></span>
-      <ul class="zed-border ml-0.5 space-y-1 border-l-2 pl-3.5 font-serif">
+      <ul class="zed-border ml-0.5 space-y-1 border-l-2 pl-3.5">
         {tocItems.map((heading) => (
           <li class={heading.depth === 3 ? "pl-3" : ""}>
             <a
@@ -90,7 +90,7 @@ const showToc = tocItems.length >= 3;
             <span
               data-toc-current-label
               data-default-text="目录"
-              class="text-primary min-w-0 flex-1 truncate font-serif text-sm font-semibold"
+              class="text-primary min-w-0 flex-1 truncate font-sans text-sm font-semibold"
             >
               目录
             </span>
@@ -124,7 +124,7 @@ const showToc = tocItems.length >= 3;
             class="from-background pointer-events-none sticky inset-x-0 top-0 z-10 -mb-6 h-6 bg-gradient-to-b to-transparent"
           ></div>
           <div class="px-4 py-2.5 lg:px-12">
-            <ul class="zed-border mx-auto w-full max-w-[42em] space-y-1 border-l pl-3.5 font-serif">
+            <ul class="zed-border mx-auto w-full max-w-[42em] space-y-1 border-l pl-3.5">
               {tocItems.map((heading) => (
                 <li class={heading.depth === 3 ? "pl-3.5" : ""}>
                   <a
