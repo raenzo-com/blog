@@ -103,9 +103,7 @@ const updatedDateStr = post.data.updatedDate
 
         <span class="inline-flex items-center gap-1.5">
           <Clock className="text-primary/80 size-3.5" strokeWidth={1.8} />
-          <span>
-            约 {stats.minutes} 分钟阅读（{stats.totalUnits} 字/词）
-          </span>
+          <span>约 {stats.minutes} 分钟</span>
         </span>
       </div>
 
@@ -116,7 +114,7 @@ const updatedDateStr = post.data.updatedDate
               href={getTagUrl(normalizeTagSlug(tag))}
               class="zed-badge hover:border-primary/60 transition-colors"
             >
-              {tag}
+              #{tag}
             </a>
           ))}
           <span hidden data-pagefind-meta="tags">
@@ -162,12 +160,9 @@ const updatedDateStr = post.data.updatedDate
             data-pagefind-ignore
             class="zed-border mt-14 border-t pt-8"
           >
-            <div class="mb-4 flex items-center justify-between">
-              <h2 class="text-foreground font-serif text-[1.125rem] font-semibold">
-                相关文章
-              </h2>
-              <span class="zed-subheader">延伸阅读</span>
-            </div>
+            <h2 class="text-foreground mb-4 font-serif text-[1.125rem] font-semibold">
+              相关文章
+            </h2>
             <div class="-mx-2.5 space-y-1">
               {relatedPosts.map((rel) => (
                 <PostRow post={rel} />

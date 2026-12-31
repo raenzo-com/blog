@@ -174,7 +174,7 @@ function isActive(href: string): boolean {
     hidden
     class="zed-border bg-background absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-58px)] overflow-y-auto border-b px-4 py-3 shadow-[var(--sh-alt)] lg:hidden"
   >
-    <nav aria-label="移动端导航" class="flex flex-col gap-1">
+    <nav aria-label="导航菜单" class="flex flex-col gap-1">
       {navItems.map((item) => (
         <a
           href={item.href}
@@ -194,11 +194,7 @@ function isActive(href: string): boolean {
     <!-- Labeled mobile theme selector inside drawer for explicit clarity -->
     <div class="zed-border mt-3 border-t pt-3 sm:hidden">
       <p class="zed-subheader mb-2 px-1">外观主题</p>
-      <div
-        role="group"
-        aria-label="移动端主题切换"
-        class="grid grid-cols-3 gap-1.5"
-      >
+      <div role="group" aria-label="主题切换" class="grid grid-cols-3 gap-1.5">
         <button
           type="button"
           data-mobile-theme-option="system"

@@ -15,6 +15,25 @@ draft: false
 - **引用与图注**：采用 `LXGW WenKai GB` 楷体风格，与正文形成柔和区分。
 - **代码**：使用 `Maple Mono Normal NF CN`，保持 1:2 中英文等宽对齐。
 
-## 栏宽、对齐与混排间距
+## 栏宽与对齐
 
-文章正文固定在 `42em`（约 `672px`）栏宽，在桌面端采用两端对齐并在窄屏手机自动回退为左对齐，避免单词间出现过大空洞。同时通过 `tailwindcss-heti` 在文章容器内运行 `autoSpacing()`，自动跳过代码块与 Mermaid 图表。
+文章正文固定在 `42em`（约 `672px`）栏宽，在桌面端采用两端对齐，在 `480px` 及以下的窄屏手机自动回退为左对齐，避免单词间出现过大空洞。
+
+## 标点挤压
+
+相邻全角标点之间的空隙——比如「这样」。又比如「这样」（「那样」）——不靠浏览器。`tailwindcss-heti` 的 addon 在文章容器上运行一次，把相邻的标点对包进 `<heti-adjacent>`，再用负 margin 把后一个标点拉回来：停顿符号（句号、逗号等）与括号、引号相邻，或括号、引号彼此相邻，收半宽（`-.5em`）；间隔号贴着括号、引号，或句号贴着弯引号，收四分之一（`-.25em`）。包内声明 `text-spacing-trim: space-all`，把 Chromium 123 起自带的那份标点挤压在包内关掉，避免浏览器和脚本各挤一次；Firefox 与 Safari 尚未实现这个属性，拿到的却是同样的结果。
+
+## 中西文间距
+
+同一次调用也负责中西文间距：中文与西文、数字直接相邻时，边界被包进 `<heti-spacing>`，两侧各加四分之一个字宽（`.25em`），作者不需要手动敲空格。初始化只有两行：
+
+```ts
+import { Heti } from "tailwindcss-heti/addon";
+
+const heti = new Heti("#article-body");
+heti.spacingElement(article);
+```
+
+`pre`、`code`、`sup`、`sub` 以及带 `.not-heti` 或 `.heti-skip` 类的节点会被跳过，代码块与 Mermaid 图表因此不受影响。
+
+这几条约定本身都写在样式表和那段脚本里，代码说明怎么做；这里记下的，是为什么只保留这几条。
