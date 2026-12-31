@@ -169,12 +169,12 @@ function isActive(href: string): boolean {
     data-mobile-nav-scrim
     hidden
     aria-hidden="true"
-    class="fixed inset-x-0 top-[var(--site-header-height,58px)] bottom-0 z-40 bg-black/25 lg:hidden"
+    class="fixed inset-x-0 top-[var(--site-header-height,58px)] bottom-0 z-40 bg-[var(--scrim-bg)] lg:hidden"
   ></div>
   <div
     id="mobile-nav-drawer"
     hidden
-    class="zed-border bg-background absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-var(--site-header-height,58px))] overflow-y-auto border-b px-4 py-3 shadow-[var(--sh-alt)] lg:hidden"
+    class="zed-border bg-card absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-var(--site-header-height,58px))] overflow-y-auto border-b px-4 py-3 shadow-[var(--sh-alt)] lg:hidden"
   >
     <nav aria-label="导航菜单" class="flex flex-col gap-1">
       {navItems.map((item) => (
@@ -235,7 +235,7 @@ function isActive(href: string): boolean {
   aria-label="站内搜索"
   data-pagefind-ignore
   data-dev={import.meta.env.DEV ? "true" : "false"}
-  class="zed-border-strong bg-background text-foreground zed-shadow-alt fixed inset-x-0 top-0 mx-auto mt-4 mb-auto w-[min(92vw,600px)] rounded-[4px] border p-0 backdrop:bg-black/45 sm:mt-[12vh]"
+  class="zed-border-strong bg-card text-foreground zed-shadow-alt fixed inset-x-0 top-0 mx-auto mt-4 mb-auto w-[min(92vw,600px)] rounded-[4px] border p-0 backdrop:bg-[var(--backdrop-bg)] sm:mt-[12vh]"
 >
   <div class="zed-border flex items-center gap-2 border-b px-3.5 py-2">
     <div class="focus-within:ring-ring/65 flex min-w-0 flex-1 items-center gap-2.5 rounded-[4px] px-1 focus-within:ring-2">
@@ -275,7 +275,7 @@ function isActive(href: string): boolean {
   <div
     id="site-search-status"
     aria-live="polite"
-    class="zed-border bg-card/70 text-muted-foreground flex items-center justify-between gap-2 border-b px-3.5 py-1.5 font-mono text-[11px]"
+    class="zed-border bg-background/60 text-muted-foreground flex items-center justify-between gap-2 border-b px-3.5 py-1.5 font-mono text-[11px]"
   >
     <span data-search-status-text>输入关键词开始搜索</span>
     <div class="flex items-center gap-2">
@@ -289,7 +289,7 @@ function isActive(href: string): boolean {
       <a
         href="/search/"
         data-search-full-link
-        class="text-primary inline-flex min-h-11 items-center px-1 underline-offset-2 hover:underline sm:min-h-0 sm:px-0"
+        class="text-link hover:text-link-hover inline-flex min-h-11 items-center px-1 underline-offset-2 hover:underline sm:min-h-0 sm:px-0"
       >
         完整搜索页
       </a>
@@ -306,10 +306,7 @@ function isActive(href: string): boolean {
       <p class="zed-subheader mb-2">常用标签</p>
       <div class="flex flex-wrap gap-3 sm:gap-2">
         {modalPopularTags.map((tag) => (
-          <a
-            href={getTagUrl(tag.slug)}
-            class="zed-badge hover:border-primary/60 transition-colors no-underline"
-          >
+          <a href={getTagUrl(tag.slug)} class="zed-badge no-underline">
             {tag.label} ({tag.count})
           </a>
         ))}

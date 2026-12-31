@@ -46,10 +46,10 @@
   --pele-surface-alt: var(--catppuccin-color-surface1);
   --pele-border: var(--catppuccin-color-overlay2);
   --pele-accent: var(--brand-accent);
-  --pele-critical: var(--catppuccin-color-red);
-  --pele-error: var(--catppuccin-color-red);
+  --pele-critical: var(--brand-destructive);
+  --pele-error: var(--brand-destructive);
   --pele-fg-on-light: #4c4f69;
-  --pele-fg-on-dark: #eff1f5;
+  --pele-fg-on-dark: #cdd6f4;
   --pele-font: var(--font-sans);
   --pele-font-mono: var(--font-mono);
   --pele-radius: 4px;
@@ -57,13 +57,14 @@
   --pele-heading-weight: 600;
   --pele-bold-weight: 600;
 
-  --pele-series-1: var(--brand-accent);
-  --pele-series-2: var(--catppuccin-color-mauve);
-  --pele-series-3: var(--catppuccin-color-peach);
+  /* Official Catppuccin Rainbow Highlights order: Red, Peach, Yellow, Green, Sapphire, Lavender + Mauve, Teal */
+  --pele-series-1: var(--catppuccin-color-red);
+  --pele-series-2: var(--catppuccin-color-peach);
+  --pele-series-3: var(--catppuccin-color-yellow);
   --pele-series-4: var(--catppuccin-color-green);
   --pele-series-5: var(--catppuccin-color-sapphire);
-  --pele-series-6: var(--catppuccin-color-pink);
-  --pele-series-7: var(--catppuccin-color-yellow);
+  --pele-series-6: var(--catppuccin-color-lavender);
+  --pele-series-7: var(--catppuccin-color-mauve);
   --pele-series-8: var(--catppuccin-color-teal);
 }
 
@@ -244,7 +245,7 @@
 }
 
 .mermaid-stage[data-zoom-active="true"]:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--brand-accent) 75%, transparent);
+  outline: 2px solid color-mix(in oklab, var(--brand-lavender) 82%, transparent);
   outline-offset: -2px;
 }
 
@@ -704,13 +705,13 @@
   letter-spacing: 0;
 }
 
-/* Links: Zed accent underline style */
+/* Links: Official Catppuccin Blue (normal), Lavender (followed), Sky (hover) */
 .article-body.heti a:not(.heading-anchor) {
-  color: var(--brand-accent);
+  color: var(--link-color);
   text-decoration: underline;
   text-decoration-color: color-mix(
     in oklab,
-    var(--brand-accent) 30%,
+    var(--link-color) 35%,
     transparent
   );
   text-underline-offset: 3px;
@@ -722,10 +723,20 @@
     color 140ms ease;
 }
 
-.article-body.heti a:not(.heading-anchor):hover {
+.article-body.heti a:not(.heading-anchor):not([href^="#"]):visited {
+  color: var(--link-visited);
   text-decoration-color: color-mix(
     in oklab,
-    var(--brand-accent) 88%,
+    var(--link-visited) 35%,
+    transparent
+  );
+}
+
+.article-body.heti a:not(.heading-anchor):hover {
+  color: var(--link-hover);
+  text-decoration-color: color-mix(
+    in oklab,
+    var(--link-hover) 88%,
     transparent
   );
   border-bottom: 0;
@@ -782,7 +793,7 @@
 }
 
 .article-body.heti a:not(.heading-anchor) > code {
-  color: var(--brand-accent);
+  color: inherit;
 }
 
 /* Code blocks: Zed blueprint frame + Catppuccin surface + Maple Mono 13.5px */
@@ -978,7 +989,7 @@
 }
 
 .article-body.heti .table-scroll-wrap:focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--brand-accent) 75%, transparent);
+  outline: 2px solid color-mix(in oklab, var(--brand-lavender) 82%, transparent);
   outline-offset: 2px;
   border-radius: 2px;
 }

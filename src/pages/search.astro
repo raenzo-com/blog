@@ -33,7 +33,7 @@ const recentPosts = allPosts.slice(0, 3);
 
   <section class="px-4 py-8 lg:px-12 lg:py-10">
     <div class="mx-auto max-w-2xl">
-      <div class="zed-border-strong bg-background zed-shadow-alt focus-within:border-primary/70 focus-within:ring-ring/50 flex items-center gap-2.5 rounded-[4px] border px-3.5 py-1.5 focus-within:ring-2">
+      <div class="zed-border-strong bg-background zed-shadow-alt focus-within:border-brand-lavender/70 focus-within:ring-ring/50 flex items-center gap-2.5 rounded-[4px] border px-3.5 py-1.5 focus-within:ring-2">
         <Search className="text-primary size-4 shrink-0" strokeWidth={2} />
         <input
           id="inline-search-input"
@@ -82,10 +82,7 @@ const recentPosts = allPosts.slice(0, 3);
             <h2 class="zed-subheader mb-2.5">常用标签</h2>
             <div class="flex flex-wrap gap-3 sm:gap-2">
               {popularTags.map((tag) => (
-                <a
-                  href={getTagUrl(tag.slug)}
-                  class="zed-badge hover:border-primary/60 transition-colors"
-                >
+                <a href={getTagUrl(tag.slug)} class="zed-badge">
                   {tag.label} ({tag.count})
                 </a>
               ))}

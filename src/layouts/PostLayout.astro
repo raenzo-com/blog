@@ -53,7 +53,7 @@ const updatedDateStr = post.data.updatedDate
       >
         <a
           href="/"
-          class="hover:text-primary -my-1.5 inline-flex min-h-11 items-center gap-1 py-1.5 transition-colors sm:min-h-9"
+          class="hover:text-link -my-1.5 inline-flex min-h-11 items-center gap-1 py-1.5 transition-colors sm:min-h-9"
         >
           <ArrowLeft className="size-3.5" strokeWidth={2} />
           <span>返回文章列表</span>
@@ -144,10 +144,7 @@ const updatedDateStr = post.data.updatedDate
       {post.data.tags.length > 0 && (
         <div class="flex flex-wrap items-center gap-3 sm:gap-2">
           {post.data.tags.map((tag) => (
-            <a
-              href={getTagUrl(normalizeTagSlug(tag))}
-              class="zed-badge hover:border-primary/60 transition-colors"
-            >
+            <a href={getTagUrl(normalizeTagSlug(tag))} class="zed-badge">
               #{tag}
             </a>
           ))}

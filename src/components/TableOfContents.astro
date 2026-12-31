@@ -67,7 +67,7 @@ const showToc = tocItems.length >= 3;
         data-toc-top-scrim
         hidden
         aria-hidden="true"
-        class="fixed inset-x-0 top-[var(--toc-scrim-top,calc(var(--site-header-height,58px)+var(--toc-top-height,44px)))] bottom-0 z-0 bg-black/25"
+        class="fixed inset-x-0 top-[var(--toc-scrim-top,calc(var(--site-header-height,58px)+var(--toc-top-height,44px)))] bottom-0 z-0 bg-[var(--scrim-bg)]"
       ></div>
       <div
         data-toc-top-details
@@ -115,13 +115,13 @@ const showToc = tocItems.length >= 3;
           id="toc-top-panel"
           data-toc-top-panel
           hidden
-          class="toc-thin-scrollbar toc-top-panel zed-border-strong bg-background absolute inset-x-0 top-full max-h-[55dvh] scroll-py-3 overflow-y-auto overscroll-contain border-b shadow-[var(--sh-alt)]"
+          class="toc-thin-scrollbar toc-top-panel zed-border-strong bg-card absolute inset-x-0 top-full max-h-[55dvh] scroll-py-3 overflow-y-auto overscroll-contain border-b shadow-[var(--sh-alt)]"
         >
           <div
             data-toc-top-fade-top
             hidden
             aria-hidden="true"
-            class="from-background pointer-events-none sticky inset-x-0 top-0 z-10 -mb-6 h-6 bg-gradient-to-b to-transparent"
+            class="from-card pointer-events-none sticky inset-x-0 top-0 z-10 -mb-6 h-6 bg-gradient-to-b to-transparent"
           ></div>
           <div class="px-[16px] py-2.5 lg:px-[48px]">
             <ul class="zed-border mx-auto w-full max-w-[42em] space-y-1 border-l pl-3.5">
@@ -143,7 +143,7 @@ const showToc = tocItems.length >= 3;
             data-toc-top-fade
             hidden
             aria-hidden="true"
-            class="from-background pointer-events-none sticky inset-x-0 bottom-0 z-10 -mt-6 h-6 bg-gradient-to-t to-transparent"
+            class="from-card pointer-events-none sticky inset-x-0 bottom-0 z-10 -mt-6 h-6 bg-gradient-to-t to-transparent"
           ></div>
         </div>
       </div>

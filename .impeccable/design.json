@@ -64,6 +64,46 @@
           "#e1eaff"
         ]
       },
+      "link-blue": {
+        "role": "accent",
+        "displayName": "Link & Tag Blue (Latte)",
+        "canonical": "#1652cc"
+      },
+      "link-blue-mocha": {
+        "role": "accent",
+        "displayName": "Link & Tag Blue (Mocha)",
+        "canonical": "#89b4fa"
+      },
+      "link-sky": {
+        "role": "accent",
+        "displayName": "Link Hover Sky (Latte)",
+        "canonical": "#036c96"
+      },
+      "link-sky-mocha": {
+        "role": "accent",
+        "displayName": "Link Hover Sky (Mocha)",
+        "canonical": "#89dceb"
+      },
+      "search-teal": {
+        "role": "accent",
+        "displayName": "Search Highlight Teal (Latte)",
+        "canonical": "#179299"
+      },
+      "search-teal-mocha": {
+        "role": "accent",
+        "displayName": "Search Highlight Teal (Mocha)",
+        "canonical": "#94e2d5"
+      },
+      "cursor-rosewater": {
+        "role": "accent",
+        "displayName": "Cursor Rosewater (Latte)",
+        "canonical": "#dc8a78"
+      },
+      "cursor-rosewater-mocha": {
+        "role": "accent",
+        "displayName": "Cursor Rosewater (Mocha)",
+        "canonical": "#f5e0dc"
+      },
       "latte-base": {
         "role": "neutral",
         "displayName": "Latte Base",
@@ -93,6 +133,16 @@
           "#c6c9ce",
           "#eceef4"
         ]
+      },
+      "latte-crust": {
+        "role": "neutral",
+        "displayName": "Latte Crust",
+        "canonical": "#dce0e8"
+      },
+      "latte-overlay2": {
+        "role": "neutral",
+        "displayName": "Latte Overlay2",
+        "canonical": "#7c7f93"
       },
       "latte-surface0": {
         "role": "neutral",
@@ -304,6 +354,11 @@
           "#e5eeff"
         ]
       },
+      "signal-red": {
+        "role": "destructive",
+        "displayName": "Signal Red (Latte)",
+        "canonical": "#ab0c2e"
+      },
       "signal-red-mocha": {
         "role": "destructive",
         "displayName": "Signal Red (Mocha)",
@@ -439,9 +494,9 @@
       "name": "Post Card",
       "kind": "card",
       "refersTo": "post-card",
-      "description": "Homepage Latest Posts card; lifts with a hard offset on hover.",
-      "html": "<a class=\"ds-card\" href=\"#\"><div class=\"ds-card-meta\"><span>2026-12-31 · 约 6 分钟</span><span class=\"ds-badge\">最新</span></div><h3 class=\"ds-card-title\">把 Homelab 迁到 Talos 的理由</h3><p class=\"ds-card-ex\">记录一次并不必要的重构：为什么从 k3s 迁到 Talos + Flux。</p><div class=\"ds-card-foot\"><span>#homelab #gitops</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></div></a>",
-      "css": ".ds-card{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#8c8fa1;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:flex;flex-direction:column;gap:10px;max-width:340px;min-height:186px;padding:16px;background:color-mix(in oklab,var(--base) 55%,white);border:1px solid var(--hairline-strong);border-radius:4px;box-shadow:inset 0 -2px 0 0 color-mix(in oklab,#ccd0da 75%,transparent);color:var(--text);text-decoration:none;transition:border-color 150ms ease,box-shadow 150ms ease}.ds-card:hover{border-color:color-mix(in oklab,var(--brand-accent) 45%,var(--hairline-strong));box-shadow:6px 6px 0 color-mix(in oklab,var(--brand-accent) 8%,transparent)}.ds-card:hover .ds-card-title{color:var(--brand-accent)}.ds-card:focus-visible{outline:2px solid color-mix(in oklab,var(--brand-accent) 75%,transparent);outline-offset:2px}.ds-card-meta{display:flex;justify-content:space-between;align-items:center;font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;color:var(--muted)}.ds-card-title{font-family:'Noto Serif SC','Songti SC',serif;font-size:1.0625rem;line-height:1.45;font-weight:600;letter-spacing:.01em;margin:0;transition:color 150ms ease}.ds-card-ex{font-size:.875rem;line-height:1.65;color:var(--body);margin:0}.ds-card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid color-mix(in oklab,#bcc0cc 80%,transparent);font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;color:var(--muted)}.ds-badge{display:inline-flex;align-items:center;min-height:20px;padding:3px 7px;border-radius:2px;border:1px solid color-mix(in oklab,var(--brand-accent) 55%,var(--hairline-strong));background:color-mix(in oklab,var(--brand-accent) 8%,transparent);color:var(--brand-accent);font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;line-height:1.15}"
+      "description": "Homepage Latest Posts card on Mantle; lifts with a hard offset on hover.",
+      "html": "<a class=\"ds-card\" href=\"#\"><div class=\"ds-card-meta\"><span>2026-12-31 · 约 6 分钟</span><span class=\"ds-badge ds-badge-status\">最新</span></div><h3 class=\"ds-card-title\">把 Homelab 迁到 Talos 的理由</h3><p class=\"ds-card-ex\">记录一次并不必要的重构：为什么从 k3s 迁到 Talos + Flux。</p><div class=\"ds-card-foot\"><span>#homelab #gitops</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></div></a>",
+      "css": ".ds-card{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#7c7f93;--base:#eff1f5;--mantle:#e6e9ef;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:flex;flex-direction:column;gap:10px;max-width:340px;min-height:186px;padding:16px;background:var(--mantle);border:1px solid var(--hairline-strong);border-radius:4px;box-shadow:inset 0 -2px 0 0 color-mix(in oklab,#ccd0da 75%,transparent);color:var(--text);text-decoration:none;transition:border-color 150ms ease,box-shadow 150ms ease}.ds-card:hover{border-color:color-mix(in oklab,var(--brand-accent) 45%,var(--hairline-strong));box-shadow:6px 6px 0 color-mix(in oklab,var(--brand-accent) 8%,transparent)}.ds-card:hover .ds-card-title{color:var(--brand-accent)}.ds-card:focus-visible{outline:2px solid color-mix(in oklab,var(--brand-lavender) 82%,transparent);outline-offset:2px}.ds-card-meta{display:flex;justify-content:space-between;align-items:center;font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;color:var(--muted)}.ds-card-title{font-family:'Noto Serif SC','Songti SC',serif;font-size:1.0625rem;line-height:1.45;font-weight:600;letter-spacing:.01em;margin:0;transition:color 150ms ease}.ds-card-ex{font-size:.875rem;line-height:1.65;color:var(--body);margin:0}.ds-card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid color-mix(in oklab,#bcc0cc 80%,transparent);font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;color:var(--muted)}.ds-badge{display:inline-flex;align-items:center;min-height:20px;padding:3px 7px;border-radius:2px;border:1px solid color-mix(in oklab,var(--brand-accent) 55%,var(--hairline-strong));background:color-mix(in oklab,var(--brand-accent) 8%,transparent);color:var(--brand-accent);font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;line-height:1.15}"
     },
     {
       "name": "Post Row",
@@ -449,15 +504,15 @@
       "refersTo": "post-row",
       "description": "Paginated list entry; transparent at rest, framed on hover.",
       "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row-title\">中文网页排版的几个细节</span><span class=\"ds-row-meta\">#typography | 8 分钟 · 2026-12-20</span></a>",
-      "css": ".ds-row{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#8c8fa1;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:12px 14px;border:1px solid transparent;border-radius:4px;color:var(--text);text-decoration:none;transition:border-color 140ms ease,background-color 140ms ease,box-shadow 140ms ease}.ds-row:hover{border-color:color-mix(in oklab,var(--brand-accent) 38%,transparent);background:color-mix(in oklab,#ccd0da 38%,transparent);box-shadow:6px 6px 0 color-mix(in oklab,var(--brand-accent) 8%,transparent)}.ds-row:focus-visible{outline:2px solid color-mix(in oklab,var(--brand-accent) 75%,transparent);outline-offset:2px}.ds-row-title{font-family:'Noto Serif SC','Songti SC',serif;font-weight:600;font-size:1.0625rem}.ds-row-meta{font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;color:var(--muted);white-space:nowrap}"
+      "css": ".ds-row{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#7c7f93;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:12px 14px;border:1px solid transparent;border-radius:4px;color:var(--text);text-decoration:none;transition:border-color 140ms ease,background-color 140ms ease,box-shadow 140ms ease}.ds-row:hover{border-color:color-mix(in oklab,var(--brand-accent) 38%,transparent);background:color-mix(in oklab,#ccd0da 38%,transparent);box-shadow:6px 6px 0 color-mix(in oklab,var(--brand-accent) 8%,transparent)}.ds-row:focus-visible{outline:2px solid color-mix(in oklab,var(--brand-lavender) 82%,transparent);outline-offset:2px}.ds-row-title{font-family:'Noto Serif SC','Songti SC',serif;font-weight:600;font-size:1.0625rem}.ds-row-meta{font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;color:var(--muted);white-space:nowrap}"
     },
     {
       "name": "Badge",
       "kind": "chip",
       "refersTo": "badge",
-      "description": "Green status chip (e.g. 最新) and linked tag badge.",
-      "html": "<span class=\"ds-badge\">最新</span> <a class=\"ds-badge ds-badge-neutral\" href=\"#\">#gitops</a>",
-      "css": ".ds-badge{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#8c8fa1;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:inline-flex;align-items:center;min-height:20px;padding:3px 7px;border-radius:2px;border:1px solid color-mix(in oklab,var(--brand-accent) 55%,var(--hairline-strong));background:color-mix(in oklab,var(--brand-accent) 8%,transparent);color:var(--brand-accent);font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;line-height:1.15;text-decoration:none}.ds-badge-neutral{border-color:var(--hairline-strong);background:color-mix(in oklab,#ccd0da 45%,transparent);color:var(--body)}a.ds-badge:hover{border-color:color-mix(in oklab,var(--brand-accent) 55%,var(--hairline-strong));color:var(--brand-accent)}a.ds-badge:focus-visible{outline:2px solid color-mix(in oklab,var(--brand-accent) 75%,transparent);outline-offset:2px}a.ds-badge:active{background:color-mix(in oklab,var(--brand-accent) 14%,transparent)}"
+      "description": "Catppuccin Blue tag pill (Sky on hover), Green status chip (e.g. 最新), and neutral variant.",
+      "html": "<a class=\"ds-badge\" href=\"#\">#gitops</a> <span class=\"ds-badge ds-badge-status\">最新</span> <span class=\"ds-badge ds-badge-neutral\">Astro</span>",
+      "css": ".ds-badge{--link-color:#1652cc;--link-hover:#036c96;--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#7c7f93;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:inline-flex;align-items:center;min-height:20px;padding:3px 7px;border-radius:2px;border:1px solid color-mix(in oklab,var(--link-color) 55%,var(--hairline-strong));background:color-mix(in oklab,var(--link-color) 8%,transparent);color:var(--link-color);font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;line-height:1.15;text-decoration:none}.ds-badge-status{border-color:color-mix(in oklab,var(--brand-accent) 55%,var(--hairline-strong));background:color-mix(in oklab,var(--brand-accent) 8%,transparent);color:var(--brand-accent)}.ds-badge-neutral{border-color:var(--hairline-strong);background:color-mix(in oklab,#ccd0da 45%,transparent);color:var(--body)}a.ds-badge:hover{border-color:color-mix(in oklab,var(--link-hover) 65%,var(--hairline-strong));background:color-mix(in oklab,var(--link-hover) 11%,transparent);color:var(--link-hover)}a.ds-badge:focus-visible{outline:2px solid color-mix(in oklab,var(--brand-lavender) 82%,transparent);outline-offset:2px}"
     },
     {
       "name": "Unit Chip",
@@ -512,18 +567,18 @@
     ],
     "rules": [
       {
-        "name": "The Status Light Rule",
-        "body": "Green means active or actionable, lavender means structure or identity, and nothing else gets a hue. If an element is green but cannot be clicked and is not current, it is wrong.",
+        "name": "The Catppuccin Semantic Rule",
+        "body": "Every hue maps to its official Catppuccin role: Green for live/current/success, Lavender for structure/identity/focus/visited, Blue/Sky for links & tag pills, Teal/Red for search highlights, Rosewater for caret, Yellow for marks, and Red for errors. Never apply a hue purely as decoration.",
         "section": "colors"
       },
       {
         "name": "The Calibrated Latte Rule",
-        "body": "Never use stock Catppuccin Latte green, lavender, or overlay0 for text. Always use the AA-calibrated values (`#266b28`, `#5457b8`, `#60637a`).",
+        "body": "Per Catppuccin's legibility-first principle, never use stock Latte Green, Lavender, Blue, Sky, Red, or Subtext 0 where text contrast drops below 4.5:1 on Base or Mantle. Always use the AA-calibrated tokens (`#266b28`, `#5457b8`, `#1652cc`, `#036c96`, `#ab0c2e`, `#60637a`) and the Mantle-calibrated Shiki map in `astro.config.mjs`.",
         "section": "colors"
       },
       {
-        "name": "The Mix, Don't Invent Rule",
-        "body": "Tints, borders, and washes are `color-mix(in oklab, …)` of existing tokens. Never introduce a new hex for a state.",
+        "name": "The On-Palette Mix Rule",
+        "body": "Tints, borders, scrims, and washes are `color-mix(in oklab, …)` of Catppuccin tokens. Never introduce pure `white`, pure `black`, or arbitrary hexes for a state.",
         "section": "colors"
       },
       {
@@ -544,21 +599,21 @@
     ],
     "dos": [
       "**Do** keep the Article Body at a 42em measure, 1rem/1.72 sans, with zh-CN justification above 480px.",
-      "**Do** use Operational Green only for active, current, or actionable elements, and Formation Lavender only for structure and identity.",
-      "**Do** use the AA-calibrated Latte values `#266b28`, `#5457b8`, and `#60637a`, and check every new pairing in both Latte and Mocha.",
-      "**Do** derive tints and borders with `color-mix(in oklab, …)` from existing tokens.",
+      "**Do** follow Catppuccin Style Guide semantics: Green for active/live/success, Lavender for structure/identity/focus/visited, Blue/Sky for links and tag pills, Rosewater for caret, Teal/Red for search highlights, and `Mantle` for secondary panes.",
+      "**Do** use the AA-calibrated Latte tokens (`#266b28`, `#5457b8`, `#1652cc`, `#036c96`, `#ab0c2e`, `#60637a`) and verify contrast on both `Base` and `Mantle` in Latte and Mocha.",
+      "**Do** derive tints, borders, and scrims with `color-mix(in oklab, …)` from Catppuccin tokens.",
       "**Do** keep corners at 2px (chips, badges, inline code) or 4px (cards, rows, controls).",
       "**Do** express hover depth with `--sh-alt` (a hard offset with no blur) and resting depth with `--card-inset`.",
       "**Do** set metadata, codes, and section labels in mono at 11px.",
       "**Do** keep 44px minimum targets on coarse pointers and provide `prefers-reduced-motion` fallbacks for every transition or transform."
     ],
     "donts": [
-      "**Don't** use decorative colour gradients, glassmorphism, or blurred drop shadows. The only gradients allowed are the green-to-lavender nav loading bar and the technical patterns (rail grid, dot field, mask).",
+      "**Don't** use pure `white`, pure `black`, decorative colour gradients, glassmorphism, or blurred drop shadows. The only gradients allowed are the green-to-lavender nav loading bar and the technical patterns (rail grid, dot field, mask).",
       "**Don't** use neon-on-black, glitch effects, scanlines, matrix rain, or other hacker-terminal clichés.",
       "**Don't** extend anime illustration beyond avatars and unit badges.",
       "**Don't** use pill shapes, large radii, or bouncy, playful motion. Transitions stay at 100–150ms ease.",
       "**Don't** let Heti or prose styles leak into site chrome, or chrome styles into `.article-body.heti`.",
-      "**Don't** add a third accent hue or use Catppuccin's other colours decoratively.",
+      "**Don't** use Catppuccin accent colours decoratively outside their assigned semantic roles.",
       "**Don't** scatter formation chips, nodes, or brackets as decoration. Each one marks a real frame corner or a real unit."
     ]
   }
