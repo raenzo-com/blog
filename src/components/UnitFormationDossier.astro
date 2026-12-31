@@ -64,54 +64,52 @@ const unitAvatars = {
       return (
         <div
           class:list={[
-            "relative flex flex-col gap-3.5 px-4 py-4 sm:flex-row sm:items-start sm:gap-4 sm:px-5",
+            "relative px-4 py-4 sm:px-5",
             unit.current &&
               "bg-[color-mix(in_oklab,var(--brand-accent)_5%,transparent)]",
           ]}
         >
-          <!-- Unit visual emblem (unified 1024x1024 YoRHa Latte/Mocha avatars optimized via Astro Image) -->
-          <UnitAvatar
-            lightSrc={avatar.lightSrc}
-            darkSrc={avatar.darkSrc}
-            alt={avatar.alt}
-            width={112}
-            height={112}
-            loading="lazy"
-            showCorners
-            imgClass="size-12 rounded-[2px] object-cover"
-          />
-
-          <!-- Unit dossier body -->
-          <div class="min-w-0 flex-1 space-y-1.5">
-            <dt class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span
-                  class:list={[
-                    "yorha-unit-chip",
-                    unit.current && "yorha-unit-chip-active",
-                  ]}
-                >
-                  {unit.current && (
-                    <span
-                      aria-hidden="true"
-                      class="bg-primary inline-block size-1.5 rounded-full"
-                    ></span>
-                  )}
-                  <span>{unit.code}</span>
-                </span>
-                <span class="text-foreground font-serif text-[1rem] font-semibold">
-                  {unit.name}
-                </span>
+          <dt class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class:list={[
+                  "yorha-unit-chip",
+                  unit.current && "yorha-unit-chip-active",
+                ]}
+              >
                 {unit.current && (
-                  <span class="zed-badge shrink-0">当前站点</span>
+                  <span
+                    aria-hidden="true"
+                    class="bg-primary inline-block size-1.5 rounded-full"
+                  ></span>
                 )}
-              </div>
-              <span class="text-brand-lavender font-mono text-[11px] tracking-[0.03em]">
-                “{unit.phraseSegment}”
+                <span>{unit.code}</span>
               </span>
-            </dt>
+              <span class="text-foreground font-serif text-[1rem] font-semibold">
+                {unit.name}
+              </span>
+              {unit.current && <span class="zed-badge shrink-0">当前站点</span>}
+            </div>
+            <span class="text-brand-lavender font-mono text-[11px] tracking-[0.03em]">
+              “{unit.phraseSegment}”
+            </span>
+          </dt>
 
-            <dd class="m-0 space-y-1.5">
+          <dd class="m-0 mt-3 flex flex-col gap-3.5 sm:flex-row sm:items-start sm:gap-4">
+            <!-- Unit visual emblem (unified 1024x1024 YoRHa Latte/Mocha avatars optimized via Astro Image) -->
+            <UnitAvatar
+              lightSrc={avatar.lightSrc}
+              darkSrc={avatar.darkSrc}
+              alt={avatar.alt}
+              width={112}
+              height={112}
+              loading="lazy"
+              showCorners
+              imgClass="size-12 rounded-[2px] object-cover"
+            />
+
+            <!-- Unit dossier body -->
+            <div class="min-w-0 flex-1 space-y-1.5">
               <div class="text-muted-foreground font-mono text-[11px] tracking-[0.02em]">
                 <span>
                   {unit.codeNumber}, Type {unit.typeName}
@@ -138,8 +136,8 @@ const unitAvatars = {
                   </>
                 ))}
               </div>
-            </dd>
-          </div>
+            </div>
+          </dd>
         </div>
       );
     })}

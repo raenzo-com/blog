@@ -107,6 +107,16 @@ export function attachMermaidZoom(
   const originalViewBox =
     svg.getAttribute("viewBox") ?? `0 0 ${natural.width} ${natural.height}`;
 
+  const measureViewport = (): Size => ({
+    width: Math.max(stage.clientWidth, 1),
+    height: Math.max(stage.clientHeight, 1),
+  });
+
+  // Measure before inserting controls/hints so the initial sync never reads
+  // layout after mutating the DOM (which would force a synchronous reflow).
+  const initialFigureWidth = figure.clientWidth;
+  const initialViewport = measureViewport();
+
   let active = false;
   let userModified = false;
   let scale = 1;
@@ -128,7 +138,7 @@ export function attachMermaidZoom(
   pctBtn.type = "button";
   pctBtn.className = "mermaid-zoom-btn mermaid-zoom-pct";
   pctBtn.dataset.mermaidZoomReset = "true";
-  pctBtn.setAttribute("aria-label", "重置为默认清晰比例");
+  pctBtn.setAttribute("aria-label", "重置为默认清晰比例，当前 100%");
   pctBtn.title = "重置为清晰视图 (0)";
   pctBtn.textContent = "100%";
 
@@ -191,22 +201,20 @@ export function attachMermaidZoom(
   stage.append(panTrack);
   stage.insertAdjacentElement("afterend", panHint);
 
-  const getViewport = (): Size => ({
-    width: Math.max(stage.clientWidth, 1),
-    height: Math.max(stage.clientHeight, 1),
-  });
+  const getViewport = (): Size => measureViewport();
 
-  const getFitScale = () => computeFitScale(natural, getViewport());
-  const getReadableScale = () => computeReadableScale(natural, getViewport());
+  const getFitScale = (viewport: Size = getViewport()) =>
+    computeFitScale(natural, viewport);
+  const getReadableScale = (viewport: Size = getViewport()) =>
+    computeReadableScale(natural, viewport);
 
-  const isAtFit = () => {
-    const fit = getFitScale();
+  const isAtFit = (viewport: Size = getViewport()) => {
+    const fit = getFitScale(viewport);
     return Math.abs(scale - fit) <= fit * 0.025;
   };
 
-  const render = () => {
+  const render = (viewport: Size = getViewport()) => {
     if (!active) return;
-    const viewport = getViewport();
     const fit = computeFitScale(natural, viewport);
     scale = Math.min(Math.max(scale, fit), MAX_SCALE);
 
@@ -226,13 +234,15 @@ export function attachMermaidZoom(
     stage.style.touchAction =
       canPanY && userModified ? "none" : canPanX ? "pan-y pinch-zoom" : "auto";
 
-    if (isAtFit() && !userModified) {
+    if (isAtFit(viewport) && !userModified) {
       stage.style.height = `${Math.max(96, Math.min(440, Math.round(natural.height * fit + 40)))}px`;
     } else {
       stage.style.height = "";
     }
 
-    pctBtn.textContent = `${Math.round(scale * 100)}%`;
+    const pctText = `${Math.round(scale * 100)}%`;
+    pctBtn.textContent = pctText;
+    pctBtn.setAttribute("aria-label", `重置为默认清晰比例，当前 ${pctText}`);
     zoomOutBtn.setAttribute(
       "aria-disabled",
       scale <= fit * 1.01 ? "true" : "false",
@@ -241,7 +251,7 @@ export function attachMermaidZoom(
       "aria-disabled",
       scale >= MAX_SCALE * 0.99 ? "true" : "false",
     );
-    fitBtn.setAttribute("aria-pressed", isAtFit() ? "true" : "false");
+    fitBtn.setAttribute("aria-pressed", isAtFit(viewport) ? "true" : "false");
 
     panHint.hidden = false;
     if (canPanX) {
@@ -268,20 +278,20 @@ export function attachMermaidZoom(
     }
   };
 
-  const resetToReadable = (modified = true) => {
-    scale = getReadableScale();
+  const resetToReadable = (modified = true, viewport?: Size) => {
+    scale = getReadableScale(viewport);
     x = -VIEWPORT_PAD;
     y = -VIEWPORT_PAD;
     userModified = modified;
-    render();
+    render(viewport);
   };
 
-  const fitAll = (modified = true) => {
-    scale = getFitScale();
+  const fitAll = (modified = true, viewport?: Size) => {
+    scale = getFitScale(viewport);
     x = -VIEWPORT_PAD;
     y = -VIEWPORT_PAD;
     userModified = modified;
-    render();
+    render(viewport);
   };
 
   const zoomAt = (nextScale: number, clientX?: number, clientY?: number) => {
@@ -301,7 +311,7 @@ export function attachMermaidZoom(
     x = svgX - px / scale;
     y = svgY - py / scale;
     userModified = true;
-    render();
+    render(viewport);
   };
 
   const panBy = (dxPx: number, dyPx: number): boolean => {
@@ -315,7 +325,7 @@ export function attachMermaidZoom(
     return Math.abs(x - prevX) > 0.01 || Math.abs(y - prevY) > 0.01;
   };
 
-  const activate = () => {
+  const activate = (viewport?: Size) => {
     if (active) return;
     active = true;
     stage.dataset.zoomActive = "true";
@@ -328,7 +338,7 @@ export function attachMermaidZoom(
     );
     controls.hidden = false;
     syncPanHintCopy();
-    resetToReadable(false);
+    resetToReadable(false, viewport);
   };
 
   const deactivate = () => {
@@ -351,24 +361,26 @@ export function attachMermaidZoom(
     svg.setAttribute("viewBox", originalViewBox);
   };
 
-  const syncMode = () => {
+  const syncMode = (initial?: { viewport: Size; figureWidth: number }) => {
     // Only auto-activate pan/zoom for wide horizontal diagrams or extreme overflows;
     // normal vertical flowcharts scale fluidly to mobile width without clipping or scroll traps.
-    const availableWidth = Math.max(figure.clientWidth - 32, 1);
+    const viewport = initial?.viewport;
+    const figureWidth = initial ? initial.figureWidth : figure.clientWidth;
+    const availableWidth = Math.max(figureWidth - 32, 1);
     const isWideDiagram = figure.dataset.wideDiagram === "true";
     const needsZoom = isWideDiagram
       ? natural.width > availableWidth * 1.05
       : natural.width > availableWidth * 1.85;
     if (needsZoom) {
       if (!active) {
-        activate();
+        activate(viewport);
       } else if (!userModified) {
         syncPanHintCopy();
-        resetToReadable(false);
-      } else if (isAtFit()) {
-        fitAll(true);
+        resetToReadable(false, viewport);
+      } else if (isAtFit(viewport)) {
+        fitAll(true, viewport);
       } else {
-        render();
+        render(viewport);
       }
     } else if (active) {
       deactivate();
@@ -569,7 +581,7 @@ export function attachMermaidZoom(
 
   finePointerMql?.addEventListener?.("change", syncPanHintCopy);
 
-  syncMode();
+  syncMode({ viewport: initialViewport, figureWidth: initialFigureWidth });
 
   return {
     destroy() {

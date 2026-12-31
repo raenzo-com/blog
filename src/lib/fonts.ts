@@ -43,6 +43,6 @@ export const DEV_FONT_PREFIX = "/_dev/fonts/";
 export function getDevFontCss(): string {
   return FONT_ROLE_SPECS.map(
     (spec) =>
-      `@font-face{font-family:"${spec.family}";src:url("${DEV_FONT_PREFIX}${spec.sourceFile}") format("woff2");font-style:${spec.style};font-weight:${spec.weight};font-display:fallback;}`,
+      `@font-face{font-family:"${spec.family}";src:url("${DEV_FONT_PREFIX}${spec.sourceFile}") format("woff2");font-style:${spec.style};font-weight:${spec.weight};font-display:optional;}`,
   ).join("");
 }

@@ -236,7 +236,7 @@ export async function createFontSubsetAsset(
   const unicodeRange = meta.unicodeRange
     ? `unicode-range:${meta.unicodeRange.replace(/,\s+/g, ",")};`
     : "";
-  const cssRule = `@font-face{font-family:"${spec.family}";src:url("${publicHref}") format("woff2");font-style:${spec.style};font-weight:${spec.weight};font-display:fallback;${unicodeRange}}`;
+  const cssRule = `@font-face{font-family:"${spec.family}";src:url("${publicHref}") format("woff2");font-style:${spec.style};font-weight:${spec.weight};font-display:optional;${unicodeRange}}`;
 
   return {
     spec,

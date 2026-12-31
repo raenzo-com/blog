@@ -1230,7 +1230,8 @@
 
 .article-body.heti a[data-footnote-backref] {
   font-family: var(--font-sans-no-emoji);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
   margin-left: 0.25rem;
 }
 

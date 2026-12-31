@@ -110,7 +110,9 @@ const hasMoreTags = tags.length > visibleTags.length;
       if (hint) hint.classList.toggle("hidden", !overflows);
       if (fade) fade.classList.toggle("hidden", !overflows || atEnd);
     }
-    syncTagOverflow();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(syncTagOverflow);
+    });
     const list = document.querySelector("[data-tag-scroll-list]");
     if (list && !list.dataset.scrollBound) {
       list.dataset.scrollBound = "true";
