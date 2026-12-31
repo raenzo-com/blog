@@ -78,13 +78,38 @@ export interface MermaidZoomHandle {
 
 export interface MermaidZoomOptions {
   announce?: (message: string) => void;
+  /** Layout taken by `measureMermaidFigure` before any figure was mutated; read from the DOM when omitted. */
+  measurement?: MermaidZoomMeasurement | null;
+}
+
+export interface MermaidZoomMeasurement {
+  figureWidth: number;
+  viewport: Size;
+}
+
+/**
+ * Takes the layout reads `attachMermaidZoom` needs, without touching the DOM, so a page
+ * with many figures can measure all of them before inserting any controls.
+ */
+export function measureMermaidFigure(
+  figure: HTMLElement,
+): MermaidZoomMeasurement | null {
+  const stage = figure.querySelector<HTMLElement>("[data-mermaid-stage]");
+  if (!stage) return null;
+  return {
+    figureWidth: figure.clientWidth,
+    viewport: {
+      width: Math.max(stage.clientWidth, 1),
+      height: Math.max(stage.clientHeight, 1),
+    },
+  };
 }
 
 export function attachMermaidZoom(
   figure: HTMLElement,
   options: MermaidZoomOptions = {},
 ): MermaidZoomHandle | null {
-  const { announce } = options;
+  const { announce, measurement } = options;
   const stage = figure.querySelector<HTMLElement>("[data-mermaid-stage]");
   const controls = figure.querySelector<HTMLElement>(
     "[data-mermaid-zoom-controls]",
@@ -114,8 +139,8 @@ export function attachMermaidZoom(
 
   // Measure before inserting controls/hints so the initial sync never reads
   // layout after mutating the DOM (which would force a synchronous reflow).
-  const initialFigureWidth = figure.clientWidth;
-  const initialViewport = measureViewport();
+  const initialFigureWidth = measurement?.figureWidth ?? figure.clientWidth;
+  const initialViewport = measurement?.viewport ?? measureViewport();
 
   let active = false;
   let userModified = false;

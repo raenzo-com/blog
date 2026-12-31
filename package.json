@@ -47,6 +47,7 @@
     "@playwright/test": "^1.66.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "pagefind": "^1.6.0",

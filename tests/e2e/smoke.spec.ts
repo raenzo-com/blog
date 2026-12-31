@@ -255,16 +255,17 @@ test.describe("Pagefind search modal and /search/ page", () => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
 
-    // Budget check: the ClientRouter is the homepage's only external JS bundle, and Pagefind
-    // stays unloaded until search opens (ADR-0012, ADR-0007)
+    // Budget check: the ClientRouter is inlined into every page, so the homepage fetches no
+    // JS bundle at all until a feature needs one, and Pagefind stays unloaded until search
+    // opens (ADR-0012, ADR-0013, ADR-0007)
     expect(
       requestedUrls.some((url) => url.includes("/pagefind/")),
       "pagefind should not be loaded before opening search",
     ).toBe(false);
     expect(
       requestedUrls.filter((url) => /\/_astro\/.*\.js/.test(url)),
-      "homepage should ship only the ClientRouter bundle",
-    ).toEqual([expect.stringMatching(/\/_astro\/ClientRouter\..*\.js/)]);
+      "homepage should ship no external JS bundle",
+    ).toEqual([]);
 
     // Open with Ctrl+K
     await page.keyboard.press("Control+k");

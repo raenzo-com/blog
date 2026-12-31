@@ -7,6 +7,7 @@ import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
 import { fontSubsetIntegration } from "./src/lib/astro-font-subset";
+import { inlineModulesIntegration } from "./src/lib/astro-inline-modules";
 import { createArticleChromePlugin } from "./src/lib/satteri-article-chrome";
 import { createFootnotesPlugin } from "./src/lib/satteri-footnotes";
 import { createPeleMermaidPlugin } from "./src/lib/satteri-pele-mermaid";
@@ -67,7 +68,14 @@ export default defineConfig({
   site: "https://www.raenzo.com/",
   output: "static",
   trailingSlash: "always",
-  build: { format: "directory" },
+  build: {
+    format: "directory",
+    // A linked stylesheet costs a full request round trip (RTT + edge TTFB) before first
+    // paint on every page; inline it so the HTML document is the only render-blocking
+    // request. The ClientRouter keeps identical inline <style> elements across
+    // navigations, so client-side page changes do not re-parse them. See ADR-0013.
+    inlineStylesheets: "always",
+  },
   integrations: [
     mdx(),
     react(),
@@ -77,6 +85,7 @@ export default defineConfig({
         !page.endsWith("/404/") &&
         !page.endsWith("/404.html"),
     }),
+    inlineModulesIntegration(),
     fontSubsetIntegration(),
   ],
   vite: {
