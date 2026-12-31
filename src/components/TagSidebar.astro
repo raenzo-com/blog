@@ -8,7 +8,7 @@ interface Props {
   maxVisible?: number;
 }
 
-const { tags, totalCount, activeTagSlug = "all", maxVisible = 8 } = Astro.props;
+const { tags, totalCount, activeTagSlug = "all", maxVisible = 4 } = Astro.props;
 
 let visibleTags = tags.slice(0, maxVisible);
 if (

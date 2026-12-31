@@ -66,8 +66,17 @@ export function attachPagefindSearch({
     }
   }
 
+  const isCombobox = variant === "modal";
+
+  function getResultLinks() {
+    return isCombobox
+      ? Array.from(resultsEl.querySelectorAll('[role="option"]'))
+      : Array.from(resultsEl.querySelectorAll("a.search-result-item"));
+  }
+
   function updateActiveOption(nextIndex, { scroll = true } = {}) {
-    const options = Array.from(resultsEl.querySelectorAll('[role="option"]'));
+    if (!isCombobox) return;
+    const options = getResultLinks();
     if (options.length === 0) {
       activeIndex = -1;
       input.removeAttribute("aria-activedescendant");
@@ -118,8 +127,10 @@ export function attachPagefindSearch({
   function renderNotice(message, actions = []) {
     resultsEl.textContent = "";
     resultsEl.hidden = true;
-    input.setAttribute("aria-expanded", "false");
-    input.removeAttribute("aria-activedescendant");
+    if (isCombobox) {
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+    }
     activeIndex = -1;
     const targetEl = resolvedNoticeEl || resultsEl;
     if (!resolvedNoticeEl) resultsEl.hidden = false;
@@ -182,7 +193,6 @@ export function attachPagefindSearch({
       notifyResultCount(0, query);
       renderNotice(`没有找到与「${query}」匹配的文章。`, [
         createActionButton("清空搜索", clearSearch),
-        createActionLink("浏览标签", "/tags/"),
         createActionLink("查看归档", "/archives/"),
       ]);
       return;
@@ -195,14 +205,19 @@ export function attachPagefindSearch({
         ? `找到 ${totalCount} 篇文章（显示前 ${items.length} 篇）`
         : `找到 ${items.length} 篇文章`,
     );
-    input.setAttribute("aria-expanded", "true");
+    if (isCombobox) {
+      input.setAttribute("aria-expanded", "true");
+    }
 
     items.forEach((item, idx) => {
       const link = document.createElement("a");
       link.href = item.url;
       link.id = `${optionIdPrefix}-${idx}`;
-      link.setAttribute("role", "option");
-      link.setAttribute("aria-selected", "false");
+      if (isCombobox) {
+        link.setAttribute("role", "option");
+        link.setAttribute("aria-selected", "false");
+        link.tabIndex = -1;
+      }
       link.className =
         variant === "inline"
           ? "search-result-item zed-card"
@@ -254,13 +269,21 @@ export function attachPagefindSearch({
 
       link.append(titleEl, excerptEl);
       if (metaRow.childNodes.length > 0) link.append(metaRow);
-      link.addEventListener("pointerenter", () => {
-        updateActiveOption(idx, { scroll: false });
-      });
-      resultsEl.appendChild(link);
+      if (isCombobox) {
+        link.addEventListener("pointerenter", () => {
+          updateActiveOption(idx, { scroll: false });
+        });
+        resultsEl.appendChild(link);
+      } else {
+        const li = document.createElement("li");
+        li.appendChild(link);
+        resultsEl.appendChild(li);
+      }
     });
 
-    updateActiveOption(0, { scroll: false });
+    if (isCombobox) {
+      updateActiveOption(0, { scroll: false });
+    }
   }
 
   async function runQuery(rawQuery) {
@@ -274,8 +297,6 @@ export function attachPagefindSearch({
       if (variant === "inline") {
         clearNotice();
         resultsEl.textContent = "";
-        input.setAttribute("aria-expanded", "false");
-        input.removeAttribute("aria-activedescendant");
         activeIndex = -1;
       } else {
         renderNotice("输入关键词以搜索已发布的文章。");
@@ -349,8 +370,11 @@ export function attachPagefindSearch({
       await runQuery(input.value);
     }
     if (input.value.trim() !== lastRenderedQuery) return;
-    const options = Array.from(resultsEl.querySelectorAll('[role="option"]'));
-    const chosen = activeIndex >= 0 ? options[activeIndex] : options[0] || null;
+    const options = getResultLinks();
+    const chosen =
+      isCombobox && activeIndex >= 0
+        ? options[activeIndex]
+        : options[0] || null;
     if (chosen && chosen.href) {
       if (
         typeof window.__raen0lStartNavLoading === "function" &&
@@ -378,11 +402,21 @@ export function attachPagefindSearch({
       e.preventDefault();
       onEscape();
     } else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      updateActiveOption(activeIndex + 1);
+      if (isCombobox) {
+        e.preventDefault();
+        updateActiveOption(activeIndex + 1);
+      } else {
+        const firstLink = getResultLinks()[0];
+        if (firstLink) {
+          e.preventDefault();
+          firstLink.focus();
+        }
+      }
     } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      updateActiveOption(activeIndex - 1);
+      if (isCombobox) {
+        e.preventDefault();
+        updateActiveOption(activeIndex - 1);
+      }
     } else if (e.key === "Enter") {
       e.preventDefault();
       void handleEnter();

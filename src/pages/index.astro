@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { ArrowUpRight } from "lucide-react";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Pagination from "../components/Pagination.astro";
 import PostCard from "../components/PostCard.astro";
@@ -28,8 +29,8 @@ const firstPage = slices[0];
   currentPath="/"
 >
   <!-- 1. RaeN 0L Unit 0L Hero: YoRHa registration brackets + dot matrix + two-tone green/lavender divider (echoes og.svg) -->
-  <section class="relative isolate px-4 py-8 lg:px-8 lg:py-12">
-    <div class="relative mx-auto max-w-2xl border border-[var(--hairline)]/70 px-5 py-6 sm:px-8 sm:py-7">
+  <section class="relative isolate px-4 py-5 sm:py-8 lg:px-8 lg:py-12">
+    <div class="relative mx-auto max-w-2xl border border-[var(--hairline)]/70 px-4 py-4 sm:px-8 sm:py-7">
       <!-- Subtle YoRHa technical dot matrix backdrop -->
       <div
         aria-hidden="true"
@@ -83,55 +84,64 @@ const firstPage = slices[0];
         </p>
 
         <!-- YoRHa 1S 0L 2C 2D formation strip & Unit 2D author link -->
-        <div class="text-muted-foreground mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 font-mono text-[11px] tracking-[0.04em]">
-          <a
-            href="/about/#formation"
-            title={`${SITE.formation} · ${SITE.formationPhrase}（${SITE.formationZh}）`}
-            aria-label={`查看 ${SITE.formation} 编队档案：${SITE.formationPhrase}`}
-            class="touch-target-coarse group inline-flex min-h-11 items-center gap-1.5 rounded-[3px] px-1.5 py-1 transition-colors hover:bg-muted/50 sm:min-h-0 sm:px-1 sm:py-0.5"
-          >
-            <span class="yorha-unit-chip">1S</span>
-            <span class="yorha-unit-chip yorha-unit-chip-active">
+        <div class="text-muted-foreground mt-0.5 flex flex-col items-center justify-center gap-0.5 font-mono text-[11px] tracking-[0.04em] sm:mt-1 sm:flex-row sm:flex-wrap sm:gap-x-3 sm:gap-y-1.5">
+          <div class="flex flex-col items-center justify-center gap-0.5 sm:flex-row sm:gap-x-2.5">
+            <a
+              href="/about/#formation"
+              title={`${SITE.formation} · ${SITE.formationPhrase}（${SITE.formationZh}）`}
+              aria-label={`查看 ${SITE.formation} 编队档案：${SITE.formationPhrase}`}
+              class="touch-target-coarse group hover:border-brand-lavender/45 inline-flex min-h-11 items-center gap-1 rounded-[3px] border border-transparent px-1.5 py-1 transition-colors hover:bg-muted/50 sm:min-h-0 sm:px-1.5 sm:py-0.5"
+            >
+              <span class="yorha-unit-chip">1S</span>
+              <span class="yorha-unit-chip yorha-unit-chip-active">
+                <span
+                  aria-hidden="true"
+                  class="bg-primary inline-block size-1.5 rounded-full"
+                ></span>
+                <span>0L</span>
+              </span>
+              <span class="yorha-unit-chip">2C</span>
+              <span class="yorha-unit-chip">2D</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="text-brand-lavender ml-0.5 size-3 opacity-75 transition-opacity group-hover:opacity-100"
+                strokeWidth={2}
+              />
+            </a>
+
+            <span aria-hidden="true" class="hidden opacity-45 sm:inline">
+              //
+            </span>
+
+            <div class="flex items-center justify-center gap-x-2.5">
+              <a
+                href="/about/"
+                class="touch-target-coarse text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 underline-offset-2 transition-colors hover:underline sm:min-h-0"
+              >
+                <span class="text-brand-lavender">{SITE.authorHandle}</span>
+                <span aria-hidden="true" class="opacity-45">
+                  ·
+                </span>
+                <span>{SITE.author}</span>
+              </a>
+
               <span
                 aria-hidden="true"
-                class="bg-primary inline-block size-1.5 rounded-full"
-              ></span>
-              <span>0L</span>
-            </span>
-            <span class="yorha-unit-chip">2C</span>
-            <span class="yorha-unit-chip">2D</span>
-          </a>
-
-          <span aria-hidden="true" class="hidden opacity-45 sm:inline">
-            //
-          </span>
-
-          <a
-            href="/about/"
-            class="touch-target-coarse text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-1.5 transition-colors sm:min-h-0"
-          >
-            <span class="text-brand-lavender">{SITE.authorHandle}</span>
-            <span aria-hidden="true" class="opacity-45">
-              ·
-            </span>
-            <span>{SITE.author}</span>
-          </a>
-
-          <span
-            aria-hidden="true"
-            class:list={["opacity-45", !showLatestBand && "lg:hidden"]}
-          >
-            ·
-          </span>
-          <a
-            href="#browse"
-            class:list={[
-              "text-primary touch-target-coarse inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-0",
-              !showLatestBand && "lg:hidden",
-            ]}
-          >
-            开始阅读 ↓
-          </a>
+                class:list={["opacity-45", !showLatestBand && "lg:hidden"]}
+              >
+                ·
+              </span>
+              <a
+                href="#browse"
+                class:list={[
+                  "text-primary touch-target-coarse inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-0",
+                  !showLatestBand && "lg:hidden",
+                ]}
+              >
+                开始阅读 ↓
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -195,8 +205,7 @@ const firstPage = slices[0];
             <div
               class:list={[
                 "grid grid-cols-1 gap-4",
-                firstPage.items.length === 2 && "md:grid-cols-2",
-                firstPage.items.length >= 3 && "xl:grid-cols-3",
+                firstPage.items.length >= 2 && "md:grid-cols-2",
               ]}
             >
               {firstPage.items.map((post) => (

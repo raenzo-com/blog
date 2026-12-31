@@ -42,75 +42,81 @@ const commitId = import.meta.env.PUBLIC_COMMIT_ID || "dev";
           </div>
           <p class="text-muted-foreground pt-0.5 font-mono text-[11px]">
             © {year} {SITE.author} ({SITE.authorHandle} · {SITE.authorUnit}) ·{" "}
-            <span class="text-brand-lavender">raenzo.com</span> ·{" "}
-            <span title="Build commit">{commitId}</span>
+            <span>raenzo.com</span> ·{" "}
+            <span title="Build commit">rev {commitId}</span>
           </p>
         </div>
 
-        <div class="flex flex-col gap-2">
-          <h2 class="zed-subheader">导航</h2>
-          <ul class="space-y-1 text-sm md:space-y-1.5">
-            <li>
-              <a
-                href="/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
-              >
-                首页
-              </a>
-            </li>
-            <li>
-              <a
-                href="/archives/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
-              >
-                归档
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tags/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
-              >
-                标签
-              </a>
-            </li>
-            <li>
-              <a
-                href="/about/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
-              >
-                关于
-              </a>
-            </li>
-          </ul>
-        </div>
+        <div class="grid grid-cols-2 gap-6 md:contents">
+          <div class="flex flex-col gap-2">
+            <h2 class="zed-subheader">导航</h2>
+            <ul class="space-y-1 text-sm md:space-y-1.5">
+              <li>
+                <a
+                  href="/"
+                  class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
+                >
+                  首页
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/archives/"
+                  class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
+                >
+                  归档
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/tags/"
+                  class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
+                >
+                  标签
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/about/"
+                  class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
+                >
+                  关于
+                </a>
+              </li>
+            </ul>
+          </div>
 
-        <div class="flex flex-col gap-2">
-          <h2 class="zed-subheader">检索与技术栈</h2>
-          <ul class="space-y-1 text-sm md:space-y-1.5">
-            <li>
-              <a
-                href="/search/"
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
-              >
-                站内搜索
-              </a>
-            </li>
-            <li>
-              <a
-                href="/rss.xml"
-                data-no-wait-cursor
-                class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
-              >
-                RSS 订阅
-              </a>
-            </li>
-          </ul>
-          <ul class="text-muted-foreground pt-1 space-y-1 font-mono text-xs leading-relaxed">
-            <li>Catppuccin Latte / Mocha</li>
-            <li>Noto Serif SC · Maple Mono · LXGW</li>
-            <li>Astro 7 · Sätteri · Pele</li>
-          </ul>
+          <div class="flex flex-col gap-2">
+            <h2 class="zed-subheader">检索与技术栈</h2>
+            <ul class="space-y-1 text-sm md:space-y-1.5">
+              <li>
+                <a
+                  href="/search/"
+                  class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
+                >
+                  站内搜索
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/rss.xml"
+                  data-no-wait-cursor
+                  class="text-body hover:text-primary decoration-primary/20 hover:decoration-primary/70 -mx-2 inline-flex min-h-11 min-w-11 items-center px-2 underline underline-offset-3 md:mx-0 md:min-h-0 md:min-w-0 md:px-0"
+                >
+                  RSS 订阅
+                </a>
+              </li>
+            </ul>
+            <ul class="text-muted-foreground pt-1 space-y-1 font-mono text-xs leading-relaxed">
+              <li>Catppuccin Latte / Mocha</li>
+              <li class="flex flex-wrap gap-x-2 gap-y-0.5">
+                <span class="whitespace-nowrap">Noto Serif SC</span>
+                <span class="whitespace-nowrap">Maple Mono</span>
+                <span class="whitespace-nowrap">LXGW</span>
+              </li>
+              <li>Astro 7 · Sätteri · Pele</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>

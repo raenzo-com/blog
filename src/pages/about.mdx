@@ -26,7 +26,8 @@ import UnitFormationDossier from "../components/UnitFormationDossier.astro";
     height={160}
     format="webp"
     quality={85}
-    loading="lazy"
+    loading="eager"
+    fetchpriority="high"
     decoding="async"
     class="block size-20 rounded-[2px]"
   />

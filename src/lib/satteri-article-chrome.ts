@@ -89,9 +89,6 @@ export function createArticleChromePlugin(): HastPluginEntry {
             tagName: "div",
             properties: {
               className: ["table-scroll-wrap", "not-heti"],
-              tabIndex: 0,
-              role: "region",
-              "aria-label": "可横向滚动的表格",
             },
             children: [node],
           } as unknown as HastNode;

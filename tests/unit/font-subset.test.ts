@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  MONO_BASE_SYMBOLS,
   extractFontCharsFromHtml,
   injectFontHeadTags,
   mergeWithBaseline,
@@ -103,5 +104,26 @@ describe("mergeWithBaseline & injectFontHeadTags", () => {
 
     const postHtml = injectFontHeadTags(baseHtml, assets, true);
     expect(postHtml).toContain("lxgw-wenkai-gb.33333333.woff2");
+  });
+
+  it("covers all dynamic monospace UI string literals in MONO_BASE_SYMBOLS", () => {
+    const baseline = new Set(MONO_BASE_SYMBOLS);
+    const dynamicMonoStrings = [
+      "拖拽平移 · Ctrl+滚轮缩放 · 双击切换全览",
+      "拖拽平移 · ⌘+滚轮缩放 · 双击切换全览",
+      "拖拽平移 · 双指缩放 · 双击切换全览",
+      "方向键平移 · +/- 缩放 · F 全览 · 0 重置",
+      "没有找到与「」匹配的文章。",
+      "搜索时出现错误，请稍后重试。",
+      "已重置为清晰视图",
+      "已复制",
+      "复制失败",
+    ];
+    for (const phrase of dynamicMonoStrings) {
+      for (const ch of phrase) {
+        if (/\s/.test(ch)) continue;
+        expect(baseline.has(ch), `missing mono glyph: ${ch}`).toBe(true);
+      }
+    }
   });
 });

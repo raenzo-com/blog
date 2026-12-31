@@ -236,7 +236,7 @@ test.describe("Pagefind search modal and /search/ page", () => {
     await expect(input).toBeFocused();
 
     await input.fill("排版");
-    const options = page.locator('#inline-search-results [role="option"]');
+    const options = page.locator("#inline-search-results a.search-result-item");
     await expect(options.first()).toBeVisible({ timeout: 10_000 });
     expect(await options.count()).toBeGreaterThanOrEqual(1);
 

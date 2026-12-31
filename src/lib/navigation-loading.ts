@@ -1,7 +1,7 @@
 export const LOADING_CURSOR_CLASS = "loading-cursor";
 export const LOADING_BAR_ATTR = "data-nav-loading-bar";
 export const LOADING_BAR_DELAY_MS = 150;
-export const DEFAULT_NAV_LOADING_TIMEOUT_MS = 2_500;
+export const DEFAULT_NAV_LOADING_TIMEOUT_MS = 10_000;
 export const DUPLICATE_CLICK_DEBOUNCE_MS = 400;
 
 export interface NavLinkLike {

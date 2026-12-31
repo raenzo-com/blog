@@ -50,12 +50,11 @@ const extraTagCount = hiddenTags.length;
     {extraTagCount > 0 && (
       <span title={hiddenTags.join("、")}>+{extraTagCount}</span>
     )}
-    <span
-      aria-hidden="true"
-      class="text-muted-foreground/35 hidden text-xs sm:inline"
-    >
-      |
-    </span>
+    {visibleTags.length > 0 && (
+      <span aria-hidden="true" class="text-muted-foreground/35 text-xs">
+        |
+      </span>
+    )}
     <span class="whitespace-nowrap">{stats.minutes} 分钟</span>
     <span aria-hidden="true" class="text-muted-foreground/35 text-xs">
       ·

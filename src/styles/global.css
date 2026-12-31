@@ -261,6 +261,11 @@
     overflow-x: clip;
   }
 
+  html:has(#site-search-dialog[open]),
+  html[data-toc-open="true"] {
+    overflow: hidden;
+  }
+
   ::selection {
     background-color: color-mix(
       in oklab,
@@ -473,19 +478,35 @@
 }
 
 a.zed-badge {
-  min-height: 2.75rem;
-  padding-inline: 0.75rem;
+  position: relative;
+  min-height: 1.75rem;
+  padding-inline: 0.6rem;
+  padding-block: 0.25rem;
+}
+
+a.zed-badge::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
 }
 
 @media (min-width: 640px) {
   a.zed-badge {
     min-height: 1.625rem;
     padding-inline: 0.5rem;
+    padding-block: 0.1875rem;
+  }
+
+  a.zed-badge::after {
+    inset: 0;
   }
 }
 
-@media (pointer: coarse) {
-  a.zed-badge,
+@media (any-pointer: coarse) {
+  a.zed-badge::after {
+    inset: -8px -4px;
+  }
+
   .touch-target-coarse,
   header a,
   header nav a,
