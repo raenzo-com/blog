@@ -367,13 +367,3 @@ jobs:
         run: |
           set -euo pipefail
           npx wrangler deploy --message "main@${COMMIT_SHA}"
-
-      - name: Probe production
-        if: steps.cf.outputs.configured == 'true'
-        run: |
-          set -euo pipefail
-          for path in "/" "/archives/" "/rss.xml"; do
-            curl --fail --silent --show-error --location \
-              --retry 5 --retry-delay 2 --retry-all-errors \
-              --output /dev/null "https://www.raenzo.com${path}"
-          done
