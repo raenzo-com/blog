@@ -1,0 +1,78 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface Props {
+  lightSrc: ImageMetadata;
+  darkSrc: ImageMetadata;
+  alt: string;
+  width: number;
+  height: number;
+  loading?: "eager" | "lazy";
+  fetchpriority?: "high" | "low" | "auto";
+  imgClass?: string;
+  frameClass?: string;
+  showCorners?: boolean;
+}
+
+const {
+  lightSrc,
+  darkSrc,
+  alt,
+  width,
+  height,
+  loading = "lazy",
+  fetchpriority,
+  imgClass = "size-12 rounded-[2px] object-cover",
+  frameClass = "",
+  showCorners = false,
+} = Astro.props;
+---
+
+<div
+  data-unit-avatar-frame
+  class:list={[
+    "relative shrink-0 self-start rounded-[4px] border border-[var(--hairline-strong)] bg-[var(--catppuccin-color-mantle)] p-1",
+    frameClass,
+  ]}
+>
+  {showCorners && (
+    <>
+      <span
+        aria-hidden="true"
+        class="border-brand-lavender/65 pointer-events-none absolute -top-px -left-px size-1.5 border-t border-l"
+      ></span>
+      <span
+        aria-hidden="true"
+        class="border-primary/70 pointer-events-none absolute -right-px -bottom-px size-1.5 border-r border-b"
+      ></span>
+    </>
+  )}
+
+  <Image
+    src={lightSrc}
+    alt={alt}
+    width={width}
+    height={height}
+    format="webp"
+    quality={85}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding="async"
+    data-avatar-theme="latte"
+    class:list={["block dark:hidden", imgClass]}
+  />
+  <Image
+    src={darkSrc}
+    alt={alt}
+    width={width}
+    height={height}
+    format="webp"
+    quality={85}
+    loading={loading}
+    fetchpriority={fetchpriority}
+    decoding="async"
+    data-avatar-theme="mocha"
+    class:list={["hidden dark:block", imgClass]}
+  />
+</div>

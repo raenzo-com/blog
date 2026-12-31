@@ -4,8 +4,9 @@ title: "关于 RaeN 0L"
 description: "Ryan Valor（ry2d / Unit 2D）的个人博客 RaeN 0L（Unit 0L）：关于 1S 0L 2C 2D 编队体系、写作初衷与静态站点技术栈。"
 ---
 
-import { Image } from "astro:assets";
 import avatarImg from "../assets/avatar.png";
+import avatarLatteImg from "../assets/avatar-latte.png";
+import UnitAvatar from "../components/UnitAvatar.astro";
 import UnitFormationDossier from "../components/UnitFormationDossier.astro";
 
 <div class="not-heti relative mb-10 flex flex-col gap-4 rounded-[4px] border border-[var(--hairline-strong)] bg-[var(--card-surface)] p-5 shadow-[var(--card-inset)] sm:flex-row sm:items-center">
@@ -18,20 +19,16 @@ import UnitFormationDossier from "../components/UnitFormationDossier.astro";
     class="border-brand-lavender/70 pointer-events-none absolute -right-px -bottom-px size-2.5 border-r-[1.5px] border-b-[1.5px]"
   ></span>
 
-<div class="shrink-0 self-start rounded-[4px] border border-[var(--hairline-strong)] bg-[#181825] p-1">
-  <Image
-    src={avatarImg}
-    alt="Ryan Valor（Unit 2D / ry2d）的 RV 徽章头像"
-    width={160}
-    height={160}
-    format="webp"
-    quality={85}
-    loading="eager"
-    fetchpriority="high"
-    decoding="async"
-    class="block size-20 rounded-[2px]"
-  />
-</div>
+<UnitAvatar
+  lightSrc={avatarLatteImg}
+  darkSrc={avatarImg}
+  alt="Ryan Valor（Unit 2D / ry2d）的 RV 徽章头像"
+  width={160}
+  height={160}
+  loading="eager"
+  fetchpriority="high"
+  imgClass="size-20 rounded-[2px] object-cover"
+/>
 
   <div class="min-w-0 flex-1">
     <div class="flex flex-wrap items-center gap-2">
