@@ -43,12 +43,12 @@
 | `favicon.svg` | `512 × 512` 纯矢量路径 | Catppuccin Mocha 底色 + 几何 `0L` 标识，无字体依赖，小尺寸（16px）同样清晰 |
 | `og.png` | `1200 × 630` PNG | Open Graph 社交分享封面图（基于 `og.svg` 渲染） |
 | `og.svg` | `1200 × 630` SVG | `og.png` 矢量源文件 |
-| `avatar.png` | `1024 × 1024` PNG | Ryan Valor（Unit 2D / `ry2d`）专属 `RV` 徽章头像（顶部微标已同步为 `UNIT 2D`） |
-| `avatar.svg` | `1024 × 1024` SVG | `avatar.png` 矢量源文件 |
+| `avatar.png` / `avatar-latte.png` | `1024 × 1024` PNG | Ryan Valor（Unit 2D / `ry2d`）专属 `RV` 徽章头像（Mocha 深色 / Latte 浅色双主题，顶部微标 `UNIT 2D`） |
+| `avatar.svg` / `avatar-latte.svg` | `1024 × 1024` SVG | `avatar.png` / `avatar-latte.png` 矢量源文件 |
 | `avatar-illustrated.png` | `1:1` PNG | Ryan Valor 轻二次元人物插画头像（Catppuccin Mocha 底色 + 薰衣草紫菱形光环 + 领口薄荷绿菱形徽章） |
-| `unit-1s-mech.png` | `1024 × 1024` PNG | Unit 1S（Agent Swarm）机械中枢版 Lead 头像（源自 `units/agent-swarm/lead-mech-avatar.png`） |
-| `unit-0l-blog.png` / `.svg` | `1024 × 1024` PNG / SVG | Unit 0L（RaeN 0L）专属 `0L` 徽章头像（源自 `units/blog/avatar.{png,svg}`） |
-| `unit-2c-cluster.png` / `.svg` | `1024 × 1024` PNG / SVG | Unit 2C（Cluster）专属 `2C` 徽章头像（源自 `units/cluster/avatar.{png,svg}`） |
+| `unit-1s-mech.png` / `-latte.png` | `1024 × 1024` PNG | Unit 1S（Agent Swarm）机械中枢版 Lead 头像（深色 / 浅色双主题，源自 `units/agent-swarm/lead-mech-avatar{,-latte}.png`） |
+| `unit-0l-blog.png` / `-latte.{png,svg}` | `1024 × 1024` PNG / SVG | Unit 0L（RaeN 0L）专属 `0L` 徽章头像（深色 / 浅色双主题，源自 `units/blog/avatar{,-latte}.{png,svg}`） |
+| `unit-2c-cluster.png` / `-latte.{png,svg}` | `1024 × 1024` PNG / SVG | Unit 2C（Cluster）专属 `2C` 徽章头像（深色 / 浅色双主题，源自 `units/cluster/avatar{,-latte}.{png,svg}`） |
 
 ### 色板参考（Catppuccin Mocha / Latte 双主题）
 

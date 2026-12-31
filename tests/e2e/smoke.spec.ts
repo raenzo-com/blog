@@ -33,13 +33,53 @@ test.describe("routes and feeds", () => {
     await expect(page.locator("footer")).toContainText("One soul to see today");
     await expect(page.locator("footer")).toContainText("UNIT 2D");
 
-    // About page presents the UNIT 2D dossier and all four formation units
+    // About page presents the UNIT 2D dossier, all four formation units, and theme-adaptive avatars
     await page.goto("/about/");
     await expect(page.locator("#article-body")).toContainText("UNIT 2D");
     await expect(page.locator("#article-body")).toContainText("ry2d");
     for (const code of ["1S", "0L", "2C", "2D"]) {
       await expect(page.locator("#article-body dl")).toContainText(code);
     }
+
+    // Light mode (Latte) shows light-backed unit avatars and Mantle frame; dark mode (Mocha) switches to dark avatars
+    await page.locator('[data-theme-option="latte"]').click();
+    await expect(
+      page.locator('#article-body img[data-avatar-theme="latte"]'),
+    ).toHaveCount(5);
+    for (const img of await page
+      .locator('#article-body img[data-avatar-theme="latte"]')
+      .all()) {
+      await expect(img).toBeVisible();
+    }
+    for (const img of await page
+      .locator('#article-body img[data-avatar-theme="mocha"]')
+      .all()) {
+      await expect(img).toBeHidden();
+    }
+    expect(
+      await page
+        .locator("#article-body [data-unit-avatar-frame]")
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+    ).toBe("rgb(230, 233, 239)");
+
+    await page.locator('[data-theme-option="mocha"]').click();
+    for (const img of await page
+      .locator('#article-body img[data-avatar-theme="mocha"]')
+      .all()) {
+      await expect(img).toBeVisible();
+    }
+    for (const img of await page
+      .locator('#article-body img[data-avatar-theme="latte"]')
+      .all()) {
+      await expect(img).toBeHidden();
+    }
+    expect(
+      await page
+        .locator("#article-body [data-unit-avatar-frame]")
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+    ).toBe("rgb(24, 24, 37)");
   });
 
   test("core routes return 200 with single H1 and proper landmarks", async ({
