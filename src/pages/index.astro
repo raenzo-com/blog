@@ -17,9 +17,10 @@ import { SITE } from "../lib/site";
 const allPosts = getVisibleSortedPosts(await getCollection("posts"));
 const showLatestBand = allPosts.length > 3;
 const latestThree = showLatestBand ? allPosts.slice(0, 3) : [];
+const browsePosts = showLatestBand ? allPosts.slice(3) : allPosts;
 const tags = collectTags(allPosts);
 const newestSlug = allPosts[0] ? getPostSlug(allPosts[0]) : "";
-const firstPage = paginatePosts(allPosts, SITE.postsPerPage)[0];
+const firstPage = paginatePosts(browsePosts, SITE.postsPerPage)[0];
 ---
 
 <BaseLayout
@@ -74,18 +75,23 @@ const firstPage = paginatePosts(allPosts, SITE.postsPerPage)[0];
           {SITE.description}
         </p>
 
-        <div class="text-muted-foreground mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.04em] uppercase">
+        <div class="text-muted-foreground mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.04em]">
           <span class="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
               class="bg-primary inline-block size-1.5 rounded-full"
             ></span>
-            <span>UNIT 0L // PERSONAL ARCHIVE</span>
+            <span>0L 号机 // 个人日志</span>
           </span>
           <span aria-hidden="true" class="opacity-45">
             ·
           </span>
-          <span class="tabular-nums">{allPosts.length} LOGS INDEXED</span>
+          <a
+            href="#browse"
+            class="text-primary touch-target-coarse inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-0"
+          >
+            开始阅读 ↓
+          </a>
         </div>
       </div>
     </div>
@@ -95,10 +101,10 @@ const firstPage = paginatePosts(allPosts, SITE.postsPerPage)[0];
     <>
       <SectionDivider />
 
-      <!-- 2. Latest 3 post cards (only shown once post count exceeds 3 so posts are never duplicated back-to-back) -->
+      <!-- 2. Latest 3 post cards (only shown once post count exceeds 3; excluded from page 1 browse rows below) -->
       <section aria-label="最新文章" class="px-4 py-5 lg:px-8 lg:py-8">
         <div class="mb-4 flex items-center justify-between">
-          <h2 class="zed-subheader">最新文章 · Latest</h2>
+          <h2 class="zed-subheader">最新文章</h2>
           <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
             共 {allPosts.length} 篇
           </span>
@@ -126,10 +132,12 @@ const firstPage = paginatePosts(allPosts, SITE.postsPerPage)[0];
       <div>
         <div class="mb-4 flex items-center justify-between px-1">
           <h2 class="zed-subheader">
-            {showLatestBand ? "全部文章 · All Posts" : "最新与全部文章 · Posts"}
+            {showLatestBand ? "更多文章" : "全部文章"}
           </h2>
           <span class="text-muted-foreground font-mono text-[11px] tabular-nums">
-            共 {allPosts.length} 篇
+            {showLatestBand
+              ? `其余 ${browsePosts.length} 篇`
+              : `共 ${allPosts.length} 篇`}
           </span>
         </div>
 
@@ -147,7 +155,8 @@ const firstPage = paginatePosts(allPosts, SITE.postsPerPage)[0];
             <div
               class:list={[
                 "grid grid-cols-1 gap-4",
-                firstPage.items.length >= 2 && "md:grid-cols-2",
+                firstPage.items.length === 2 && "md:grid-cols-2",
+                firstPage.items.length >= 3 && "xl:grid-cols-3",
               ]}
             >
               {firstPage.items.map((post) => (

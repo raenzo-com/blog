@@ -38,6 +38,8 @@ const MONO_CLASSES = new Set([
   "zed-badge",
   "mermaid-header",
   "mermaid-zoom-btn",
+  "mermaid-zoom-hint",
+  "mermaid-source-summary",
   "code-block-header",
   "code-copy-btn",
 ]);
@@ -50,7 +52,7 @@ const SERIF_BASE_SYMBOLS =
   BASE_ASCII + "·—–…“”‘’、。，．：；？！（）《》「」『』【】";
 const MONO_BASE_SYMBOLS =
   BASE_ASCII +
-  "·—–…→←↑↓⌘©®™°×÷±≈≠≤≥“”‘’找到篇文章索引已就绪请输入关键词开始搜索暂不可用中出错条结果";
+  "·—–…→←↑↓−⌘©®™°×÷±≈≠≤≥，、“”‘’找到篇文章索引已就绪请输入关键词开始搜索暂不可用中出错条结果拖拽平移双指缩放双击切换全览放大查看复制失败当前为开发模式且尚未生成请先执行构建后再试检查网络连接重试没有与匹配显示前清空搜索浏览标签查看归档正在准备加载脚本流程图时序甘特状态类实体关系饼";
 const LXGW_BASE_SYMBOLS =
   BASE_ASCII + "·—–…“”‘’、。，．：；？！（）《》「」『』【】";
 

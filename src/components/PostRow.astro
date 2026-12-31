@@ -17,6 +17,8 @@ const postUrl = getPostUrl(post);
 const dateStr = formatDate(post.data.pubDate);
 const stats = estimateReadingTime(post.body);
 const tagSlugs = post.data.tags.map(normalizeTagSlug);
+const visibleTags = post.data.tags.slice(0, 2);
+const extraTagCount = Math.max(0, post.data.tags.length - visibleTags.length);
 ---
 
 <a
@@ -40,26 +42,22 @@ const tagSlugs = post.data.tags.map(normalizeTagSlug);
   ></span>
 
   <!-- Right metadata: tags + reading time + mono date -->
-  <div class="flex shrink-0 flex-wrap items-center gap-1.5">
-    {post.data.tags.slice(0, 2).map((tag) => (
-      <span class="zed-badge zed-badge-neutral">{tag}</span>
+  <div class="flex shrink-0 flex-wrap items-center gap-2 font-mono text-[0.6875rem] text-muted-foreground tabular-nums">
+    {visibleTags.map((tag) => (
+      <span class="whitespace-nowrap">#{tag}</span>
     ))}
+    {extraTagCount > 0 && <span class="opacity-75">+{extraTagCount}</span>}
     <span
       aria-hidden="true"
       class="text-muted-foreground/35 hidden text-xs sm:inline"
     >
       |
     </span>
-    <span class="text-muted-foreground font-mono text-[0.6875rem] tabular-nums">
-      {stats.minutes} min
-    </span>
+    <span class="whitespace-nowrap">{stats.minutes} min</span>
     <span aria-hidden="true" class="text-muted-foreground/35 text-xs">
       ·
     </span>
-    <time
-      datetime={post.data.pubDate.toISOString()}
-      class="text-muted-foreground font-mono text-[0.6875rem] tabular-nums"
-    >
+    <time datetime={post.data.pubDate.toISOString()} class="whitespace-nowrap">
       {dateStr}
     </time>
   </div>

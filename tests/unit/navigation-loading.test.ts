@@ -113,6 +113,13 @@ describe("resolveNavigableInternalUrl", () => {
         BASE_LOCATION,
       ),
     ).toBeNull();
+
+    expect(
+      resolveNavigableInternalUrl(
+        makeLink({ href: "/rss.xml" }),
+        BASE_LOCATION,
+      ),
+    ).toBeNull();
   });
 });
 
@@ -133,9 +140,13 @@ describe("createNavigationLoadingState", () => {
     expect(state.getPendingHref()).toBe("https://www.raenzo.com/archives/");
     expect(toggles).toEqual([true]);
 
-    // Duplicate click on the same URL is blocked
+    // Duplicate click on the same URL within debounce window is blocked
     expect(state.start("https://www.raenzo.com/archives/")).toBe(false);
     expect(toggles).toEqual([true]);
+
+    // After the brief duplicate-click debounce expires, retrying the same URL is allowed
+    vi.advanceTimersByTime(450);
+    expect(state.start("https://www.raenzo.com/archives/")).toBe(true);
 
     // Clicking a different URL is allowed and resets timeout
     vi.advanceTimersByTime(4000);

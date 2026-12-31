@@ -8,17 +8,19 @@ import { Image } from "astro:assets";
 import avatarImg from "../assets/avatar.png";
 
 <div class="bg-card mb-10 flex flex-col gap-4 rounded-[4px] border border-[var(--hairline-strong)] p-5 sm:flex-row sm:items-center">
-  <Image
-    src={avatarImg}
-    alt="Ryan Valor 的 RV 徽章头像"
-    width={160}
-    height={160}
-    format="webp"
-    quality={85}
-    loading="lazy"
-    decoding="async"
-    class="size-20 shrink-0 rounded-[4px] border border-[var(--hairline-strong)]"
-  />
+  <div class="shrink-0 self-start rounded-[4px] border border-[var(--hairline-strong)] bg-[#181825] p-1">
+    <Image
+      src={avatarImg}
+      alt="Ryan Valor 的 RV 徽章头像"
+      width={160}
+      height={160}
+      format="webp"
+      quality={85}
+      loading="lazy"
+      decoding="async"
+      class="size-20 rounded-[2px]"
+    />
+  </div>
   <div class="min-w-0">
     <div class="text-foreground font-serif text-lg font-semibold">
       Ryan Valor

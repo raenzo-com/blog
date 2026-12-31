@@ -44,7 +44,7 @@
   --pele-line: var(--catppuccin-color-overlay2);
   --pele-surface: var(--catppuccin-color-surface0);
   --pele-surface-alt: var(--catppuccin-color-surface1);
-  --pele-border: var(--catppuccin-color-overlay1);
+  --pele-border: var(--catppuccin-color-overlay2);
   --pele-accent: var(--brand-accent);
   --pele-critical: var(--catppuccin-color-red);
   --pele-error: var(--catppuccin-color-red);
@@ -103,7 +103,9 @@
 
 .mermaid-header-actions {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.4rem;
   margin-left: auto;
 }
@@ -143,7 +145,7 @@
     background-color 120ms ease;
 }
 
-.mermaid-zoom-btn:hover:not(:disabled) {
+.mermaid-zoom-btn:hover:not(:disabled):not([aria-disabled="true"]) {
   border-color: color-mix(in oklab, var(--brand-accent) 50%, transparent);
   color: var(--brand-accent);
 }
@@ -158,8 +160,9 @@
   color: var(--brand-accent);
 }
 
-.mermaid-zoom-btn:disabled {
-  opacity: 0.38;
+.mermaid-zoom-btn:disabled,
+.mermaid-zoom-btn[aria-disabled="true"] {
+  opacity: 0.48;
   cursor: default;
 }
 
@@ -184,7 +187,7 @@
 
 /* Wide diagrams stay at crisp 100% native size on first paint (zero-flash, zero-CLS) */
 .mermaid-figure[data-wide-diagram="true"] .mermaid-stage {
-  height: clamp(220px, calc(var(--mermaid-h, 160px) + 72px), 440px);
+  height: clamp(132px, calc(var(--mermaid-h, 160px) + 64px), 440px);
   padding: 0;
   justify-content: flex-start;
   overflow-x: auto;
@@ -203,7 +206,7 @@
 
 /* Active pan/zoom viewport controlled via SVG viewBox */
 .mermaid-stage[data-zoom-active="true"] {
-  height: clamp(220px, calc(var(--mermaid-h, 160px) + 72px), 440px);
+  height: clamp(132px, calc(var(--mermaid-h, 160px) + 64px), 440px);
   padding: 0;
   overflow: hidden;
   cursor: grab;
@@ -228,21 +231,21 @@
   margin: 0 !important;
 }
 
-/* Subtle bottom pan-position indicator for wide diagrams */
+/* Subtle bottom horizontal pan-position indicator & drag hint bar outside diagram canvas */
 .mermaid-pan-track {
   position: absolute;
   left: 0.75rem;
   right: 0.75rem;
   bottom: 0.45rem;
-  height: 3px;
+  height: 4px;
   border-radius: 999px;
   background-color: color-mix(
     in oklab,
-    var(--hairline-strong) 55%,
+    var(--hairline-strong) 60%,
     transparent
   );
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 0.9;
   transition: opacity 150ms ease;
 }
 
@@ -255,7 +258,67 @@
   top: 0;
   bottom: 0;
   border-radius: 999px;
-  background-color: color-mix(in oklab, var(--brand-accent) 65%, transparent);
+  background-color: var(--brand-accent);
+}
+
+.mermaid-zoom-hint {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.25rem 0.75rem;
+  border-top: 1px solid var(--hairline);
+  background-color: color-mix(
+    in oklab,
+    var(--catppuccin-color-base) 45%,
+    var(--code-surface)
+  );
+  color: var(--muted-fg);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.mermaid-zoom-hint[hidden] {
+  display: none;
+}
+
+.mermaid-source {
+  border-top: 1px solid var(--hairline);
+  background-color: color-mix(
+    in oklab,
+    var(--catppuccin-color-base) 35%,
+    var(--code-surface)
+  );
+}
+
+.mermaid-source-summary {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted-fg);
+  user-select: none;
+}
+
+.mermaid-source-summary:hover {
+  color: var(--brand-accent);
+}
+
+.mermaid-source-pre {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--hairline);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--catppuccin-color-text);
+  background-color: var(--code-surface);
 }
 
 /* ============================================================================
@@ -320,56 +383,49 @@
   margin-block-end: 0.5rem;
 }
 
-/* Zed-style click-to-copy heading links on article H2/H3/H4 */
+/* Zed-style click-to-copy heading anchor button on article H2/H3/H4 */
 .article-body.heti .heading-anchor {
-  position: relative;
-  display: inline-flex;
-  align-items: flex-start;
-  max-width: 100%;
-  color: inherit;
-  text-decoration: none;
-  border-bottom: 0;
-  border-block-end: 0;
-  padding-bottom: 0;
-  padding-block-end: 0;
-  cursor: pointer;
-}
-
-.article-body.heti .heading-anchor:hover {
-  border-bottom: 0;
-  border-block-end: 0;
-  padding-bottom: 0;
-  padding-block-end: 0;
-  text-decoration: none;
-}
-
-/* Invisible hover bridge so moving from heading text to the left # badge never drops hover */
-.article-body.heti .heading-anchor::before {
-  content: "";
   position: absolute;
   left: -2rem;
-  top: 0;
-  bottom: 0;
-  width: 2rem;
-}
-
-.article-body.heti .heading-anchor:focus-visible {
-  border-radius: 3px;
-}
-
-.article-body.heti .heading-anchor-text {
-  min-width: 0;
-}
-
-.article-body.heti .heading-anchor-badge {
-  position: absolute;
-  left: -1.85rem;
-  top: 0.16em;
+  top: 0.14em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Invisible hover bridge between left gutter button and heading text */
+.article-body.heti .heading-anchor::before {
+  content: "";
+  position: absolute;
+  inset: -0.25rem -0.5rem -0.25rem -0.25rem;
+}
+
+.article-body.heti h3 .heading-anchor {
+  top: 0.06em;
+}
+
+.article-body.heti h4 .heading-anchor {
+  top: 0;
+}
+
+.article-body.heti .heading-anchor:focus-visible {
+  border-radius: 4px;
+}
+
+.article-body.heti .heading-anchor-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
   border-radius: 4px;
   border: 1px solid var(--hairline-strong);
   background-color: var(--card-surface);
@@ -384,14 +440,6 @@
     border-color 130ms ease,
     background-color 130ms ease,
     color 130ms ease;
-}
-
-.article-body.heti h3 .heading-anchor-badge {
-  top: 0.08em;
-}
-
-.article-body.heti h4 .heading-anchor-badge {
-  top: 0.02em;
 }
 
 .article-body.heti .heading-anchor-icon {
@@ -441,27 +489,18 @@
   );
 }
 
-.article-body.heti .heading-anchor-standalone {
-  position: absolute;
-  left: -1.85rem;
-  top: 0.16em;
-  width: 1.375rem;
-  height: 1.375rem;
-}
+@media (max-width: 1023px), (pointer: coarse) {
+  .article-body.heti :is(h2[id], h3[id], h4[id]) {
+    padding-inline-end: 3rem;
+  }
 
-.article-body.heti .heading-anchor-standalone::before {
-  display: none;
-}
-
-.article-body.heti .heading-anchor-standalone .heading-anchor-badge {
-  position: relative;
-  left: 0;
-  top: 0;
-}
-
-@media (max-width: 1023px) {
   .article-body.heti .heading-anchor {
-    display: inline;
+    left: auto;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
   }
 
   .article-body.heti .heading-anchor::before {
@@ -469,26 +508,19 @@
   }
 
   .article-body.heti .heading-anchor-badge {
-    position: relative;
-    left: auto;
-    top: auto;
-    margin-left: 0.4rem;
-    vertical-align: 0.08em;
-    opacity: 0.58;
+    opacity: 1;
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--muted-fg);
     transform: none;
   }
 
-  .article-body.heti h3 .heading-anchor-badge,
-  .article-body.heti h4 .heading-anchor-badge {
-    top: auto;
-  }
-
-  .article-body.heti .heading-anchor-standalone {
-    position: static;
-    display: inline-flex;
-    width: auto;
-    height: auto;
-    vertical-align: middle;
+  .article-body.heti .heading-anchor:focus-visible .heading-anchor-badge,
+  .article-body.heti .heading-anchor[data-copied="true"] .heading-anchor-badge {
+    border-color: var(--hairline-strong);
+    background-color: var(--card-surface);
+    color: var(--brand-accent);
   }
 }
 
@@ -507,6 +539,7 @@
   margin-block-end: 1.15rem;
   text-align: justify;
   text-justify: inter-ideograph;
+  text-wrap: pretty;
 }
 
 @media (max-width: 480px) {
@@ -585,6 +618,19 @@
   overflow-wrap: break-word;
 }
 
+.article-body.heti kbd {
+  font-family: var(--font-mono);
+  font-size: 0.8125em;
+  line-height: 1.2;
+  padding: 0.12em 0.42em;
+  margin-inline: 0.12em;
+  border-radius: 2px;
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--card-surface);
+  color: var(--catppuccin-color-text);
+  box-shadow: inset 0 -1px 0 var(--hairline-strong);
+}
+
 .article-body.heti a:not(.heading-anchor) > code {
   color: var(--brand-accent);
 }
@@ -623,6 +669,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.3rem;
+  min-width: 4.5rem;
   min-height: 28px;
   padding-inline: 0.6rem;
   border-radius: 2px;
@@ -648,13 +695,42 @@
 @media (pointer: coarse) {
   .article-body.heti .code-copy-btn,
   .mermaid-zoom-btn {
-    min-height: 36px;
-    padding-inline: 0.65rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.7rem;
+  }
+
+  .mermaid-zoom-controls {
+    gap: 0.375rem;
+  }
+
+  .article-body.heti details summary,
+  .mermaid-source-summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .article-body.heti sup > a[id^="user-content-fnref-"] {
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0.35rem 0.45rem;
+    margin: -0.35rem -0.15rem;
+    text-align: center;
+  }
+
+  .article-body.heti a[data-footnote-backref] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -0.5rem 0;
   }
 
   .mermaid-figure[data-wide-diagram="true"] .mermaid-stage,
   .mermaid-stage[data-zoom-active="true"] {
-    height: clamp(236px, calc(var(--mermaid-h, 160px) + 84px), 440px);
+    height: clamp(148px, calc(var(--mermaid-h, 160px) + 72px), 440px);
   }
 }
 
@@ -693,10 +769,44 @@
   color: var(--muted-fg);
 }
 
-/* Tables: Catppuccin borders and quiet header */
+.article-body.heti ul.contains-task-list,
+.article-body.heti ul:has(> li.task-list-item) {
+  list-style: none;
+  padding-inline-start: 0.35rem;
+}
+
+.article-body.heti li.task-list-item {
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.article-body.heti li.task-list-item > input[type="checkbox"] {
+  flex-shrink: 0;
+  cursor: default;
+  opacity: 0.9;
+  accent-color: var(--brand-accent);
+}
+
+/* Tables: scrollable container on narrow viewports + Catppuccin borders */
+.article-body.heti .table-scroll-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin-block: 1.5rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.article-body.heti .table-scroll-wrap:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--brand-accent) 75%, transparent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 .article-body.heti table {
   width: 100%;
-  margin-block: 1.5rem;
+  margin-block: 0;
   border-collapse: collapse;
   font-size: 0.9125rem;
   line-height: 1.55;
@@ -741,14 +851,30 @@
   filter: brightness(0.9) contrast(1.02);
 }
 
+.mocha
+  .article-body.heti
+  figure:not(.mermaid-figure)
+  img[data-theme-invert="true"] {
+  filter: invert(0.89) hue-rotate(180deg) contrast(0.95);
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not(.latte) .article-body.heti figure:not(.mermaid-figure) img,
   :root:not(.latte) .article-body.heti figure:not(.mermaid-figure) svg {
     filter: brightness(0.9) contrast(1.02);
   }
+
+  :root:not(.latte)
+    .article-body.heti
+    figure:not(.mermaid-figure)
+    img[data-theme-invert="true"] {
+    filter: invert(0.89) hue-rotate(180deg) contrast(0.95);
+  }
 }
 
 .article-body.heti figcaption {
+  display: block;
+  width: 100%;
   font-family: var(--font-lxgw);
   font-size: 0.84375rem;
   line-height: 1.55;

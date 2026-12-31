@@ -30,7 +30,7 @@ const resolvedDescription =
   currentPath={currentPath}
 >
   <header class="relative px-4 py-7 lg:px-12 lg:py-12">
-    <div class="flex max-w-[850px] flex-col gap-3">
+    <div class="mx-auto flex max-w-[42em] flex-col gap-3">
       <h1 class="text-foreground font-serif text-[1.875rem] leading-[1.25] font-semibold tracking-[0.01em] text-balance sm:text-[2rem]">
         {resolvedTitle}
       </h1>
@@ -48,7 +48,7 @@ const resolvedDescription =
   </div>
 
   <section class="relative px-4 py-8 lg:px-12 lg:py-12">
-    <div class="mx-auto w-full max-w-[42em] min-w-0 xl:mx-0">
+    <div class="mx-auto w-full max-w-[42em] min-w-0">
       <article id="article-body" class="article-body heti">
         <slot />
       </article>
@@ -63,32 +63,9 @@ const resolvedDescription =
 </BaseLayout>
 
 <script>
-  import { Heti } from "tailwindcss-heti/addon";
-  import { initHeadingCopyLinks } from "../lib/heading-links";
+  import { enhanceArticleProse } from "../lib/article-enhancements";
 
-  function enhancePageProse() {
-    const article = document.getElementById("article-body");
-    if (!article) return;
-
-    const announce = (msg: string) => {
-      const live = document.getElementById("article-live-region");
-      if (live) {
-        live.textContent = "";
-        requestAnimationFrame(() => {
-          live.textContent = msg;
-        });
-      }
-    };
-
-    if (article.dataset.hetiSpaced !== "true") {
-      article.dataset.hetiSpaced = "true";
-      const heti = new Heti("#article-body");
-      heti.spacingElement(article);
-    }
-
-    initHeadingCopyLinks(article, { announce });
-  }
-
-  enhancePageProse();
-  document.addEventListener("astro:page-load", enhancePageProse);
+  const run = () => enhanceArticleProse({ enableToc: false });
+  run();
+  document.addEventListener("astro:page-load", run);
 </script>

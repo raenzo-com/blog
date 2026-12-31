@@ -7,8 +7,10 @@ import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
 import tailwindcss from "@tailwindcss/vite";
 import { fontSubsetIntegration } from "./src/lib/astro-font-subset";
+import { createArticleChromePlugin } from "./src/lib/satteri-article-chrome";
 import { createFootnotesPlugin } from "./src/lib/satteri-footnotes";
 import { createPeleMermaidPlugin } from "./src/lib/satteri-pele-mermaid";
+import { createTaskListsPlugin } from "./src/lib/satteri-task-lists";
 
 const COMMIT_ID_LENGTH = 7;
 
@@ -92,7 +94,12 @@ export default defineConfig({
       transformers: [shikiLatteContrastTransformer],
     },
     processor: satteri({
-      hastPlugins: [createPeleMermaidPlugin(), createFootnotesPlugin()],
+      hastPlugins: [
+        createArticleChromePlugin(),
+        createPeleMermaidPlugin(),
+        createFootnotesPlugin(),
+        createTaskListsPlugin(),
+      ],
     }),
   },
 });

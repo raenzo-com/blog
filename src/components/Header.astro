@@ -25,7 +25,7 @@ function isActive(href: string): boolean {
 
 <header
   data-pagefind-ignore
-  class="zed-border bg-background/95 sticky top-0 z-50 min-h-[57px] w-full shrink-0 border-b backdrop-blur-[2px]"
+  class="zed-border bg-background sticky top-0 z-50 min-h-[57px] w-full shrink-0 border-b"
 >
   <div class="zed-shell-grid relative min-h-[57px]">
     <div aria-hidden="true" class="hidden md:block"></div>
@@ -61,7 +61,7 @@ function isActive(href: string): boolean {
               class:list={[
                 "inline-flex min-h-8 items-center rounded-[4px] border px-2.5 py-1 text-sm tracking-tight transition-colors",
                 isActive(item.href)
-                  ? "border-primary/30 bg-primary/8 text-primary font-medium"
+                  ? "border-[color-mix(in_oklab,var(--brand-accent)_55%,var(--hairline-strong))] bg-primary/8 text-primary font-medium"
                   : "text-body hover:bg-muted/60 hover:text-foreground border-transparent hover:border-[var(--hairline-strong)]",
               ]}
             >
@@ -77,6 +77,7 @@ function isActive(href: string): boolean {
           type="button"
           data-search-trigger
           aria-label="搜索文章（快捷键 Command+K 或 Ctrl+K）"
+          aria-keyshortcuts="Control+K Meta+K"
           class="zed-border-strong bg-background text-muted-foreground hover:border-primary/45 hover:bg-muted/50 hover:text-foreground inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-[4px] border px-2 text-[13px] transition-colors sm:min-h-8 sm:min-w-0 sm:px-2.5"
         >
           <Search
@@ -84,31 +85,15 @@ function isActive(href: string): boolean {
             strokeWidth={2}
           />
           <span class="hidden sm:inline">搜索文章</span>
-          <kbd class="zed-border-strong bg-background text-muted-foreground hidden min-h-5 items-center rounded-[2px] border px-1.5 font-mono text-[11px] leading-none sm:inline-flex">
-            ⌘K
+          <kbd
+            data-search-kbd
+            class="zed-border-strong bg-background text-muted-foreground hidden min-h-5 items-center rounded-[2px] border px-1.5 font-mono text-[11px] leading-none sm:inline-flex"
+          >
+            Ctrl + K
           </kbd>
         </button>
 
-        <!-- Compact 44x44 single-tap theme cycle on narrow mobile (<sm) -->
-        <button
-          type="button"
-          data-theme-cycle
-          aria-label="切换主题（当前：跟随系统）"
-          title="切换主题"
-          class="zed-border-strong bg-background text-muted-foreground hover:border-primary/45 hover:text-foreground inline-flex size-11 cursor-pointer items-center justify-center rounded-[4px] border transition-colors sm:hidden"
-        >
-          <span data-cycle-icon="system" class="inline-flex">
-            <Monitor className="size-4" strokeWidth={1.9} />
-          </span>
-          <span data-cycle-icon="latte" class="hidden">
-            <Sun className="size-4" strokeWidth={1.9} />
-          </span>
-          <span data-cycle-icon="mocha" class="hidden">
-            <Moon className="size-4" strokeWidth={1.9} />
-          </span>
-        </button>
-
-        <!-- 3-state Catppuccin Theme Switcher (System / Latte / Mocha) on sm+ -->
+        <!-- 3-state Catppuccin Theme Switcher (System / Latte / Mocha) on sm+; mobile drawer holds labeled selector -->
         <div
           role="group"
           aria-label="主题切换"
@@ -121,9 +106,10 @@ function isActive(href: string): boolean {
             aria-label="跟随系统主题"
             aria-pressed="true"
             title="跟随系统"
-            class="theme-opt text-muted-foreground hover:text-foreground inline-flex size-7 cursor-pointer items-center justify-center rounded-[2px] transition-colors"
+            class="theme-opt text-muted-foreground hover:text-foreground inline-flex h-7 cursor-pointer items-center justify-center gap-1 rounded-[2px] px-2 text-xs transition-colors"
           >
-            <Monitor className="size-3.5" strokeWidth={1.9} />
+            <Monitor className="size-3.5 shrink-0" strokeWidth={1.9} />
+            <span class="hidden md:inline">系统</span>
           </button>
           <button
             type="button"
@@ -131,9 +117,10 @@ function isActive(href: string): boolean {
             aria-label="切换为浅色主题 Catppuccin Latte"
             aria-pressed="false"
             title="Latte（浅色）"
-            class="theme-opt text-muted-foreground hover:text-foreground inline-flex size-7 cursor-pointer items-center justify-center rounded-[2px] transition-colors"
+            class="theme-opt text-muted-foreground hover:text-foreground inline-flex h-7 cursor-pointer items-center justify-center gap-1 rounded-[2px] px-2 text-xs transition-colors"
           >
-            <Sun className="size-3.5" strokeWidth={1.9} />
+            <Sun className="size-3.5 shrink-0" strokeWidth={1.9} />
+            <span class="hidden md:inline">浅色</span>
           </button>
           <button
             type="button"
@@ -141,20 +128,21 @@ function isActive(href: string): boolean {
             aria-label="切换为深色主题 Catppuccin Mocha"
             aria-pressed="false"
             title="Mocha（深色）"
-            class="theme-opt text-muted-foreground hover:text-foreground inline-flex size-7 cursor-pointer items-center justify-center rounded-[2px] transition-colors"
+            class="theme-opt text-muted-foreground hover:text-foreground inline-flex h-7 cursor-pointer items-center justify-center gap-1 rounded-[2px] px-2 text-xs transition-colors"
           >
-            <Moon className="size-3.5" strokeWidth={1.9} />
+            <Moon className="size-3.5 shrink-0" strokeWidth={1.9} />
+            <span class="hidden md:inline">深色</span>
           </button>
         </div>
 
-        <!-- Mobile hamburger / close toggle (44x44 touch target) -->
+        <!-- Mobile hamburger / close toggle (44x44 touch target across mobile & touch tablets) -->
         <button
           type="button"
           data-mobile-menu-toggle
           aria-expanded="false"
           aria-controls="mobile-nav-drawer"
           aria-label="展开导航菜单"
-          class="zed-border-strong bg-background text-foreground hover:border-primary/45 inline-flex size-11 cursor-pointer items-center justify-center rounded-[4px] border sm:size-9 lg:hidden"
+          class="zed-border-strong bg-background text-foreground hover:border-primary/45 inline-flex size-11 cursor-pointer items-center justify-center rounded-[4px] border lg:hidden"
         >
           <span data-menu-icon-open class="inline-flex">
             <Menu className="size-4" strokeWidth={2} />
@@ -169,11 +157,17 @@ function isActive(href: string): boolean {
     <div aria-hidden="true" class="hidden md:block"></div>
   </div>
 
-  <!-- Mobile drawer -->
+  <!-- Mobile drawer overlay (does not reflow <main> or jump scrollY) -->
+  <div
+    data-mobile-nav-scrim
+    hidden
+    aria-hidden="true"
+    class="fixed inset-x-0 top-[58px] bottom-0 z-40 bg-black/25 backdrop-blur-[1px] lg:hidden"
+  ></div>
   <div
     id="mobile-nav-drawer"
     hidden
-    class="zed-border bg-background border-b px-4 py-3 lg:hidden"
+    class="zed-border bg-background absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-58px)] overflow-y-auto border-b px-4 py-3 shadow-[var(--sh-alt)] lg:hidden"
   >
     <nav aria-label="移动端导航" class="flex flex-col gap-1">
       {navItems.map((item) => (
@@ -190,12 +184,6 @@ function isActive(href: string): boolean {
           {item.label}
         </a>
       ))}
-      <a
-        href="/search/"
-        class="text-body hover:bg-muted/70 hover:text-foreground flex min-h-11 items-center rounded-[4px] px-3 py-2 text-sm transition-colors"
-      >
-        搜索
-      </a>
     </nav>
 
     <!-- Labeled mobile theme selector inside drawer for explicit clarity -->
@@ -266,7 +254,7 @@ function isActive(href: string): boolean {
         data-search-clear
         hidden
         aria-label="清空搜索关键词"
-        class="text-muted-foreground hover:text-foreground shrink-0 cursor-pointer rounded-[2px] px-2 py-1 font-mono text-xs transition-colors"
+        class="text-muted-foreground hover:text-foreground inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-[2px] px-2.5 font-mono text-xs transition-colors sm:min-h-8 sm:min-w-0 sm:px-2"
       >
         清空
       </button>
@@ -275,7 +263,7 @@ function isActive(href: string): boolean {
       type="button"
       data-search-close
       aria-label="关闭搜索弹窗"
-      class="zed-border-strong text-muted-foreground hover:text-foreground inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border"
+      class="zed-border-strong text-muted-foreground hover:text-foreground inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[4px] border sm:size-9"
     >
       <X className="size-4" strokeWidth={2} />
     </button>
@@ -291,15 +279,17 @@ function isActive(href: string): boolean {
       <a
         href="/search/"
         data-search-full-link
-        class="text-primary hover:underline underline-offset-2"
+        class="text-primary inline-flex min-h-11 items-center px-1 underline-offset-2 hover:underline sm:min-h-0 sm:px-0"
       >
         完整搜索页
       </a>
-      <kbd class="zed-border-strong bg-background rounded-[2px] border px-1 py-0.5 text-[10px]">
+      <kbd class="zed-border-strong bg-background hidden rounded-[2px] border px-1 py-0.5 text-[10px] sm:inline-block">
         ESC
       </kbd>
     </div>
   </div>
+
+  <div id="site-search-notice" data-search-notice class="p-2" hidden></div>
 
   <div
     id="site-search-results"
@@ -321,24 +311,24 @@ function isActive(href: string): boolean {
 
 <script is:inline>
   (function () {
-    const THEME_ORDER = ["system", "latte", "mocha"];
-    const THEME_LABELS = {
-      system: "跟随系统",
-      latte: "浅色 Latte",
-      mocha: "深色 Mocha",
-    };
-
     function getStoredTheme() {
       try {
         const raw = localStorage.getItem("theme");
         if (raw === "latte" || raw === "mocha") return raw;
       } catch {
-        // ignore
+        if (
+          window.__raen0lSessionTheme === "latte" ||
+          window.__raen0lSessionTheme === "mocha"
+        ) {
+          return window.__raen0lSessionTheme;
+        }
       }
       return "system";
     }
 
     function applyThemeChoice(choice) {
+      window.__raen0lSessionTheme =
+        choice === "latte" || choice === "mocha" ? choice : "system";
       try {
         if (choice === "latte" || choice === "mocha") {
           localStorage.setItem("theme", choice);
@@ -346,7 +336,7 @@ function isActive(href: string): boolean {
           localStorage.removeItem("theme");
         }
       } catch {
-        // ignore
+        // ignore; __raen0lSessionTheme retains selection for this session
       }
       if (typeof window.__applyRaen0lTheme === "function") {
         window.__applyRaen0lTheme(document);
@@ -365,21 +355,6 @@ function isActive(href: string): boolean {
             btn.getAttribute("data-mobile-theme-option");
           btn.setAttribute("aria-pressed", val === stored ? "true" : "false");
         });
-
-      const cycleBtn = document.querySelector("[data-theme-cycle]");
-      if (cycleBtn) {
-        cycleBtn.setAttribute(
-          "aria-label",
-          "切换主题（当前：" + THEME_LABELS[stored] + "）",
-        );
-        cycleBtn
-          .querySelectorAll("[data-cycle-icon]")
-          .forEach(function (iconEl) {
-            const match = iconEl.getAttribute("data-cycle-icon") === stored;
-            iconEl.classList.toggle("hidden", !match);
-            iconEl.classList.toggle("inline-flex", match);
-          });
-      }
     }
 
     let searchModulePromise = null;
@@ -398,6 +373,11 @@ function isActive(href: string): boolean {
     function bindHeaderInteractions() {
       syncThemeButtons();
 
+      const kbdEl = document.querySelector("[data-search-kbd]");
+      if (kbdEl && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || "")) {
+        kbdEl.textContent = "⌘K";
+      }
+
       document
         .querySelectorAll("[data-theme-option], [data-mobile-theme-option]")
         .forEach(function (btn) {
@@ -411,23 +391,13 @@ function isActive(href: string): boolean {
           });
         });
 
-      const cycleBtn = document.querySelector("[data-theme-cycle]");
-      if (cycleBtn && cycleBtn.dataset.bound !== "true") {
-        cycleBtn.dataset.bound = "true";
-        cycleBtn.addEventListener("click", function () {
-          const cur = getStoredTheme();
-          const next =
-            THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length];
-          applyThemeChoice(next);
-        });
-      }
-
       const mobileBtn = document.querySelector("[data-mobile-menu-toggle]");
       const drawer = document.getElementById("mobile-nav-drawer");
 
       function setDrawerOpen(open, restoreFocus) {
         const curBtn = document.querySelector("[data-mobile-menu-toggle]");
         const curDrawer = document.getElementById("mobile-nav-drawer");
+        const curScrim = document.querySelector("[data-mobile-nav-scrim]");
         if (!curBtn || !curDrawer) return;
         curBtn.setAttribute("aria-expanded", open ? "true" : "false");
         curBtn.setAttribute(
@@ -443,6 +413,7 @@ function isActive(href: string): boolean {
           closeIcon.classList.toggle("inline-flex", open);
         }
         curDrawer.hidden = !open;
+        if (curScrim) curScrim.hidden = !open;
         if (!open && restoreFocus) {
           curBtn.focus();
         }
@@ -467,22 +438,35 @@ function isActive(href: string): boolean {
         });
         document.addEventListener("click", function (e) {
           const curDrawer = document.getElementById("mobile-nav-drawer");
+          const curScrim = document.querySelector("[data-mobile-nav-scrim]");
           const curBtn = document.querySelector("[data-mobile-menu-toggle]");
           const curHeader = curBtn ? curBtn.closest("header") : null;
           if (
             curDrawer &&
             !curDrawer.hidden &&
-            curHeader &&
-            !curHeader.contains(e.target)
+            (e.target === curScrim ||
+              (curHeader && !curHeader.contains(e.target)))
           ) {
             setDrawerOpen(false, false);
           }
         });
+        if (window.matchMedia) {
+          const lgMq = window.matchMedia("(min-width: 1024px)");
+          const onDesktopMatch = function (event) {
+            if (event.matches) {
+              setDrawerOpen(false, false);
+            }
+          };
+          if (lgMq.addEventListener) {
+            lgMq.addEventListener("change", onDesktopMatch);
+          }
+        }
       }
 
       const dialog = document.getElementById("site-search-dialog");
       const input = document.getElementById("site-search-input");
       const resultsEl = document.getElementById("site-search-results");
+      const noticeEl = document.getElementById("site-search-notice");
       const statusText = document.querySelector("[data-search-status-text]");
       const clearBtn = document.querySelector("[data-search-clear]");
       const fullLink = document.querySelector("[data-search-full-link]");
@@ -509,11 +493,80 @@ function isActive(href: string): boolean {
       function closeSearch() {
         if (!dialog || !dialog.open) return;
         dialog.close();
-        restoreFocus();
+      }
+
+      function renderScriptError() {
+        if (statusText) statusText.textContent = "搜索脚本加载失败";
+        if (!noticeEl) return;
+        if (resultsEl) resultsEl.hidden = true;
+        noticeEl.hidden = false;
+        noticeEl.textContent = "";
+        const box = document.createElement("div");
+        box.className =
+          "flex flex-col items-center gap-3 px-3 py-6 text-center text-sm text-muted-foreground";
+        const msg = document.createElement("p");
+        msg.textContent = "搜索脚本加载失败，请检查网络连接后重试。";
+        const row = document.createElement("div");
+        row.className = "flex flex-wrap items-center justify-center gap-2";
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className =
+          "zed-border-strong bg-background text-foreground hover:border-primary/50 hover:text-primary inline-flex min-h-11 sm:min-h-9 cursor-pointer items-center rounded-[4px] border px-3 text-xs font-medium";
+        retry.textContent = "重试加载";
+        retry.addEventListener("click", function () {
+          initModalSearch();
+        });
+        const tagsLink = document.createElement("a");
+        tagsLink.href = "/tags/";
+        tagsLink.className =
+          "zed-border-strong bg-background text-body hover:border-primary/50 hover:text-primary inline-flex min-h-11 sm:min-h-9 items-center rounded-[4px] border px-3 text-xs no-underline";
+        tagsLink.textContent = "浏览标签";
+        const archivesLink = document.createElement("a");
+        archivesLink.href = "/archives/";
+        archivesLink.className =
+          "zed-border-strong bg-background text-body hover:border-primary/50 hover:text-primary inline-flex min-h-11 sm:min-h-9 items-center rounded-[4px] border px-3 text-xs no-underline";
+        archivesLink.textContent = "查看归档";
+        row.append(retry, tagsLink, archivesLink);
+        box.append(msg, row);
+        noticeEl.appendChild(box);
+      }
+
+      function initModalSearch() {
+        loadSearchClient()
+          .then(function (mod) {
+            searchController = mod.attachPagefindSearch({
+              input: input,
+              resultsEl: resultsEl,
+              noticeEl: noticeEl,
+              statusEl: statusText,
+              optionIdPrefix: "site-search-opt",
+              maxResults: 10,
+              variant: "modal",
+              isDev: dialog.dataset.dev === "true",
+              onEscape: closeSearch,
+              onQueryChange: syncModalQueryUi,
+            });
+            if (searchController) searchController.warmIndex();
+          })
+          .catch(renderScriptError);
+      }
+
+      if (input && input.dataset.uiSyncBound !== "true") {
+        input.dataset.uiSyncBound = "true";
+        input.addEventListener("input", function () {
+          syncModalQueryUi(input.value);
+        });
       }
 
       function openSearch(triggerEl) {
         if (!dialog || dialog.open) return;
+        setDrawerOpen(false, false);
+        if (
+          window.__raen0lTocController &&
+          typeof window.__raen0lTocController.closeDropdown === "function"
+        ) {
+          window.__raen0lTocController.closeDropdown();
+        }
         const active = document.activeElement;
         const fallbackTrigger =
           active &&
@@ -527,25 +580,7 @@ function isActive(href: string): boolean {
           syncModalQueryUi(input.value);
           input.focus();
         }
-
-        loadSearchClient()
-          .then(function (mod) {
-            searchController = mod.attachPagefindSearch({
-              input: input,
-              resultsEl: resultsEl,
-              statusEl: statusText,
-              optionIdPrefix: "site-search-opt",
-              maxResults: 10,
-              variant: "modal",
-              isDev: dialog.dataset.dev === "true",
-              onEscape: closeSearch,
-              onQueryChange: syncModalQueryUi,
-            });
-            if (searchController) searchController.warmIndex();
-          })
-          .catch(function () {
-            if (statusText) statusText.textContent = "搜索脚本加载失败";
-          });
+        initModalSearch();
       }
 
       if (clearBtn && clearBtn.dataset.bound !== "true") {
@@ -588,19 +623,23 @@ function isActive(href: string): boolean {
       if (!window.__raen0lSearchShortcutBound) {
         window.__raen0lSearchShortcutBound = true;
         document.addEventListener("keydown", function (e) {
-          const target = e.target;
-          const inField =
-            target &&
-            (target.tagName === "INPUT" ||
-              target.tagName === "TEXTAREA" ||
-              target.isContentEditable);
-          if (
-            (e.metaKey || e.ctrlKey) &&
-            e.key.toLowerCase() === "k" &&
-            !inField
-          ) {
-            e.preventDefault();
-            openSearch(null);
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            const curDialog = document.getElementById("site-search-dialog");
+            if (curDialog && curDialog.open) {
+              e.preventDefault();
+              curDialog.close();
+              return;
+            }
+            const target = e.target;
+            const inField =
+              target &&
+              (target.tagName === "INPUT" ||
+                target.tagName === "TEXTAREA" ||
+                target.isContentEditable);
+            if (!inField) {
+              e.preventDefault();
+              openSearch(null);
+            }
           }
         });
       }

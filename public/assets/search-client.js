@@ -26,6 +26,7 @@ const PROD_ERROR_NOTICE = "搜索索引加载失败，请检查网络连接后�
 export function attachPagefindSearch({
   input,
   resultsEl,
+  noticeEl,
   statusEl,
   optionIdPrefix = "pagefind-opt",
   maxResults = 10,
@@ -37,9 +38,16 @@ export function attachPagefindSearch({
   if (!input || !resultsEl) return null;
   if (input.__raen0lSearchController) return input.__raen0lSearchController;
 
+  const resolvedNoticeEl =
+    noticeEl ||
+    (resultsEl.parentElement &&
+      resultsEl.parentElement.querySelector("[data-search-notice]")) ||
+    null;
+
   let activeIndex = -1;
   let debounceTimer = null;
   let querySeq = 0;
+  let lastRenderedQuery = "";
 
   function setStatus(text) {
     if (statusEl) statusEl.textContent = text;
@@ -51,7 +59,7 @@ export function attachPagefindSearch({
     }
   }
 
-  function updateActiveOption(nextIndex) {
+  function updateActiveOption(nextIndex, { scroll = true } = {}) {
     const options = Array.from(resultsEl.querySelectorAll('[role="option"]'));
     if (options.length === 0) {
       activeIndex = -1;
@@ -66,7 +74,9 @@ export function attachPagefindSearch({
       opt.setAttribute("aria-selected", selected ? "true" : "false");
       if (selected) {
         input.setAttribute("aria-activedescendant", opt.id);
-        opt.scrollIntoView({ block: "nearest" });
+        if (scroll) {
+          opt.scrollIntoView({ block: "nearest" });
+        }
       }
     });
   }
@@ -75,7 +85,7 @@ export function attachPagefindSearch({
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className =
-      "zed-border-strong bg-background text-foreground hover:border-primary/50 hover:text-primary inline-flex min-h-9 cursor-pointer items-center rounded-[4px] border px-3 text-xs font-medium transition-colors";
+      "zed-border-strong bg-background text-foreground hover:border-primary/50 hover:text-primary inline-flex min-h-11 sm:min-h-9 cursor-pointer items-center rounded-[4px] border px-3 text-xs font-medium transition-colors";
     btn.textContent = label;
     btn.addEventListener("click", onClick);
     return btn;
@@ -85,16 +95,29 @@ export function attachPagefindSearch({
     const a = document.createElement("a");
     a.href = href;
     a.className =
-      "zed-border-strong bg-background text-body hover:border-primary/50 hover:text-primary inline-flex min-h-9 items-center rounded-[4px] border px-3 text-xs transition-colors no-underline";
+      "zed-border-strong bg-background text-body hover:border-primary/50 hover:text-primary inline-flex min-h-11 sm:min-h-9 items-center rounded-[4px] border px-3 text-xs transition-colors no-underline";
     a.textContent = label;
     return a;
   }
 
+  function clearNotice() {
+    if (resolvedNoticeEl) {
+      resolvedNoticeEl.textContent = "";
+      resolvedNoticeEl.hidden = true;
+    }
+    resultsEl.hidden = false;
+  }
+
   function renderNotice(message, actions = []) {
     resultsEl.textContent = "";
+    resultsEl.hidden = true;
     input.setAttribute("aria-expanded", "false");
     input.removeAttribute("aria-activedescendant");
     activeIndex = -1;
+    const targetEl = resolvedNoticeEl || resultsEl;
+    if (!resolvedNoticeEl) resultsEl.hidden = false;
+    targetEl.textContent = "";
+    targetEl.hidden = false;
     const box = document.createElement("div");
     box.className =
       variant === "inline"
@@ -109,10 +132,14 @@ export function attachPagefindSearch({
       actions.forEach((el) => row.appendChild(el));
       box.appendChild(row);
     }
-    resultsEl.appendChild(box);
+    targetEl.appendChild(box);
   }
 
   function clearSearch() {
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
     input.value = "";
     notifyQueryChange("");
     runQuery("");
@@ -137,9 +164,10 @@ export function attachPagefindSearch({
     ]);
   }
 
-  function renderItems(items, query) {
+  function renderItems(items, query, totalCount = items.length) {
     resultsEl.textContent = "";
     activeIndex = -1;
+    lastRenderedQuery = query;
     input.removeAttribute("aria-activedescendant");
 
     if (items.length === 0) {
@@ -152,7 +180,12 @@ export function attachPagefindSearch({
       return;
     }
 
-    setStatus(`找到 ${items.length} 篇文章`);
+    clearNotice();
+    setStatus(
+      totalCount > items.length
+        ? `找到 ${totalCount} 篇文章（显示前 ${items.length} 篇）`
+        : `找到 ${items.length} 篇文章`,
+    );
     input.setAttribute("aria-expanded", "true");
 
     items.forEach((item, idx) => {
@@ -212,6 +245,9 @@ export function attachPagefindSearch({
 
       link.append(titleEl, excerptEl);
       if (metaRow.childNodes.length > 0) link.append(metaRow);
+      link.addEventListener("pointerenter", () => {
+        updateActiveOption(idx, { scroll: false });
+      });
       resultsEl.appendChild(link);
     });
   }
@@ -221,8 +257,10 @@ export function attachPagefindSearch({
     const seq = ++querySeq;
 
     if (!query) {
+      lastRenderedQuery = "";
       setStatus("输入关键词开始搜索");
       if (variant === "inline") {
+        clearNotice();
         resultsEl.textContent = "";
         input.setAttribute("aria-expanded", "false");
         input.removeAttribute("aria-activedescendant");
@@ -250,7 +288,7 @@ export function attachPagefindSearch({
       const top = search.results.slice(0, maxResults);
       const loaded = await Promise.all(top.map((r) => r.data()));
       if (seq !== querySeq) return;
-      renderItems(loaded, query);
+      renderItems(loaded, query, search.results.length);
     } catch {
       if (seq !== querySeq) return;
       setStatus("搜索出错");
@@ -272,11 +310,7 @@ export function attachPagefindSearch({
     loadPagefind()
       .then(() => {
         if (!input.value.trim()) {
-          setStatus(
-            variant === "inline"
-              ? "索引已就绪，请输入关键词开始搜索"
-              : "输入关键词开始搜索",
-          );
+          setStatus("输入关键词开始搜索");
         }
       })
       .catch(() => {
@@ -284,10 +318,37 @@ export function attachPagefindSearch({
       });
   }
 
+  async function handleEnter() {
+    const currentQuery = input.value.trim();
+    if (!currentQuery) return;
+    if (debounceTimer !== null || currentQuery !== lastRenderedQuery) {
+      if (debounceTimer !== null) {
+        clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
+      await runQuery(input.value);
+    }
+    if (input.value.trim() !== lastRenderedQuery) return;
+    const options = Array.from(resultsEl.querySelectorAll('[role="option"]'));
+    const chosen = activeIndex >= 0 ? options[activeIndex] : options[0] || null;
+    if (chosen && chosen.href) {
+      if (
+        typeof window.__raen0lStartNavLoading === "function" &&
+        !window.__raen0lStartNavLoading(chosen.href)
+      ) {
+        return;
+      }
+      window.location.href = chosen.href;
+    }
+  }
+
   input.addEventListener("input", () => {
     notifyQueryChange(input.value);
+    activeIndex = -1;
+    input.removeAttribute("aria-activedescendant");
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
+      debounceTimer = null;
       runQuery(input.value);
     }, 150);
   });
@@ -303,19 +364,8 @@ export function attachPagefindSearch({
       e.preventDefault();
       updateActiveOption(activeIndex - 1);
     } else if (e.key === "Enter") {
-      const options = Array.from(resultsEl.querySelectorAll('[role="option"]'));
-      const chosen =
-        activeIndex >= 0 ? options[activeIndex] : options[0] || null;
-      if (chosen && chosen.href) {
-        e.preventDefault();
-        if (
-          typeof window.__raen0lStartNavLoading === "function" &&
-          !window.__raen0lStartNavLoading(chosen.href)
-        ) {
-          return;
-        }
-        window.location.href = chosen.href;
-      }
+      e.preventDefault();
+      void handleEnter();
     }
   });
 

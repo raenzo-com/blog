@@ -13,14 +13,19 @@ const { size = "md" } = Astro.props;
     fill="none"
     class:list={["shrink-0", size === "sm" ? "size-5" : "size-6"]}
   >
-    <rect width="28" height="28" rx="6" fill="#1e1e2e"></rect>
+    <rect
+      width="28"
+      height="28"
+      rx="6"
+      style="fill: var(--catppuccin-color-base);"
+    ></rect>
     <rect
       x="0.75"
       y="0.75"
       width="26.5"
       height="26.5"
       rx="5.25"
-      stroke="#313244"
+      style="stroke: var(--catppuccin-color-overlay2);"
       stroke-width="1.5"
     ></rect>
     <rect
@@ -29,7 +34,7 @@ const { size = "md" } = Astro.props;
       width="8"
       height="15"
       rx="2.8"
-      stroke="#cdd6f4"
+      style="stroke: var(--catppuccin-color-text);"
       stroke-width="2.2"
     ></rect>
     <line
@@ -37,11 +42,15 @@ const { size = "md" } = Astro.props;
       y1="17.3"
       x2="9.5"
       y2="12"
-      stroke="#b4befe"
+      style="stroke: var(--brand-lavender);"
       stroke-width="1.6"
       stroke-linecap="round"
     ></line>
-    <path d="M16 6.5V21.5H24.5" stroke="#cdd6f4" stroke-width="2.2"></path>
+    <path
+      d="M16 6.5V21.5H24.5"
+      style="stroke: var(--catppuccin-color-text);"
+      stroke-width="2.2"
+    ></path>
     <rect
       x="21"
       y="6.2"
@@ -49,7 +58,7 @@ const { size = "md" } = Astro.props;
       height="3"
       rx="0.5"
       transform="rotate(45 22.5 7.7)"
-      fill="#a6e3a1"
+      style="fill: var(--brand-accent);"
     ></rect>
   </svg>
   <span

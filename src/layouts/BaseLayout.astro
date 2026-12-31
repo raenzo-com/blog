@@ -90,7 +90,12 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
             const v = localStorage.getItem(STORAGE_KEY);
             if (v === "latte" || v === "mocha") return v;
           } catch {
-            // ignore storage access errors
+            if (
+              window.__raen0lSessionTheme === "latte" ||
+              window.__raen0lSessionTheme === "mocha"
+            ) {
+              return window.__raen0lSessionTheme;
+            }
           }
           return "system";
         }
@@ -167,7 +172,19 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
 
         const state = {
           pendingHref: null,
+          blockedHref: null,
+          timer: null,
+          debounceTimer: null,
           cleanup: function () {
+            if (state.timer) {
+              clearTimeout(state.timer);
+              state.timer = null;
+            }
+            if (state.debounceTimer) {
+              clearTimeout(state.debounceTimer);
+              state.debounceTimer = null;
+            }
+            state.blockedHref = null;
             document.removeEventListener("click", onEarlyClick);
           },
         };
@@ -219,20 +236,37 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
             return;
           }
           if (
-            parsed.pathname === window.location.pathname &&
-            parsed.search === window.location.search &&
-            parsed.hash !== ""
+            (parsed.pathname === window.location.pathname &&
+              parsed.search === window.location.search &&
+              parsed.hash !== "") ||
+            /\.(xml|txt|json|pdf|zip|png|svg|webp|woff2)$/i.test(
+              parsed.pathname,
+            )
           ) {
             return;
           }
 
-          if (state.pendingHref === parsed.href) {
+          if (state.blockedHref === parsed.href) {
             event.preventDefault();
             return;
           }
           state.pendingHref = parsed.href;
+          state.blockedHref = parsed.href;
           document.documentElement.classList.add("loading-cursor");
           if (document.body) document.body.classList.add("loading-cursor");
+          if (state.debounceTimer) clearTimeout(state.debounceTimer);
+          state.debounceTimer = setTimeout(function () {
+            state.blockedHref = null;
+            state.debounceTimer = null;
+          }, 400);
+          if (state.timer) clearTimeout(state.timer);
+          state.timer = setTimeout(function () {
+            state.pendingHref = null;
+            state.blockedHref = null;
+            state.timer = null;
+            document.documentElement.classList.remove("loading-cursor");
+            if (document.body) document.body.classList.remove("loading-cursor");
+          }, 2500);
         }
 
         document.addEventListener("click", onEarlyClick);
