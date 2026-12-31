@@ -1,0 +1,565 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T09:16:43+00:00",
+  "title": "Design System: RaeN 0L",
+  "extensions": {
+    "colorMeta": {
+      "operational-green": {
+        "role": "primary",
+        "displayName": "Operational Green (Latte)",
+        "canonical": "#266b28",
+        "tonalRamp": [
+          "#001300",
+          "#003000",
+          "#0f5013",
+          "#307231",
+          "#599358",
+          "#81b57f",
+          "#aad8a8",
+          "#d3fbd2"
+        ]
+      },
+      "operational-green-mocha": {
+        "role": "primary",
+        "displayName": "Operational Green (Mocha)",
+        "canonical": "#a6e3a1",
+        "tonalRamp": [
+          "#020f02",
+          "#152b14",
+          "#2e4a2b",
+          "#486c45",
+          "#649060",
+          "#81b57d",
+          "#a0db9b",
+          "#c8ffc3"
+        ]
+      },
+      "formation-lavender": {
+        "role": "secondary",
+        "displayName": "Formation Lavender (Latte)",
+        "canonical": "#5457b8",
+        "tonalRamp": [
+          "#080034",
+          "#1c175c",
+          "#353586",
+          "#5153b3",
+          "#7178d2",
+          "#949df0",
+          "#b9c3ff",
+          "#e0e9ff"
+        ]
+      },
+      "formation-lavender-mocha": {
+        "role": "secondary",
+        "displayName": "Formation Lavender (Mocha)",
+        "canonical": "#b4befe",
+        "tonalRamp": [
+          "#08091a",
+          "#20233b",
+          "#3b3f5f",
+          "#585e86",
+          "#777eaf",
+          "#98a1d9",
+          "#bac4ff",
+          "#e1eaff"
+        ]
+      },
+      "latte-base": {
+        "role": "neutral",
+        "displayName": "Latte Base",
+        "canonical": "#eff1f5",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414243",
+          "#606163",
+          "#818285",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#eceef2"
+        ]
+      },
+      "latte-mantle": {
+        "role": "neutral",
+        "displayName": "Latte Mantle",
+        "canonical": "#e6e9ef",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242527",
+          "#414244",
+          "#606164",
+          "#808286",
+          "#a3a5aa",
+          "#c6c9ce",
+          "#eceef4"
+        ]
+      },
+      "latte-surface0": {
+        "role": "neutral",
+        "displayName": "Latte Surface0",
+        "canonical": "#ccd0da",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242528",
+          "#404247",
+          "#5f6167",
+          "#7f8289",
+          "#a2a5ad",
+          "#c5c9d3",
+          "#ebeef8"
+        ]
+      },
+      "latte-surface1": {
+        "role": "neutral",
+        "displayName": "Latte Surface1",
+        "canonical": "#bcc0cc",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#232529",
+          "#404248",
+          "#5e6169",
+          "#7f828b",
+          "#a1a5af",
+          "#c5c9d5",
+          "#ebeef9"
+        ]
+      },
+      "latte-muted": {
+        "role": "neutral",
+        "displayName": "Latte Muted",
+        "canonical": "#60637a",
+        "tonalRamp": [
+          "#090a15",
+          "#222433",
+          "#3e4053",
+          "#5c5f76",
+          "#7e8197",
+          "#a1a4b8",
+          "#c5c8da",
+          "#ebedfe"
+        ]
+      },
+      "latte-subtext1": {
+        "role": "neutral",
+        "displayName": "Latte Subtext1",
+        "canonical": "#5c5f77",
+        "tonalRamp": [
+          "#090a16",
+          "#222434",
+          "#3e4054",
+          "#5c5f77",
+          "#7e8197",
+          "#a1a3b8",
+          "#c5c8db",
+          "#ebedfe"
+        ]
+      },
+      "latte-text": {
+        "role": "neutral",
+        "displayName": "Latte Text",
+        "canonical": "#4c4f69",
+        "tonalRamp": [
+          "#090918",
+          "#212337",
+          "#3d4058",
+          "#5c5f79",
+          "#7d8098",
+          "#a0a3b9",
+          "#c5c8db",
+          "#ebedfe"
+        ]
+      },
+      "mocha-base": {
+        "role": "neutral",
+        "displayName": "Mocha Base",
+        "canonical": "#1e1e2e",
+        "tonalRamp": [
+          "#0a0916",
+          "#232333",
+          "#404050",
+          "#5f606f",
+          "#80818f",
+          "#a3a4b0",
+          "#c8c8d2",
+          "#edeef6"
+        ]
+      },
+      "mocha-mantle": {
+        "role": "neutral",
+        "displayName": "Mocha Mantle",
+        "canonical": "#181825",
+        "tonalRamp": [
+          "#0a0a15",
+          "#232431",
+          "#40414d",
+          "#60606c",
+          "#81818c",
+          "#a4a4ae",
+          "#c8c8d0",
+          "#edeef4"
+        ]
+      },
+      "mocha-crust": {
+        "role": "neutral",
+        "displayName": "Mocha Crust",
+        "canonical": "#11111b",
+        "tonalRamp": [
+          "#0a0a13",
+          "#24242e",
+          "#41414b",
+          "#60606a",
+          "#81818a",
+          "#a4a4ac",
+          "#c8c8cf",
+          "#eeeef3"
+        ]
+      },
+      "mocha-surface0": {
+        "role": "neutral",
+        "displayName": "Mocha Surface0",
+        "canonical": "#313244",
+        "tonalRamp": [
+          "#090a16",
+          "#232334",
+          "#3f4052",
+          "#5e6071",
+          "#808191",
+          "#a3a4b2",
+          "#c7c8d4",
+          "#edeef8"
+        ]
+      },
+      "mocha-surface1": {
+        "role": "neutral",
+        "displayName": "Mocha Surface1",
+        "canonical": "#45475a",
+        "tonalRamp": [
+          "#090a15",
+          "#222433",
+          "#3e4053",
+          "#5e6072",
+          "#7f8192",
+          "#a2a4b4",
+          "#c6c8d6",
+          "#eceefa"
+        ]
+      },
+      "mocha-overlay0": {
+        "role": "neutral",
+        "displayName": "Mocha Overlay0",
+        "canonical": "#6c7086",
+        "tonalRamp": [
+          "#090a14",
+          "#222432",
+          "#3e4152",
+          "#5c6074",
+          "#7d8196",
+          "#a0a4b8",
+          "#c4c8da",
+          "#eaeefe"
+        ]
+      },
+      "mocha-subtext0": {
+        "role": "neutral",
+        "displayName": "Mocha Subtext0",
+        "canonical": "#a6adc8",
+        "tonalRamp": [
+          "#090b13",
+          "#222430",
+          "#3d4150",
+          "#5c6073",
+          "#7c8198",
+          "#9da4be",
+          "#c1c8e2",
+          "#e7eeff"
+        ]
+      },
+      "mocha-subtext1": {
+        "role": "neutral",
+        "displayName": "Mocha Subtext1",
+        "canonical": "#bac2de",
+        "tonalRamp": [
+          "#090b12",
+          "#22252f",
+          "#3d414f",
+          "#5c6072",
+          "#7b8197",
+          "#9da4bd",
+          "#c0c8e4",
+          "#e6eeff"
+        ]
+      },
+      "mocha-text": {
+        "role": "neutral",
+        "displayName": "Mocha Text",
+        "canonical": "#cdd6f4",
+        "tonalRamp": [
+          "#090b11",
+          "#22252f",
+          "#3d414f",
+          "#5c6171",
+          "#7b8296",
+          "#9da4bd",
+          "#c0c8e5",
+          "#e5eeff"
+        ]
+      },
+      "signal-red-mocha": {
+        "role": "destructive",
+        "displayName": "Signal Red (Mocha)",
+        "canonical": "#f38ba8",
+        "tonalRamp": [
+          "#1d0009",
+          "#401322",
+          "#662c3e",
+          "#8e475c",
+          "#b9647c",
+          "#e5829e",
+          "#ffa7c2",
+          "#ffd1e8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Homepage wordmark only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Post and page H1."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Article Body H2 with hairline underline."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Article Body H3."
+      },
+      "card-title": {
+        "displayName": "Card Title",
+        "purpose": "Post card and row titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Article Body prose, 42em measure."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Excerpts and descriptions."
+      },
+      "quote": {
+        "displayName": "Quote",
+        "purpose": "Blockquotes and captions."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code blocks."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Mono telemetry: dates, tags, chips, subheaders."
+      }
+    },
+    "shadows": [
+      {
+        "name": "offset-alt-latte",
+        "value": "6px 6px 0 color-mix(in oklab, var(--brand-accent) 8%, transparent)",
+        "purpose": "Hover lift for cards and post rows (Latte)."
+      },
+      {
+        "name": "offset-alt-mocha",
+        "value": "5px 5px 0 color-mix(in oklab, var(--catppuccin-color-crust) 55%, transparent)",
+        "purpose": "Hover lift for cards and post rows (Mocha)."
+      },
+      {
+        "name": "card-inset-latte",
+        "value": "inset 0 -2px 0 0 color-mix(in oklab, var(--catppuccin-color-surface0) 75%, transparent)",
+        "purpose": "Resting baseline for cards and panels (Latte)."
+      },
+      {
+        "name": "card-inset-mocha",
+        "value": "inset 0 -2px 0 0 color-mix(in oklab, var(--catppuccin-color-crust) 45%, transparent)",
+        "purpose": "Resting baseline for cards and panels (Mocha)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hover-fast",
+        "value": "120ms ease",
+        "purpose": "Search result selection."
+      },
+      {
+        "name": "hover-row",
+        "value": "140ms ease",
+        "purpose": "Post row and article link transitions."
+      },
+      {
+        "name": "hover-card",
+        "value": "150ms ease",
+        "purpose": "Cards, nav items, controls."
+      },
+      {
+        "name": "nav-loading",
+        "value": "2.2s cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Top navigation progress bar."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "100ms; color/background/border only",
+        "purpose": "prefers-reduced-motion fallback."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "480px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Post Card",
+      "kind": "card",
+      "refersTo": "post-card",
+      "description": "Homepage Latest Posts card; lifts with a hard offset on hover.",
+      "html": "<a class=\"ds-card\" href=\"#\"><div class=\"ds-card-meta\"><span>2026-12-31 · 约 6 分钟</span><span class=\"ds-badge\">最新</span></div><h3 class=\"ds-card-title\">把 Homelab 迁到 Talos 的理由</h3><p class=\"ds-card-ex\">记录一次并不必要的重构：为什么从 k3s 迁到 Talos + Flux。</p><div class=\"ds-card-foot\"><span>#homelab #gitops</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></div></a>",
+      "css": ".ds-card{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#8c8fa1;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:flex;flex-direction:column;gap:10px;max-width:340px;min-height:186px;padding:16px;background:color-mix(in oklab,var(--base) 55%,white);border:1px solid var(--hairline-strong);border-radius:4px;box-shadow:inset 0 -2px 0 0 color-mix(in oklab,#ccd0da 75%,transparent);color:var(--text);text-decoration:none;transition:border-color 150ms ease,box-shadow 150ms ease}.ds-card:hover{border-color:color-mix(in oklab,var(--brand-accent) 45%,var(--hairline-strong));box-shadow:6px 6px 0 color-mix(in oklab,var(--brand-accent) 8%,transparent)}.ds-card:hover .ds-card-title{color:var(--brand-accent)}.ds-card:focus-visible{outline:2px solid color-mix(in oklab,var(--brand-accent) 75%,transparent);outline-offset:2px}.ds-card-meta{display:flex;justify-content:space-between;align-items:center;font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;color:var(--muted)}.ds-card-title{font-family:'Noto Serif SC','Songti SC',serif;font-size:1.0625rem;line-height:1.45;font-weight:600;letter-spacing:.01em;margin:0;transition:color 150ms ease}.ds-card-ex{font-size:.875rem;line-height:1.65;color:var(--body);margin:0}.ds-card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid color-mix(in oklab,#bcc0cc 80%,transparent);font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;color:var(--muted)}.ds-badge{display:inline-flex;align-items:center;min-height:20px;padding:3px 7px;border-radius:2px;border:1px solid color-mix(in oklab,var(--brand-accent) 55%,var(--hairline-strong));background:color-mix(in oklab,var(--brand-accent) 8%,transparent);color:var(--brand-accent);font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;line-height:1.15}"
+    },
+    {
+      "name": "Post Row",
+      "kind": "custom",
+      "refersTo": "post-row",
+      "description": "Paginated list entry; transparent at rest, framed on hover.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row-title\">中文网页排版的几个细节</span><span class=\"ds-row-meta\">#typography | 8 分钟 · 2026-12-20</span></a>",
+      "css": ".ds-row{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#8c8fa1;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:12px 14px;border:1px solid transparent;border-radius:4px;color:var(--text);text-decoration:none;transition:border-color 140ms ease,background-color 140ms ease,box-shadow 140ms ease}.ds-row:hover{border-color:color-mix(in oklab,var(--brand-accent) 38%,transparent);background:color-mix(in oklab,#ccd0da 38%,transparent);box-shadow:6px 6px 0 color-mix(in oklab,var(--brand-accent) 8%,transparent)}.ds-row:focus-visible{outline:2px solid color-mix(in oklab,var(--brand-accent) 75%,transparent);outline-offset:2px}.ds-row-title{font-family:'Noto Serif SC','Songti SC',serif;font-weight:600;font-size:1.0625rem}.ds-row-meta{font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;color:var(--muted);white-space:nowrap}"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Green status chip (e.g. 最新) and linked tag badge.",
+      "html": "<span class=\"ds-badge\">最新</span> <a class=\"ds-badge ds-badge-neutral\" href=\"#\">#gitops</a>",
+      "css": ".ds-badge{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#8c8fa1;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:inline-flex;align-items:center;min-height:20px;padding:3px 7px;border-radius:2px;border:1px solid color-mix(in oklab,var(--brand-accent) 55%,var(--hairline-strong));background:color-mix(in oklab,var(--brand-accent) 8%,transparent);color:var(--brand-accent);font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;line-height:1.15;text-decoration:none}.ds-badge-neutral{border-color:var(--hairline-strong);background:color-mix(in oklab,#ccd0da 45%,transparent);color:var(--body)}a.ds-badge:hover{border-color:color-mix(in oklab,var(--brand-accent) 55%,var(--hairline-strong));color:var(--brand-accent)}a.ds-badge:focus-visible{outline:2px solid color-mix(in oklab,var(--brand-accent) 75%,transparent);outline-offset:2px}a.ds-badge:active{background:color-mix(in oklab,var(--brand-accent) 14%,transparent)}"
+    },
+    {
+      "name": "Unit Chip",
+      "kind": "chip",
+      "refersTo": "unit-chip",
+      "description": "Signature formation code chip; active variant marks the current unit.",
+      "html": "<span class=\"ds-unit\">1S</span> <span class=\"ds-unit ds-unit-active\"><i class=\"ds-dot\"></i>0L</span> <span class=\"ds-unit\">2C</span> <span class=\"ds-unit\">2D</span>",
+      "css": ".ds-unit{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#8c8fa1;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:0 7px;border-radius:2px;border:1px solid color-mix(in oklab,var(--brand-lavender) 38%,var(--hairline-strong));background:color-mix(in oklab,var(--brand-lavender) 7%,var(--base));color:var(--brand-lavender);font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;font-weight:500;line-height:1;letter-spacing:.04em}.ds-unit-active{border-color:color-mix(in oklab,var(--brand-accent) 62%,var(--hairline-strong));background:color-mix(in oklab,var(--brand-accent) 12%,var(--base));color:var(--brand-accent);font-weight:600}.ds-dot{width:6px;height:6px;border-radius:50%;background:var(--brand-accent)}"
+    },
+    {
+      "name": "Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Header primary navigation; active item uses the status-light treatment.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" class=\"ds-nav-item\" aria-current=\"page\">首页</a><a href=\"#\" class=\"ds-nav-item\">归档</a><a href=\"#\" class=\"ds-nav-item\">标签</a><a href=\"#\" class=\"ds-nav-item\">关于</a></nav>",
+      "css": ".ds-nav{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#8c8fa1;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:flex;gap:4px}.ds-nav-item{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border:1px solid transparent;border-radius:4px;font-size:14px;color:var(--body);text-decoration:none;transition:color 150ms ease,background-color 150ms ease,border-color 150ms ease}.ds-nav-item:hover{background:color-mix(in oklab,#ccd0da 60%,transparent);border-color:var(--hairline-strong);color:var(--text)}.ds-nav-item:focus-visible{outline:2px solid color-mix(in oklab,var(--brand-accent) 75%,transparent);outline-offset:2px}.ds-nav-item[aria-current=page]{border-color:color-mix(in oklab,var(--brand-accent) 55%,var(--hairline-strong));background:color-mix(in oklab,var(--brand-accent) 8%,transparent);color:var(--brand-accent);font-weight:500}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Search trigger / pagination control with mono kbd hint.",
+      "html": "<button class=\"ds-btn\" type=\"button\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#266b28\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg>搜索文章<kbd class=\"ds-kbd\">Ctrl + K</kbd></button> <button class=\"ds-btn\" type=\"button\" disabled>上一页</button>",
+      "css": ".ds-btn{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#8c8fa1;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;background:var(--base);border:1px solid var(--hairline-strong);border-radius:4px;color:var(--muted);font-size:13px;cursor:pointer;transition:color 150ms ease,background-color 150ms ease,border-color 150ms ease}.ds-btn:hover:not(:disabled){border-color:color-mix(in oklab,var(--brand-accent) 45%,transparent);background:color-mix(in oklab,#ccd0da 50%,transparent);color:var(--text)}.ds-btn:focus-visible{outline:2px solid color-mix(in oklab,var(--brand-accent) 75%,transparent);outline-offset:2px}.ds-btn:active:not(:disabled){background:color-mix(in oklab,var(--brand-accent) 10%,transparent)}.ds-btn:disabled{opacity:.45;cursor:default;border-color:color-mix(in oklab,#bcc0cc 80%,transparent)}.ds-kbd{display:inline-flex;align-items:center;min-height:20px;padding:0 6px;border:1px solid var(--hairline-strong);border-radius:2px;font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;line-height:1}"
+    },
+    {
+      "name": "Section Divider",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "14px banded strip with diamond nodes separating major bands.",
+      "html": "<div class=\"ds-divider\"><span class=\"ds-node ds-node-accent\" style=\"top:-4px;left:-4px\"></span><span class=\"ds-node\" style=\"top:-4px;right:-4px\"></span><span class=\"ds-node\" style=\"bottom:-4px;left:-4px\"></span><span class=\"ds-node ds-node-accent\" style=\"bottom:-4px;right:-4px\"></span></div>",
+      "css": ".ds-divider{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#8c8fa1;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;position:relative;height:14px;width:100%;background:var(--base);border-top:1px solid color-mix(in oklab,#bcc0cc 80%,transparent);border-bottom:1px solid color-mix(in oklab,#bcc0cc 80%,transparent)}.ds-node{position:absolute;width:7px;height:7px;transform:rotate(45deg);border:1px solid color-mix(in oklab,var(--brand-lavender) 54%,var(--hairline-strong));background:var(--base)}.ds-node-accent{border-color:color-mix(in oklab,var(--brand-accent) 68%,var(--hairline-strong));background:color-mix(in oklab,var(--brand-accent) 22%,var(--base))}"
+    },
+    {
+      "name": "Section Subheader",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Mono uppercase band label.",
+      "html": "<h2 class=\"ds-sub\">最新文章 // LATEST</h2>",
+      "css": ".ds-sub{--brand-accent:#266b28;--brand-lavender:#5457b8;--hairline-strong:#8c8fa1;--base:#eff1f5;--text:#4c4f69;--muted:#60637a;--body:#5c5f77;font-family:'Maple Mono Normal NF CN','JetBrains Mono',Consolas,monospace;font-size:11px;line-height:1.4;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;margin:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Unit Field Log",
+    "overview": "RaeN 0L reads like the field log of a YoRHa unit, kept in a quiet engineering notebook. The notebook half sets the tone: a calm Catppuccin page, Chinese text set with care, a 42em reading measure, and serif headings that slow the eye down. The unit half shows up as small pieces of instrumentation. Mono labels, `1S 0L 2C 2D` formation chips, 7px diamond nodes at frame corners, lavender corner brackets, and a faint drafting grid in the gutters make the page feel like a system writing down its own state. The telemetry is always quieter than the text.\n\nThe page structure follows a drafting sheet. Content sits in a 1120px column framed by hairline rails. Section dividers are 14px banded strips with diamond nodes at their ends. Surfaces sit flat on the page, and depth appears only as a hard offset shadow when something is about to be activated. Colour does the same job as status lights on equipment: Operational Green marks what is active, current, or interactive, and Formation Lavender marks structure and identity.\n\nThe system rules out generic SaaS styling (gradients, glassmorphism, soft blurred drop shadows), hacker or terminal clichés (neon green on black, glitch effects, matrix rain), anime styling beyond the avatars, and rounded, bubbly, playful components.",
+    "keyCharacteristics": [
+      "Two flavours, one system: Catppuccin Latte and Mocha, both AA-calibrated and switched through a three-state **Theme Preference**.",
+      "Chinese-first reading: Heti, inter-ideograph justification, Noto Serif SC headings, LXGW WenKai quotes.",
+      "Telemetry details: mono labels, formation chips, diamond nodes, corner brackets.",
+      "Sharp geometry: 2px and 4px corners only.",
+      "Flat surfaces with hard offset shadows on hover. No blur."
+    ],
+    "rules": [
+      {
+        "name": "The Status Light Rule",
+        "body": "Green means active or actionable, lavender means structure or identity, and nothing else gets a hue. If an element is green but cannot be clicked and is not current, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Calibrated Latte Rule",
+        "body": "Never use stock Catppuccin Latte green, lavender, or overlay0 for text. Always use the AA-calibrated values (`#266b28`, `#5457b8`, `#60637a`).",
+        "section": "colors"
+      },
+      {
+        "name": "The Mix, Don't Invent Rule",
+        "body": "Tints, borders, and washes are `color-mix(in oklab, …)` of existing tokens. Never introduce a new hex for a state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Body Scope Rule",
+        "body": "Heti rules, justification, and CN quote glyphs apply only inside `.article-body.heti`. Site chrome never inherits prose styling.",
+        "section": "typography"
+      },
+      {
+        "name": "The Serif Is Earned Rule",
+        "body": "Serif is reserved for the wordmark and for headings and titles. UI controls, navigation, and metadata are sans or mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Blur Rule",
+        "body": "No shadow has a blur radius. A soft drop shadow is the SaaS look this system rejects.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the Article Body at a 42em measure, 1rem/1.72 sans, with zh-CN justification above 480px.",
+      "**Do** use Operational Green only for active, current, or actionable elements, and Formation Lavender only for structure and identity.",
+      "**Do** use the AA-calibrated Latte values `#266b28`, `#5457b8`, and `#60637a`, and check every new pairing in both Latte and Mocha.",
+      "**Do** derive tints and borders with `color-mix(in oklab, …)` from existing tokens.",
+      "**Do** keep corners at 2px (chips, badges, inline code) or 4px (cards, rows, controls).",
+      "**Do** express hover depth with `--sh-alt` (a hard offset with no blur) and resting depth with `--card-inset`.",
+      "**Do** set metadata, codes, and section labels in mono at 11px.",
+      "**Do** keep 44px minimum targets on coarse pointers and provide `prefers-reduced-motion` fallbacks for every transition or transform."
+    ],
+    "donts": [
+      "**Don't** use decorative colour gradients, glassmorphism, or blurred drop shadows. The only gradients allowed are the green-to-lavender nav loading bar and the technical patterns (rail grid, dot field, mask).",
+      "**Don't** use neon-on-black, glitch effects, scanlines, matrix rain, or other hacker-terminal clichés.",
+      "**Don't** extend anime illustration beyond avatars and unit badges.",
+      "**Don't** use pill shapes, large radii, or bouncy, playful motion. Transitions stay at 100–150ms ease.",
+      "**Don't** let Heti or prose styles leak into site chrome, or chrome styles into `.article-body.heti`.",
+      "**Don't** add a third accent hue or use Catppuccin's other colours decoratively.",
+      "**Don't** scatter formation chips, nodes, or brackets as decoration. Each one marks a real frame corner or a real unit."
+    ]
+  }
+}
