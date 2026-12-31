@@ -44,7 +44,9 @@ const extraTagCount = hiddenTags.length;
         </span>
         <span class="whitespace-nowrap">约 {stats.minutes} 分钟</span>
       </div>
-      {isNewest && <span class="zed-badge shrink-0">最新</span>}
+      {isNewest && (
+        <span class="zed-badge zed-badge-status shrink-0">最新</span>
+      )}
     </div>
 
     <!-- Title -->

@@ -6,10 +6,20 @@ colors:
   operational-green-mocha: "#a6e3a1"
   formation-lavender: "#5457b8"
   formation-lavender-mocha: "#b4befe"
+  link-blue: "#1652cc"
+  link-blue-mocha: "#89b4fa"
+  link-sky: "#036c96"
+  link-sky-mocha: "#89dceb"
+  search-teal: "#179299"
+  search-teal-mocha: "#94e2d5"
+  cursor-rosewater: "#dc8a78"
+  cursor-rosewater-mocha: "#f5e0dc"
   latte-base: "#eff1f5"
   latte-mantle: "#e6e9ef"
+  latte-crust: "#dce0e8"
   latte-surface0: "#ccd0da"
   latte-surface1: "#bcc0cc"
+  latte-overlay2: "#7c7f93"
   latte-muted: "#60637a"
   latte-subtext1: "#5c5f77"
   latte-text: "#4c4f69"
@@ -22,6 +32,7 @@ colors:
   mocha-subtext0: "#a6adc8"
   mocha-subtext1: "#bac2de"
   mocha-text: "#cdd6f4"
+  signal-red: "#ab0c2e"
   signal-red-mocha: "#f38ba8"
 typography:
   display:
@@ -95,7 +106,7 @@ spacing:
   shell: "1120px"
 components:
   post-card:
-    backgroundColor: "{colors.latte-base}"
+    backgroundColor: "{colors.latte-mantle}"
     textColor: "{colors.latte-text}"
     typography: "{typography.card-title}"
     rounded: "{rounded.sm}"
@@ -105,6 +116,12 @@ components:
     textColor: "{colors.latte-text}"
     rounded: "{rounded.sm}"
   badge:
+    textColor: "{colors.link-blue}"
+    typography: "{typography.label}"
+    rounded: "{rounded.hairline}"
+    padding: "3px 7px"
+    height: "20px"
+  badge-status:
     textColor: "{colors.operational-green}"
     typography: "{typography.label}"
     rounded: "{rounded.hairline}"
@@ -148,7 +165,7 @@ components:
 
 RaeN 0L reads like the field log of a YoRHa unit, kept in a quiet engineering notebook. The notebook half sets the tone: a calm Catppuccin page, Chinese text set with care, a 42em reading measure, and serif headings that slow the eye down. The unit half shows up as small pieces of instrumentation. Mono labels, `1S 0L 2C 2D` formation chips, 7px diamond nodes at frame corners, lavender corner brackets, and a faint drafting grid in the gutters make the page feel like a system writing down its own state. The telemetry is always quieter than the text.
 
-The page structure follows a drafting sheet. Content sits in a 1120px column framed by hairline rails. Section dividers are 14px banded strips with diamond nodes at their ends. Surfaces sit flat on the page, and depth appears only as a hard offset shadow when something is about to be activated. Colour does the same job as status lights on equipment: Operational Green marks what is active, current, or interactive, and Formation Lavender marks structure and identity.
+The page structure follows a drafting sheet. Content sits in a 1120px column framed by hairline rails. Section dividers are 14px banded strips with diamond nodes at their ends. Surfaces sit flat on the page, and depth appears only as a hard offset shadow when something is about to be activated. Colour follows the official Catppuccin Style Guide semantics: Operational Green marks what is live, current, or succeeded; Formation Lavender marks structure, identity, keyboard focus, and visited links; Blue/Sky mark links and tags; and supporting palette roles (Rosewater caret, Teal/Red search highlights, Yellow marks, Red errors) stay strictly functional.
 
 The system rules out generic SaaS styling (gradients, glassmorphism, soft blurred drop shadows), hacker or terminal clichés (neon green on black, glitch effects, matrix rain), anime styling beyond the avatars, and rounded, bubbly, playful components.
 
@@ -162,34 +179,38 @@ The system rules out generic SaaS styling (gradients, glassmorphism, soft blurre
 
 ## Colors
 
-The palette is cool Catppuccin neutrals with two accents used as signals. Colour carries state, never decoration.
+The palette follows the official **Catppuccin Style Guide** (Latte and Mocha) with AA-calibrated Latte accents per Catppuccin's legibility-first guideline. Colour carries semantic state, never decoration.
 
-### Primary
+### Semantic Accents
 
-- **Operational Green** (Latte `#266b28` AA-calibrated; Mocha `#a6e3a1`; token `--brand-accent`): links, active nav, the current page in pagination, the "最新" badge, the active unit chip, focus rings (75% mix), caret, inline-code tint (11%), hover borders (38–55% mix). This is the only colour that means "this is live or actionable".
-
-### Secondary
-
-- **Formation Lavender** (Latte `#5457b8` AA-calibrated; Mocha `#b4befe`; token `--brand-lavender`): structure and identity. Used for unit chips, corner brackets, diamond-node borders (46–54% mix), the gutter grid (11% Latte, Mocha uses surface1 at 28%), the dot field, and the mono subtitle line on the About card.
+- **Operational Green** (Latte `#266b28` AA-calibrated; Mocha `#a6e3a1`; token `--brand-accent`): live state, current selection, and success — active nav, current page in pagination, live status badges ("最新", "当前站点"), active unit chip (`0L`), copied confirmation, checked task boxes, hover borders on interactive rows/cards.
+- **Formation Lavender** (Latte `#5457b8` AA-calibrated; Mocha `#b4befe`; token `--brand-lavender`): structure, identity, active focus border, and followed links — unit chips, corner brackets, diamond-node borders (46–54% mix), focus rings (`:focus-visible`, `--color-ring`), visited prose links (`--link-visited`), active search-result border, the gutter grid (11% Latte, Mocha uses surface1 at 28%), the dot field, and the mono subtitle line on the About card.
+- **Link & Tag Blue / Sky** (Latte `#1652cc` / `#036c96` AA-calibrated; Mocha `#89b4fa` / `#89dceb`; tokens `--link-color`, `--link-hover`): prose links, inline chrome links, and tag pills (`.zed-badge`). Normal state uses Blue, hover shifts to Sky, and visited prose links shift to Lavender.
+- **Cursor Rosewater** (`--catppuccin-color-rosewater`, Latte `#dc8a78` / Mocha `#f5e0dc`): text input caret (`caret-color`).
+- **Search Teal & Active Red** (`--catppuccin-color-teal` / `--catppuccin-color-red`): Pagefind excerpt `<mark>` highlights use a 24% Teal background with `Text` foreground; inside the active selected result (`aria-selected="true"`), `<mark>` switches to a translucent Red background (18% Latte / 24% Mocha) with `Text` foreground.
+- **Warning / Mark Yellow** (`--catppuccin-color-yellow`): prose `<mark>` highlights (26% opacity).
+- **Error / Destructive Red** (Latte `#ab0c2e` AA-calibrated; Mocha `#f38ba8`; token `--brand-destructive`): error states only, such as failed copy actions and critical Mermaid nodes.
+- **Diagram Rainbow Series**: Pele Mermaid series (`--pele-series-1..8`) follow Catppuccin's official Rainbow Highlights order: `Red → Peach → Yellow → Green → Sapphire → Lavender`, extended with `Mauve` and `Teal`.
 
 ### Neutral
 
-- **Base** (Latte `#eff1f5` / Mocha `#1e1e2e`): page background. Mocha stays pure base, with no black patches.
-- **Mantle** (Latte `#e6e9ef` / Mocha `#181825`): code surfaces in Mocha and popovers. Latte code and card surfaces are base mixed with white (40% and 55%), so they sit slightly brighter than the page.
-- **Surface0 / Surface1** (Latte `#ccd0da` / `#bcc0cc`; Mocha `#313244` / `#45475a`): dividers, hover washes, and `--hairline` (surface1 at 80% Latte, 60% Mocha).
-- **Strong Hairline** (`--hairline-strong`: overlay2 at 92% in Latte, overlay0 at 98% in Mocha): any border that has to pass 3:1 UI contrast, such as cards, buttons, and inputs.
-- **Muted** (Latte `#60637a` AA-calibrated, 5.21:1 on base; Mocha subtext0 `#a6adc8`): dates, reading time, tag lists, mono labels.
-- **Body** (subtext1, Latte `#5c5f77` / Mocha `#bac2de`): excerpts, slogans, secondary prose, blockquote text.
+- **Base** (Latte `#eff1f5` / Mocha `#1e1e2e`): primary page background and foreground text on accent (`On Accent`). Mocha stays pure base, with no black patches.
+- **Mantle** (Latte `#e6e9ef` / Mocha `#181825`): secondary panes in both flavours — cards (`--card-surface`), code & Mermaid surfaces (`--code-surface`), search modal, mobile nav drawer, mobile TOC panel, avatar frames, and table headers. Never mix `Base` with pure `white`.
+- **Crust** (Latte `#dce0e8` / Mocha `#11111b`): Mocha offset shadows (`--sh-alt`), Mocha card inset, and Mocha modal/drawer scrims (`--scrim-bg`, `--backdrop-bg`). Latte dimming scrims use translucent `Text` (`#4c4f69`) so every backdrop stays on-palette with zero pure `#000`.
+- **Surface0 / Surface1** (Latte `#ccd0da` / `#bcc0cc`; Mocha `#313244` / `#45475a`): inline code (`Surface 0` at 65% in both flavours), dividers, hover washes, and `--hairline` (surface1 at 80% Latte, 60% Mocha).
+- **Strong Hairline** (`--hairline-strong`: pure `Overlay 2` `#7c7f93` in Latte — 3.49:1 on Base, 3.25:1 on Mantle; pure `Overlay 0` `#6c7086` in Mocha — 3.36:1 / 3.59:1, matching Catppuccin's Inactive Border): any border that has to pass 3:1 UI contrast, such as cards, code shells, buttons, and inputs.
+- **Selection** (`::selection`): `Overlay 2` at 26% opacity (within Catppuccin's 20–30% guideline).
+- **Muted** (Latte `#60637a` AA-calibrated `Subtext 0`, 5.21:1 on base / 4.85:1 on mantle; Mocha `Subtext 0` `#a6adc8`): dates, reading time, tag lists, mono labels.
+- **Body** (`Subtext 1`, Latte `#5c5f77` / Mocha `#bac2de`): excerpts, slogans, secondary prose, blockquote text.
 - **Text** (Latte `#4c4f69` / Mocha `#cdd6f4`): headings, article body, brand wordmark.
-- **Destructive** (Catppuccin red, Mocha `#f38ba8`): error states only, such as a failed copy action.
 
 ### Named Rules
 
-**The Status Light Rule.** Green means active or actionable, lavender means structure or identity, and nothing else gets a hue. If an element is green but cannot be clicked and is not current, it is wrong.
+**The Catppuccin Semantic Rule.** Every hue maps to its official Catppuccin role: Green for live/current/success, Lavender for structure/identity/focus/visited, Blue/Sky for links & tag pills, Teal/Red for search highlights, Rosewater for caret, Yellow for marks, and Red for errors. Never apply a hue purely as decoration.
 
-**The Calibrated Latte Rule.** Never use stock Catppuccin Latte green, lavender, or overlay0 for text. Always use the AA-calibrated values (`#266b28`, `#5457b8`, `#60637a`).
+**The Calibrated Latte Rule.** Per Catppuccin's legibility-first principle, never use stock Latte Green, Lavender, Blue, Sky, Red, or Subtext 0 where text contrast drops below 4.5:1 on Base or Mantle. Always use the AA-calibrated tokens (`#266b28`, `#5457b8`, `#1652cc`, `#036c96`, `#ab0c2e`, `#60637a`) and the Mantle-calibrated Shiki map in `astro.config.mjs`.
 
-**The Mix, Don't Invent Rule.** Tints, borders, and washes are `color-mix(in oklab, …)` of existing tokens. Never introduce a new hex for a state.
+**The On-Palette Mix Rule.** Tints, borders, scrims, and washes are `color-mix(in oklab, …)` of Catppuccin tokens. Never introduce pure `white`, pure `black`, or arbitrary hexes for a state.
 
 ## Typography
 
@@ -208,7 +229,7 @@ The palette is cool Catppuccin neutrals with two accents used as signals. Colour
 - **Body** (400, 1rem, lh 1.72, +0.015em, 42em measure): Article Body. zh-CN paragraphs are justified (`inter-ideograph`), switching to left-aligned below 480px. Latin, code, and tables reset to 0 tracking.
 - **Body Small** (400, 0.875rem, lh 1.65): excerpts and descriptions.
 - **Label** (mono 0.6875rem / 11px, +0.04–0.05em, uppercase for section subheaders): dates, reading time, `#tags`, chips, badges, code-block headers.
-- **Code** (mono 0.84375rem / 13.5px, lh 1.65): code blocks. Inline code is 0.875em on a green or surface tint.
+- **Code** (mono 0.84375rem / 13.5px, lh 1.65): code blocks. Inline code is 0.875em on a neutral `Surface 0` (65%) wash in both flavours.
 
 ### Named Rules
 
@@ -254,7 +275,7 @@ Surfaces are flat and layered by tone. Depth appears only as a response to inter
 
 **Post Row** (`.zed-post-row`). A dense list entry. It has a transparent 1px border at rest. On hover it gets a green 38% border, a surface0 38% wash, and the Offset Alt shadow, over 140ms. The title sits on the left and mono metadata on the right (tags | minutes · date).
 
-**Badge** (`.zed-badge`). A 2px-radius chip with a green 55% border, a green 8% fill, green mono 11px text, and a minimum height of 20px. Linked badges grow to 28px on mobile and 26px at sm+, with an expanded hit area on coarse pointers. The neutral variant uses a strong-hairline border, a surface0 wash, and subtext1 text.
+**Badge** (`.zed-badge`). A 2px-radius chip following Catppuccin's Tags/Pills role: a Blue (`--link-color`) 55% border, a Blue 8% fill, Blue mono 11px text, and a minimum height of 20px. Linked badges grow to 28px on mobile and 26px at sm+ (with an expanded hit area on coarse pointers) and shift to Sky (`--link-hover`) on hover. Live status badges (`.zed-badge-status`, used for "最新" and "当前站点") switch to Operational Green. The neutral variant (`.zed-badge-neutral`) uses a strong-hairline border, a `Surface 0` wash, and `Subtext 1` text.
 
 **Unit Chip** (`.yorha-unit-chip`). This is the signature component: a formation code (`1S`, `0L`, `2C`, `2D`, `UNIT 2D`). It has a lavender 38% border, a lavender 7% fill, lavender mono 11px text at 500 weight with 0.04em tracking, and a minimum height of 22px. The active variant (the current unit, 0L on this site) switches to green and 600 weight, and may carry a 6px green status dot.
 
@@ -262,22 +283,24 @@ Surfaces are flat and layered by tone. Depth appears only as a response to inter
 
 **Buttons / Controls** (search trigger, pagination, theme switcher). These are outline controls: base background, strong-hairline border, 4px radius, at least 32px tall, growing to 44px on coarse pointers. On hover the border goes primary 45%, the background takes a muted wash, and text goes foreground or primary. The current page uses the active-nav treatment. Disabled controls drop to 45% opacity with a plain hairline. The search trigger carries a mono `kbd` (Ctrl + K). The theme switcher is a three-option segmented group (System / Latte / Mocha) inside a strong-hairline frame.
 
-**Code Block.** A shell around the block, with a mono 11px header showing the language and a Copy button (which shows copied and error states), sitting above a code surface with a green-tinted border.
+**Code Block.** A shell around the block, with a mono 11px header showing the language and a Copy button (which shows copied and error states), sitting above a `Mantle` code surface framed by `--hairline-strong`.
 
-**Mermaid Figure.** Build-time SVG inside the same framed shell, with a mono header, zoom controls, a pan track, and a collapsible source view.
+**Mermaid Figure.** Build-time SVG inside the same `Mantle` framed shell, styled with Catppuccin Rainbow Highlights series tokens, a mono header, zoom controls, a pan track, and a collapsible source view.
+
+**Overlays & Drawers** (search modal, mobile nav drawer, mobile TOC panel). Secondary panes rendered on `Mantle` (`bg-card`) with on-palette dimming scrims (`--scrim-bg`, `--backdrop-bg`), never pure black.
 
 **Section Subheader** (`.zed-subheader`). Mono 11px, uppercase, 0.05em tracking, in the muted colour. Used for band titles such as 最新文章.
 
-**Focus.** A 2px outline in green at 75% with a 2px offset, applied everywhere.
+**Focus.** A 2px outline in Lavender (`--brand-lavender`) at 82% with a 2px offset, matching Catppuccin's Active Border role and applied everywhere.
 
 ## Do's and Don'ts
 
 ### Do:
 
 - **Do** keep the Article Body at a 42em measure, 1rem/1.72 sans, with zh-CN justification above 480px.
-- **Do** use Operational Green only for active, current, or actionable elements, and Formation Lavender only for structure and identity.
-- **Do** use the AA-calibrated Latte values `#266b28`, `#5457b8`, and `#60637a`, and check every new pairing in both Latte and Mocha.
-- **Do** derive tints and borders with `color-mix(in oklab, …)` from existing tokens.
+- **Do** follow Catppuccin Style Guide semantics: Green for active/live/success, Lavender for structure/identity/focus/visited, Blue/Sky for links and tag pills, Rosewater for caret, Teal/Red for search highlights, and `Mantle` for secondary panes.
+- **Do** use the AA-calibrated Latte tokens (`#266b28`, `#5457b8`, `#1652cc`, `#036c96`, `#ab0c2e`, `#60637a`) and verify contrast on both `Base` and `Mantle` in Latte and Mocha.
+- **Do** derive tints, borders, and scrims with `color-mix(in oklab, …)` from Catppuccin tokens.
 - **Do** keep corners at 2px (chips, badges, inline code) or 4px (cards, rows, controls).
 - **Do** express hover depth with `--sh-alt` (a hard offset with no blur) and resting depth with `--card-inset`.
 - **Do** set metadata, codes, and section labels in mono at 11px.
@@ -285,10 +308,10 @@ Surfaces are flat and layered by tone. Depth appears only as a response to inter
 
 ### Don't:
 
-- **Don't** use decorative colour gradients, glassmorphism, or blurred drop shadows. The only gradients allowed are the green-to-lavender nav loading bar and the technical patterns (rail grid, dot field, mask).
+- **Don't** use pure `white`, pure `black`, decorative colour gradients, glassmorphism, or blurred drop shadows. The only gradients allowed are the green-to-lavender nav loading bar and the technical patterns (rail grid, dot field, mask).
 - **Don't** use neon-on-black, glitch effects, scanlines, matrix rain, or other hacker-terminal clichés.
 - **Don't** extend anime illustration beyond avatars and unit badges.
 - **Don't** use pill shapes, large radii, or bouncy, playful motion. Transitions stay at 100–150ms ease.
 - **Don't** let Heti or prose styles leak into site chrome, or chrome styles into `.article-body.heti`.
-- **Don't** add a third accent hue or use Catppuccin's other colours decoratively.
+- **Don't** use Catppuccin accent colours decoratively outside their assigned semantic roles.
 - **Don't** scatter formation chips, nodes, or brackets as decoration. Each one marks a real frame corner or a real unit.

@@ -60,9 +60,12 @@
   --color-border: var(--catppuccin-color-surface0);
   --color-border-strong: var(--catppuccin-color-surface1);
   --color-input: var(--catppuccin-color-overlay0);
-  --color-ring: var(--brand-accent);
+  --color-ring: var(--brand-lavender);
   --color-brand-accent: var(--brand-accent);
   --color-brand-lavender: var(--brand-lavender);
+  --color-link: var(--link-color);
+  --color-link-hover: var(--link-hover);
+  --color-link-visited: var(--link-visited);
   --color-code-bg: var(--catppuccin-color-mantle);
 }
 
@@ -72,11 +75,15 @@
     color-scheme: light;
     background-color: var(--catppuccin-color-base);
     color: var(--catppuccin-color-text);
+    /* WCAG AA calibrated Latte accents (official Latte Green/Lavender/Blue/Sky/Red/Subtext0
+       drop below 4.5:1 on Base/Mantle; calibrated per Catppuccin's legibility-first rule) */
     --brand-accent: #266b28;
     --brand-lavender: #5457b8;
-    /* WCAG AA darkened Latte destructive red: >= 5.1:1 on 14%-tinted base & card */
     --brand-destructive: #ab0c2e;
-    /* WCAG AA darkened Latte muted neutral: 5.21:1 on base, 4.85:1 on mantle */
+    --link-color: #1652cc;
+    --link-hover: #036c96;
+    --link-visited: var(--brand-lavender);
+    /* WCAG AA darkened Latte Subtext 0: 5.21:1 on base, 4.85:1 on mantle */
     --muted-fg: #60637a;
     --sh-alt: 6px 6px 0 color-mix(in oklab, var(--brand-accent) 8%, transparent);
     --card-inset: inset 0 -2px 0 0
@@ -96,42 +103,46 @@
       var(--brand-lavender) 54%,
       var(--hairline-strong)
     );
-    --code-surface: color-mix(
-      in oklab,
-      var(--catppuccin-color-base) 40%,
-      white
-    );
-    --card-surface: color-mix(
-      in oklab,
-      var(--catppuccin-color-base) 55%,
-      white
-    );
+    /* Secondary panes use official Catppuccin Mantle (no off-palette white mixes) */
+    --code-surface: var(--catppuccin-color-mantle);
+    --card-surface: var(--catppuccin-color-mantle);
     --hairline: color-mix(
       in oklab,
       var(--catppuccin-color-surface1) 80%,
       transparent
     );
-    /* >= 3.0:1 UI component contrast against Latte base (#eff1f5) */
-    --hairline-strong: color-mix(
+    /* Official Latte Overlay 2: 3.49:1 on Base, 3.25:1 on Mantle (>= 3.0:1 UI contrast) */
+    --hairline-strong: var(--catppuccin-color-overlay2);
+    --code-border: var(--hairline-strong);
+    /* Surface element: neutral Surface 0 wash */
+    --inline-code-bg: color-mix(
       in oklab,
-      var(--catppuccin-color-overlay2) 92%,
-      var(--catppuccin-color-base)
+      var(--catppuccin-color-surface0) 65%,
+      transparent
     );
-    --code-border: color-mix(
+    /* On-palette dimming scrims (Latte Text; avoids pure black) */
+    --scrim-bg: color-mix(
       in oklab,
-      var(--brand-accent) 34%,
-      var(--hairline-strong)
+      var(--catppuccin-color-text) 25%,
+      transparent
     );
-    --inline-code-bg: color-mix(in oklab, var(--brand-accent) 11%, transparent);
+    --backdrop-bg: color-mix(
+      in oklab,
+      var(--catppuccin-color-text) 42%,
+      transparent
+    );
   }
 
   .mocha {
     color-scheme: dark;
     background-color: var(--catppuccin-color-base);
     color: var(--catppuccin-color-text);
-    --brand-accent: #a6e3a1;
-    --brand-lavender: #b4befe;
+    --brand-accent: var(--catppuccin-color-green);
+    --brand-lavender: var(--catppuccin-color-lavender);
     --brand-destructive: var(--catppuccin-color-red);
+    --link-color: var(--catppuccin-color-blue);
+    --link-hover: var(--catppuccin-color-sky);
+    --link-visited: var(--catppuccin-color-lavender);
     --muted-fg: var(--catppuccin-color-subtext0);
     /* Neutral dark surfaces & shadows so Mocha stays pure #1e1e2e without black-vs-blue patches */
     --sh-alt: 5px 5px 0
@@ -153,27 +164,31 @@
       var(--brand-lavender) 46%,
       var(--hairline-strong)
     );
+    /* Secondary panes use official Catppuccin Mantle */
     --code-surface: var(--catppuccin-color-mantle);
-    --card-surface: color-mix(
-      in oklab,
-      var(--catppuccin-color-mantle) 55%,
-      var(--catppuccin-color-base)
-    );
+    --card-surface: var(--catppuccin-color-mantle);
     --hairline: color-mix(
       in oklab,
       var(--catppuccin-color-surface1) 60%,
       transparent
     );
-    /* >= 3.0:1 UI component contrast against Mocha base (#1e1e2e) */
-    --hairline-strong: color-mix(
-      in oklab,
-      var(--catppuccin-color-overlay0) 98%,
-      var(--catppuccin-color-base)
-    );
+    /* Official Inactive Border (Overlay 0): 3.36:1 on Base, 3.59:1 on Mantle */
+    --hairline-strong: var(--catppuccin-color-overlay0);
     --code-border: var(--hairline-strong);
     --inline-code-bg: color-mix(
       in oklab,
       var(--catppuccin-color-surface0) 65%,
+      transparent
+    );
+    /* On-palette dimming scrims (Mocha Crust; avoids pure black) */
+    --scrim-bg: color-mix(
+      in oklab,
+      var(--catppuccin-color-crust) 50%,
+      transparent
+    );
+    --backdrop-bg: color-mix(
+      in oklab,
+      var(--catppuccin-color-crust) 70%,
       transparent
     );
   }
@@ -182,30 +197,38 @@
   @media (prefers-color-scheme: dark) {
     :root:not(.latte):not(.mocha) {
       color-scheme: dark;
+      --catppuccin-color-rosewater: #f5e0dc;
+      --catppuccin-color-flamingo: #f2cdcd;
+      --catppuccin-color-pink: #f5c2e7;
+      --catppuccin-color-mauve: #cba6f7;
+      --catppuccin-color-red: #f38ba8;
+      --catppuccin-color-maroon: #eba0ac;
+      --catppuccin-color-peach: #fab387;
+      --catppuccin-color-yellow: #f9e2af;
+      --catppuccin-color-green: #a6e3a1;
+      --catppuccin-color-teal: #94e2d5;
+      --catppuccin-color-sky: #89dceb;
+      --catppuccin-color-sapphire: #74c7ec;
+      --catppuccin-color-blue: #89b4fa;
+      --catppuccin-color-lavender: #b4befe;
+      --catppuccin-color-text: #cdd6f4;
+      --catppuccin-color-subtext1: #bac2de;
+      --catppuccin-color-subtext0: #a6adc8;
+      --catppuccin-color-overlay2: #9399b2;
+      --catppuccin-color-overlay1: #7f849c;
+      --catppuccin-color-overlay0: #6c7086;
+      --catppuccin-color-surface2: #585b70;
+      --catppuccin-color-surface1: #45475a;
+      --catppuccin-color-surface0: #313244;
       --catppuccin-color-base: #1e1e2e;
       --catppuccin-color-mantle: #181825;
       --catppuccin-color-crust: #11111b;
-      --catppuccin-color-surface0: #313244;
-      --catppuccin-color-surface1: #45475a;
-      --catppuccin-color-surface2: #585b70;
-      --catppuccin-color-overlay0: #6c7086;
-      --catppuccin-color-overlay1: #7f849c;
-      --catppuccin-color-overlay2: #9399b2;
-      --catppuccin-color-subtext0: #a6adc8;
-      --catppuccin-color-subtext1: #bac2de;
-      --catppuccin-color-text: #cdd6f4;
-      --catppuccin-color-blue: #89b4fa;
-      --catppuccin-color-mauve: #cba6f7;
-      --catppuccin-color-peach: #fab387;
-      --catppuccin-color-green: #a6e3a1;
-      --catppuccin-color-sapphire: #74c7ec;
-      --catppuccin-color-pink: #f5c2e7;
-      --catppuccin-color-yellow: #f9e2af;
-      --catppuccin-color-teal: #94e2d5;
-      --catppuccin-color-red: #f38ba8;
-      --brand-accent: #a6e3a1;
-      --brand-lavender: #b4befe;
+      --brand-accent: var(--catppuccin-color-green);
+      --brand-lavender: var(--catppuccin-color-lavender);
       --brand-destructive: var(--catppuccin-color-red);
+      --link-color: var(--catppuccin-color-blue);
+      --link-hover: var(--catppuccin-color-sky);
+      --link-visited: var(--catppuccin-color-lavender);
       --muted-fg: var(--catppuccin-color-subtext0);
       --sh-alt: 5px 5px 0
         color-mix(in oklab, var(--catppuccin-color-crust) 55%, transparent);
@@ -227,25 +250,27 @@
         var(--hairline-strong)
       );
       --code-surface: var(--catppuccin-color-mantle);
-      --card-surface: color-mix(
-        in oklab,
-        var(--catppuccin-color-mantle) 55%,
-        var(--catppuccin-color-base)
-      );
+      --card-surface: var(--catppuccin-color-mantle);
       --hairline: color-mix(
         in oklab,
         var(--catppuccin-color-surface1) 60%,
         transparent
       );
-      --hairline-strong: color-mix(
-        in oklab,
-        var(--catppuccin-color-overlay0) 98%,
-        var(--catppuccin-color-base)
-      );
+      --hairline-strong: var(--catppuccin-color-overlay0);
       --code-border: var(--hairline-strong);
       --inline-code-bg: color-mix(
         in oklab,
         var(--catppuccin-color-surface0) 65%,
+        transparent
+      );
+      --scrim-bg: color-mix(
+        in oklab,
+        var(--catppuccin-color-crust) 50%,
+        transparent
+      );
+      --backdrop-bg: color-mix(
+        in oklab,
+        var(--catppuccin-color-crust) 70%,
         transparent
       );
     }
@@ -255,7 +280,7 @@
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
-    caret-color: var(--brand-accent);
+    caret-color: var(--catppuccin-color-rosewater);
     scrollbar-color: var(--hairline-strong) transparent;
     /* Reserve the vertical scrollbar track on every page (and while html is
        overflow:hidden for the search dialog / mobile nav) so short pages such
@@ -297,7 +322,8 @@
   }
 
   :focus-visible {
-    outline: 2px solid color-mix(in oklab, var(--brand-accent) 75%, transparent);
+    outline: 2px solid
+      color-mix(in oklab, var(--brand-lavender) 82%, transparent);
     outline-offset: 2px;
   }
 
@@ -490,7 +516,7 @@ html.theme-switching *::after {
   box-shadow: var(--sh-alt);
 }
 
-/* Sharp 2px badge chip (min-height so 200% text scaling never clips) */
+/* Sharp 2px badge chip: Tags / Pills follow Catppuccin Blue by default */
 .zed-badge {
   display: inline-flex;
   align-items: center;
@@ -500,9 +526,9 @@ html.theme-switching *::after {
   padding-block: 0.1875rem;
   border-radius: 2px;
   border: 1px solid
-    color-mix(in oklab, var(--brand-accent) 55%, var(--hairline-strong));
-  background-color: color-mix(in oklab, var(--brand-accent) 8%, transparent);
-  color: var(--brand-accent);
+    color-mix(in oklab, var(--link-color) 55%, var(--hairline-strong));
+  background-color: color-mix(in oklab, var(--link-color) 8%, transparent);
+  color: var(--link-color);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1.15;
@@ -514,12 +540,37 @@ a.zed-badge {
   min-height: 1.75rem;
   padding-inline: 0.6rem;
   padding-block: 0.25rem;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+a.zed-badge:hover {
+  border-color: color-mix(
+    in oklab,
+    var(--link-hover) 65%,
+    var(--hairline-strong)
+  );
+  background-color: color-mix(in oklab, var(--link-hover) 11%, transparent);
+  color: var(--link-hover);
 }
 
 a.zed-badge::after {
   content: "";
   position: absolute;
   inset: -8px -4px;
+}
+
+/* Live status badges (e.g. 最新, 当前站点) stay Operational Green */
+.zed-badge-status {
+  border-color: color-mix(
+    in oklab,
+    var(--brand-accent) 55%,
+    var(--hairline-strong)
+  );
+  background-color: color-mix(in oklab, var(--brand-accent) 8%, transparent);
+  color: var(--brand-accent);
 }
 
 @media (min-width: 640px) {
@@ -590,33 +641,54 @@ a.zed-badge::after {
 }
 
 .search-result-item[aria-selected="true"] {
-  border-color: color-mix(in oklab, var(--brand-accent) 45%, transparent);
-  background-color: color-mix(in oklab, var(--brand-accent) 8%, transparent);
+  border-color: color-mix(in oklab, var(--brand-lavender) 55%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--catppuccin-color-surface0) 55%,
+    transparent
+  );
 }
 
+/* Official Catppuccin Search Highlight: Teal BG / Text FG; Active Search: Red BG / Text FG */
 .search-result-excerpt mark {
-  background-color: color-mix(in oklab, var(--brand-accent) 12%, transparent);
-  color: color-mix(
+  background-color: color-mix(
     in oklab,
-    var(--brand-accent) 80%,
-    var(--catppuccin-color-text)
+    var(--catppuccin-color-teal) 24%,
+    transparent
   );
+  color: var(--catppuccin-color-text);
   border-radius: 2px;
   padding: 0 0.15em;
   font-weight: 600;
 }
 
-.mocha .search-result-excerpt mark {
-  background-color: color-mix(in oklab, var(--brand-accent) 18%, transparent);
-  color: var(--brand-accent);
-  font-weight: 500;
+.search-result-item[aria-selected="true"] .search-result-excerpt mark {
+  background-color: color-mix(
+    in oklab,
+    var(--catppuccin-color-red) 18%,
+    transparent
+  );
+  color: var(--catppuccin-color-text);
+}
+
+.mocha .search-result-item[aria-selected="true"] .search-result-excerpt mark {
+  background-color: color-mix(
+    in oklab,
+    var(--catppuccin-color-red) 24%,
+    transparent
+  );
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(.latte) .search-result-excerpt mark {
-    background-color: color-mix(in oklab, var(--brand-accent) 18%, transparent);
-    color: var(--brand-accent);
-    font-weight: 500;
+  :root:not(.latte)
+    .search-result-item[aria-selected="true"]
+    .search-result-excerpt
+    mark {
+    background-color: color-mix(
+      in oklab,
+      var(--catppuccin-color-red) 24%,
+      transparent
+    );
   }
 }
 

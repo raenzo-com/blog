@@ -88,7 +88,11 @@ const unitAvatars = {
               <span class="text-foreground font-serif text-[1rem] font-semibold">
                 {unit.name}
               </span>
-              {unit.current && <span class="zed-badge shrink-0">当前站点</span>}
+              {unit.current && (
+                <span class="zed-badge zed-badge-status shrink-0">
+                  当前站点
+                </span>
+              )}
             </div>
             <span class="text-brand-lavender font-mono text-[11px] tracking-[0.03em]">
               “{unit.phraseSegment}”

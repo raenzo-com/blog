@@ -32,20 +32,23 @@ function resolveCommitId() {
 const commitId = resolveCommitId();
 
 const LATTE_SHIKI_AA_MAP = {
-  "#df8e1d": "#965e0b", // yellow -> 5.15:1 on --code-surface
-  "#fe640b": "#b84200", // peach  -> 5.26:1
-  "#40a02b": "#2b742d", // green  -> 5.52:1 (matches --brand-accent)
-  "#179299": "#0e6f75", // teal   -> 5.66:1
-  "#04a5e5": "#036c96", // sky    -> 5.56:1
-  "#209fb5": "#116c7d", // sapphire -> 5.65:1
-  "#e64553": "#b82433", // maroon -> 6.02:1
-  "#dd7878": "#9c3e3e", // flamingo -> 6.09:1
-  "#ea76cb": "#9e2d82", // pink   -> 6.22:1
-  "#dc8a78": "#9a4a38", // rosewater -> 5.62:1
-  "#7c7f93": "#5e6176", // overlay2 -> 5.83:1
-  "#8c8fa1": "#5e6176", // overlay1 -> 5.83:1
-  "#9ca0b0": "#5e6176", // overlay0 -> 5.83:1
-  "#1e66f5": "#1652cc", // blue   -> 6.46:1
+  "#df8e1d": "#875308", // yellow    -> 5.28:1 on Latte Mantle (#e6e9ef)
+  "#fe640b": "#ad3e00", // peach     -> 4.98:1
+  "#40a02b": "#266b28", // green     -> 5.37:1 (matches --brand-accent)
+  "#179299": "#0e6f75", // teal      -> 4.86:1
+  "#04a5e5": "#036c96", // sky       -> 4.81:1 (matches --link-hover)
+  "#209fb5": "#116c7d", // sapphire  -> 4.98:1
+  "#e64553": "#b82433", // maroon    -> 5.17:1
+  "#dd7878": "#9c3e3e", // flamingo  -> 5.44:1
+  "#ea76cb": "#9e2d82", // pink      -> 5.48:1
+  "#dc8a78": "#9a4a38", // rosewater -> 5.06:1
+  "#d20f39": "#ab0c2e", // red       -> 6.12:1 (matches --brand-destructive)
+  "#8839ef": "#7828db", // mauve     -> 5.53:1
+  "#7287fd": "#5457b8", // lavender  -> 5.03:1 (matches --brand-lavender)
+  "#1e66f5": "#1652cc", // blue      -> 5.55:1 (matches --link-color)
+  "#7c7f93": "#585b70", // overlay2  -> 5.49:1
+  "#8c8fa1": "#5e6176", // overlay1  -> 5.01:1
+  "#9ca0b0": "#63667d", // overlay0  -> 4.63:1
 };
 
 const shikiLatteContrastTransformer = {

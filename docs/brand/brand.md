@@ -50,16 +50,21 @@
 | `unit-0l-blog.png` / `-latte.{png,svg}` | `1024 × 1024` PNG / SVG | Unit 0L（RaeN 0L）专属 `0L` 徽章头像（深色 / 浅色双主题，源自 `units/blog/avatar{,-latte}.{png,svg}`） |
 | `unit-2c-cluster.png` / `-latte.{png,svg}` | `1024 × 1024` PNG / SVG | Unit 2C（Cluster）专属 `2C` 徽章头像（深色 / 浅色双主题，源自 `units/cluster/avatar{,-latte}.{png,svg}`） |
 
-### 色板参考（Catppuccin Mocha / Latte 双主题）
+### 色板参考（Catppuccin Mocha / Latte 双主题，遵循官方 Style Guide）
 
 | Token | Mocha | Latte 映射 | 用途 |
 | --- | --- | --- | --- |
-| Mantle | `#181825` | `#e6e9ef` | 背景深层 / 卡片与代码底面 |
-| Base | `#1e1e2e` | `#eff1f5` | 主背景 |
-| Surface0 | `#313244` | `#ccd0da` | 网格与分隔线 |
-| Surface1 | `#45475a` | `#bcc0cc` | 辅助边框 |
-| Overlay0 | `#6c7086` | `#60637a`（AA 校准） | 弱化元信息 |
-| Subtext1 | `#bac2de` | `#5c5f77` | Slogan 与辅助正文 |
-| Text | `#cdd6f4` | `#4c4f69` | 主标题与标识 |
-| Lavender | `#b4befe` | `#5457b8`（AA 校准） | 细框、角标、编队连线与域名 |
-| Green | `#a6e3a1` | `#266b28`（AA 校准） | 状态点与主强调色 |
+| Crust | `#11111b` | `#dce0e8`（遮罩用半透明 Text） | 阴影与深色遮罩 |
+| Mantle | `#181825` | `#e6e9ef` | 次级面板：卡片、代码块、弹窗与抽屉底面 |
+| Base | `#1e1e2e` | `#eff1f5` | 主背景与强调色上前景色（On Accent） |
+| Surface0 | `#313244` | `#ccd0da` | 行内代码底色、网格与悬停底纹 |
+| Surface1 | `#45475a` | `#bcc0cc` | 弱分隔线（`--hairline`） |
+| Overlay0 / Overlay2 | `#6c7086`（Overlay0） | `#7c7f93`（Overlay2） | 3:1 强边框（`--hairline-strong`）；选中背景用 Overlay2 26% |
+| Subtext0 | `#a6adc8` | `#60637a`（AA 校准） | 弱化元信息、日期与标签文字 |
+| Subtext1 | `#bac2de` | `#5c5f77` | Slogan、摘要与辅助正文 |
+| Text | `#cdd6f4` | `#4c4f69` | 主标题、正文与标识 |
+| Green | `#a6e3a1` | `#266b28`（AA 校准） | 激活态、当前项、状态点与成功反馈 |
+| Lavender | `#b4befe` | `#5457b8`（AA 校准） | 编队标识、角标、聚焦环（Active Border）与已访问链接 |
+| Blue / Sky | `#89b4fa` / `#89dceb` | `#1652cc` / `#036c96`（AA 校准） | 正文与导航链接（悬停 Sky）、标签徽章（Tags / Pills） |
+| Rosewater | `#f5e0dc` | `#dc8a78` | 输入框光标（Cursor） |
+| Teal / Red | `#94e2d5` / `#f38ba8` | `#179299` / `#ab0c2e`（AA 校准） | 搜索命中高亮（Teal）/ 选中项高亮与错误态（Red） |
