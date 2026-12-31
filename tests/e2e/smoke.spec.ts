@@ -389,7 +389,7 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     ).toHaveCount(1);
 
     // Article QoL: TOC rail + sliding indicator visible at 1440px, top sticky TOC hidden
-    const railAside = page.locator('aside[aria-label="文章目录"]');
+    const railAside = page.locator('aside[aria-label="本页目录"]');
     await expect(railAside).toBeVisible();
     await expect(page.locator("[data-toc-top-shell]")).toBeHidden();
 
@@ -657,7 +657,7 @@ test.describe("responsive layout and mobile navigation", () => {
     const progressRing = page.locator("[data-toc-progress-ring]");
 
     await expect(topShell).toBeVisible();
-    await expect(page.locator('aside[aria-label="文章目录"]')).toBeHidden();
+    await expect(page.locator('aside[aria-label="本页目录"]')).toBeHidden();
     await expect(topLabel).toHaveText("目录");
     await expect(progressRing).toHaveAttribute("data-progress", "0");
 
