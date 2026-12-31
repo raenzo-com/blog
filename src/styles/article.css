@@ -586,12 +586,13 @@
 
 @media (max-width: 1023px), (any-pointer: coarse) {
   .article-body.heti :is(h2[id], h3[id], h4[id]) {
-    padding-inline-end: 3rem;
+    padding-inline-end: 1.75rem;
   }
 
+  /* The 44px anchor target hangs 12px into the gutter so headings keep 20px more measure */
   .article-body.heti :is(h2, h3, h4) .heading-anchor {
     left: auto;
-    right: 0;
+    right: -0.75rem;
     top: 50%;
     transform: translateY(-50%);
     width: 44px;

@@ -80,7 +80,7 @@ const updatedDateStr = post.data.updatedDate
 
       <p
         data-pagefind-meta="description"
-        class="text-body max-w-[68ch] text-[0.96875rem] leading-[1.65]"
+        class="text-body max-w-[68ch] text-[0.96875rem] leading-[1.65] text-balance"
       >
         {post.data.description}
       </p>
@@ -188,7 +188,7 @@ const updatedDateStr = post.data.updatedDate
             data-pagefind-ignore
             class="zed-border mt-14 border-t pt-8"
           >
-            <h2 class="text-foreground mb-4 font-serif text-[1.125rem] font-semibold">
+            <h2 class="text-foreground mb-4 font-serif text-[1.1875rem] font-semibold">
               相关文章
             </h2>
             <div class="-mx-2.5 space-y-1">
@@ -218,7 +218,7 @@ const updatedDateStr = post.data.updatedDate
                   <ArrowLeft className="size-3" strokeWidth={2} />
                   <span>较早一篇</span>
                 </span>
-                <span class="text-foreground group-hover:text-primary line-clamp-2 font-serif text-[0.9375rem] font-medium transition-colors">
+                <span class="text-foreground group-hover:text-primary line-clamp-2 font-serif text-[1.0625rem] leading-[1.45] font-semibold tracking-[0.01em] text-balance transition-colors">
                   {prevPost.data.title}
                 </span>
               </a>
@@ -236,7 +236,7 @@ const updatedDateStr = post.data.updatedDate
                   <span>较新一篇</span>
                   <ArrowRight className="size-3" strokeWidth={2} />
                 </span>
-                <span class="text-foreground group-hover:text-primary line-clamp-2 font-serif text-[0.9375rem] font-medium transition-colors">
+                <span class="text-foreground group-hover:text-primary line-clamp-2 font-serif text-[1.0625rem] leading-[1.45] font-semibold tracking-[0.01em] text-balance transition-colors">
                   {nextPost.data.title}
                 </span>
               </a>
