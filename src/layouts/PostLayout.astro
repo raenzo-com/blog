@@ -105,7 +105,10 @@ const updatedDateStr = post.data.updatedDate
           <span class="yorha-unit-chip">2D</span>
         </a>
         <span class="inline-flex items-center gap-1.5">
-          <Calendar className="text-primary/80 size-3.5" strokeWidth={1.8} />
+          <Calendar
+            className="text-muted-foreground size-3.5"
+            strokeWidth={1.8}
+          />
           <span>
             发布于{" "}
             <time
@@ -119,7 +122,10 @@ const updatedDateStr = post.data.updatedDate
 
         {updatedDateStr && (
           <span class="inline-flex items-center gap-1.5">
-            <RefreshCw className="text-primary/80 size-3.5" strokeWidth={1.8} />
+            <RefreshCw
+              className="text-muted-foreground size-3.5"
+              strokeWidth={1.8}
+            />
             <span>
               更新于{" "}
               <time datetime={post.data.updatedDate!.toISOString()}>
@@ -130,7 +136,7 @@ const updatedDateStr = post.data.updatedDate
         )}
 
         <span class="inline-flex items-center gap-1.5">
-          <Clock className="text-primary/80 size-3.5" strokeWidth={1.8} />
+          <Clock className="text-muted-foreground size-3.5" strokeWidth={1.8} />
           <span>约 {stats.minutes} 分钟</span>
         </span>
       </div>

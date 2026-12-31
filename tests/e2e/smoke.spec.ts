@@ -390,7 +390,7 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     ).toHaveCount(1);
 
     // Article QoL: TOC rail + sliding indicator visible at 1440px, top sticky TOC hidden
-    const railAside = page.locator('aside[aria-label="本页目录"]');
+    const railAside = page.locator("aside[data-toc-rail]");
     await expect(railAside).toBeVisible();
     await expect(page.locator("[data-toc-top-shell]")).toBeHidden();
 
@@ -664,7 +664,7 @@ test.describe("responsive layout and mobile navigation", () => {
     const progressCount = page.locator("[data-toc-progress-count]");
 
     await expect(topShell).toBeVisible();
-    await expect(page.locator('aside[aria-label="本页目录"]')).toBeHidden();
+    await expect(page.locator("aside[data-toc-rail]")).toBeHidden();
     await expect(topLabel).toHaveText("目录");
     // No heading reached yet: no counter and no ring, so nothing reads as "0 / N loading"
     await expect(progressCount).toBeHidden();
@@ -720,10 +720,32 @@ test.describe("responsive layout and mobile navigation", () => {
     await topSummary.click();
     await expect(topDetails).toHaveAttribute("data-toc-state", "open");
     await expect(page.locator("[data-toc-top-panel]")).toBeVisible();
+    // Everything under the scrim leaves the tab order while the panel is open
+    await expect(page.locator("#main-content > header")).toHaveJSProperty(
+      "inert",
+      true,
+    );
+    await expect(page.locator("#main-content > section")).toHaveJSProperty(
+      "inert",
+      true,
+    );
+    await expect(page.locator("body > footer")).toHaveJSProperty("inert", true);
 
     await page.keyboard.press("Escape");
     await expect(topDetails).toHaveAttribute("data-toc-state", "closed");
     await expect(topSummary).toBeFocused();
+    await expect(page.locator("#main-content > header")).toHaveJSProperty(
+      "inert",
+      false,
+    );
+    await expect(page.locator("#main-content > section")).toHaveJSProperty(
+      "inert",
+      false,
+    );
+    await expect(page.locator("body > footer")).toHaveJSProperty(
+      "inert",
+      false,
+    );
 
     // Open again and click a TOC link: updates hash and auto-closes
     await topSummary.click();

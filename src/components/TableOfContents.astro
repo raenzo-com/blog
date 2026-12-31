@@ -19,13 +19,12 @@ const showToc = tocItems.length >= 3;
 
 {showToc && variant === "rail" && (
   <aside
-    aria-label="本页目录"
     data-toc-rail
     data-pagefind-ignore
     class="sticky top-24 hidden w-[240px] flex-none flex-col gap-2.5 xl:flex"
   >
     <div id="toc-rail-heading" class="zed-subheader flex items-center gap-1.5">
-      <List className="text-primary size-3.5" strokeWidth={2} />
+      <List className="text-muted-foreground size-3.5" strokeWidth={2} />
       <span>本页目录</span>
     </div>
     <nav
@@ -36,7 +35,7 @@ const showToc = tocItems.length >= 3;
       <span
         aria-hidden="true"
         data-toc-rail-indicator
-        class="toc-rail-indicator bg-primary pointer-events-none absolute top-0 left-0.5 w-0.5 rounded-full opacity-0"
+        class="toc-rail-indicator bg-primary pointer-events-none absolute top-0 left-0.5 w-0.5 rounded-[1px] opacity-0"
       ></span>
       <ul class="zed-border ml-0.5 space-y-1 border-l-2 pl-3.5">
         {tocItems.map((heading) => (
@@ -67,7 +66,7 @@ const showToc = tocItems.length >= 3;
         data-toc-top-scrim
         hidden
         aria-hidden="true"
-        class="fixed inset-x-0 top-[var(--toc-scrim-top,calc(var(--site-header-height,58px)+var(--toc-top-height,44px)))] bottom-0 z-0 bg-black/25 backdrop-blur-[1px]"
+        class="fixed inset-x-0 top-[var(--toc-scrim-top,calc(var(--site-header-height,58px)+var(--toc-top-height,44px)))] bottom-0 z-0 bg-black/25"
       ></div>
       <div
         data-toc-top-details
@@ -176,7 +175,7 @@ const showToc = tocItems.length >= 3;
 
   .toc-thin-scrollbar::-webkit-scrollbar-thumb {
     background-color: var(--hairline-strong);
-    border-radius: 999px;
+    border-radius: 2px;
   }
 
   .toc-top-grid {
@@ -184,27 +183,31 @@ const showToc = tocItems.length >= 3;
       linear-gradient(to right, var(--rail-grid-color) 1px, transparent 1px),
       linear-gradient(to bottom, var(--rail-grid-color) 1px, transparent 1px);
     background-size: 10px 10px;
-    mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+    mask-image: linear-gradient(
+      to top,
+      color-mix(in oklab, currentColor 85%, transparent),
+      transparent
+    );
     -webkit-mask-image: linear-gradient(
       to top,
-      rgba(0, 0, 0, 0.85),
+      color-mix(in oklab, currentColor 85%, transparent),
       transparent
     );
   }
 
   .toc-rail-indicator {
     transition:
-      top 200ms cubic-bezier(0.22, 1, 0.36, 1),
-      height 200ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 160ms ease;
+      top 150ms ease,
+      height 150ms ease,
+      opacity 150ms ease;
   }
 
   .toc-top-panel {
-    transition: max-height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: max-height 150ms ease;
   }
 
   .toc-top-chevron {
-    transition: transform 200ms ease;
+    transition: transform 150ms ease;
   }
 
   .toc-top-details[data-toc-state="open"] .toc-top-chevron {

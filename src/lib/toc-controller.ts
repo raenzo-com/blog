@@ -91,6 +91,23 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
 
   const defaultTopLabel = topLabel?.dataset.defaultText || "目录";
 
+  // While the panel is open, everything under its scrim leaves the tab order: the
+  // shell's siblings inside <main> (Article header, divider, section) and the footer.
+  // The shell itself stays operable; the site header sits above the scrim and stays live.
+  const inertTargets: HTMLElement[] = [];
+  if (topShell?.parentElement) {
+    for (const sibling of Array.from(topShell.parentElement.children)) {
+      if (sibling !== topShell && sibling instanceof HTMLElement) {
+        inertTargets.push(sibling);
+      }
+    }
+  }
+  const footerEl = document.querySelector<HTMLElement>("body > footer");
+  if (footerEl) inertTargets.push(footerEl);
+  const setPageInert = (value: boolean) => {
+    for (const el of inertTargets) el.inert = value;
+  };
+
   let headerHeight = 57;
   let topBarHeight = 44;
   let articleTop = 0;
@@ -335,6 +352,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     document.documentElement.dataset.tocOpen = "true";
     syncScrimTop();
     if (topScrim) topScrim.hidden = false;
+    setPageInert(true);
 
     const scrollActive = () => {
       if (currentScrollIndex >= 0) {
@@ -395,6 +413,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
         topPanel.hidden = true;
         topPanel.style.maxHeight = "";
       }
+      setPageInert(false);
     };
 
     if (prefersReducedMotion()) {
@@ -560,6 +579,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       }
       clearTransition();
       delete document.documentElement.dataset.tocOpen;
+      setPageInert(false);
       topSummary?.removeEventListener("click", handleSummaryClick);
       topPanel?.removeEventListener("scroll", syncTopPanelFade);
       for (const link of allLinks) {

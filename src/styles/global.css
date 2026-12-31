@@ -570,7 +570,11 @@ a.zed-badge::after {
 
 .search-result-excerpt mark {
   background-color: color-mix(in oklab, var(--brand-accent) 12%, transparent);
-  color: #1c541e;
+  color: color-mix(
+    in oklab,
+    var(--brand-accent) 80%,
+    var(--catppuccin-color-text)
+  );
   border-radius: 2px;
   padding: 0 0.15em;
   font-weight: 600;
