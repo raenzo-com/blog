@@ -197,14 +197,16 @@ function syncScrollableTables(article: HTMLElement): void {
   };
 
   wraps.forEach((wrap) => {
-    update(wrap);
-    if (
-      wrap.dataset.tableOverflowWired !== "true" &&
-      typeof ResizeObserver !== "undefined"
-    ) {
+    if (typeof ResizeObserver === "undefined") {
+      update(wrap);
+      return;
+    }
+    if (wrap.dataset.tableOverflowWired !== "true") {
       wrap.dataset.tableOverflowWired = "true";
-      const ro = new ResizeObserver(() => update(wrap));
-      ro.observe(wrap);
+      // Only the observer reads `scrollWidth`: its first callback runs after layout, so
+      // the read never forces a synchronous one in the middle of the prose pass, where
+      // it would re-layout the whole Article Body right after Heti rewrote it.
+      new ResizeObserver(() => update(wrap)).observe(wrap);
     }
   });
 }
@@ -214,6 +216,19 @@ const pageScopedZoom: Array<{
   figure: HTMLElement;
   handle: MermaidZoomHandle;
 }> = [];
+
+/** The Article Body the current TOC controller was built for, so a repeat pass over the same page does not rebuild it. */
+let tocArticle: HTMLElement | null = null;
+
+/**
+ * Runs `callback` in a task after the browser has rendered the current DOM: the
+ * animation-frame callback runs before that frame's style recalc and layout, so the
+ * timer queued from it fires once they are done. Geometry reads there find a clean
+ * layout and never force a synchronous recalc of the freshly rewritten Article Body.
+ */
+function afterNextLayout(callback: () => void): void {
+  window.requestAnimationFrame(() => window.setTimeout(callback, 0));
+}
 
 /**
  * Client-side navigation swaps the DOM without unloading the window, so enhancements
@@ -225,6 +240,7 @@ function releaseDetachedEnhancements(): void {
   if (!document.querySelector("[data-toc-link]")) {
     window.__raen0lTocController?.destroy();
     window.__raen0lTocController = undefined;
+    tocArticle = null;
   }
 
   for (let i = pageScopedZoom.length - 1; i >= 0; i--) {
@@ -262,12 +278,19 @@ export function enhanceArticleProse(options: EnhanceArticleOptions = {}): void {
   ensureFallbackCodeShells(article, announce);
   syncScrollableTables(article);
 
-  if (options.enableToc) {
+  if (
+    options.enableToc &&
+    !(tocArticle === article && window.__raen0lTocController)
+  ) {
     void import("./toc-controller").then(({ initArticleToc }) => {
       // The reader may have navigated on while the chunk loaded; the new page runs its own pass.
       if (!article.isConnected) return;
-      window.__raen0lTocController?.destroy();
-      window.__raen0lTocController = initArticleToc(article);
+      afterNextLayout(() => {
+        if (!article.isConnected) return;
+        window.__raen0lTocController?.destroy();
+        window.__raen0lTocController = initArticleToc(article);
+        tocArticle = article;
+      });
     });
   }
 
@@ -304,15 +327,28 @@ export function enhanceArticleProse(options: EnhanceArticleOptions = {}): void {
       }
     });
 
-    void import("./mermaid-zoom").then(({ attachMermaidZoom }) => {
-      mermaidFigures.forEach((figure) => {
-        if (figure.dataset.zoomWired === "true" || !figure.isConnected) {
-          return;
-        }
-        figure.dataset.zoomWired = "true";
-        const handle = attachMermaidZoom(figure, { announce });
-        if (handle) pageScopedZoom.push({ figure, handle });
-      });
-    });
+    void import("./mermaid-zoom").then(
+      ({ attachMermaidZoom, measureMermaidFigure }) => {
+        const pending = mermaidFigures.filter(
+          (figure) => figure.dataset.zoomWired !== "true" && figure.isConnected,
+        );
+        afterNextLayout(() => {
+          // Every figure is measured before the first control is inserted, so the pass
+          // reads layout once instead of forcing a reflow per figure.
+          const measurements = pending.map((figure) =>
+            measureMermaidFigure(figure),
+          );
+          pending.forEach((figure, index) => {
+            if (!figure.isConnected) return;
+            figure.dataset.zoomWired = "true";
+            const handle = attachMermaidZoom(figure, {
+              announce,
+              measurement: measurements[index],
+            });
+            if (handle) pageScopedZoom.push({ figure, handle });
+          });
+        });
+      },
+    );
   }
 }
