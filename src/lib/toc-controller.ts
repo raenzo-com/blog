@@ -57,6 +57,9 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     "[data-toc-top-summary]",
   );
   const topPanel = document.querySelector<HTMLElement>("[data-toc-top-panel]");
+  const topFadeTop = document.querySelector<HTMLElement>(
+    "[data-toc-top-fade-top]",
+  );
   const topFade = document.querySelector<HTMLElement>("[data-toc-top-fade]");
   const topScrim = document.querySelector<HTMLElement>("[data-toc-top-scrim]");
   const topLabel = document.querySelector<HTMLElement>(
@@ -298,11 +301,26 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   }
 
   function syncTopPanelFade() {
-    if (!topPanel || !topFade) return;
+    if (!topPanel) return;
     const hasOverflow = topPanel.scrollHeight > topPanel.clientHeight + 4;
+    const atTop = topPanel.scrollTop <= 4;
     const atBottom =
       topPanel.scrollTop + topPanel.clientHeight >= topPanel.scrollHeight - 4;
-    topFade.hidden = !isDropdownOpen || !hasOverflow || atBottom;
+    if (topFadeTop) {
+      topFadeTop.hidden = !isDropdownOpen || !hasOverflow || atTop;
+    }
+    if (topFade) {
+      topFade.hidden = !isDropdownOpen || !hasOverflow || atBottom;
+    }
+  }
+
+  function syncScrimTop() {
+    if (!topScrim || !topSummary) return;
+    const bottom = Math.max(
+      0,
+      Math.round(topSummary.getBoundingClientRect().bottom),
+    );
+    topScrim.style.setProperty("--toc-scrim-top", `${bottom}px`);
   }
 
   function openDropdown() {
@@ -312,6 +330,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     topDetails.dataset.tocState = "open";
     topDetails.open = true;
     topSummary?.setAttribute("aria-expanded", "true");
+    syncScrimTop();
     if (topScrim) topScrim.hidden = false;
 
     const scrollActive = () => {
@@ -363,6 +382,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     topDetails.dataset.tocState = "closed";
     topSummary?.setAttribute("aria-expanded", "false");
     if (topScrim) topScrim.hidden = true;
+    if (topFadeTop) topFadeTop.hidden = true;
     if (topFade) topFade.hidden = true;
 
     const finalize = () => {
@@ -404,6 +424,9 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
 
   function updateOnScroll() {
     rafId = null;
+    if (isDropdownOpen) {
+      syncScrimTop();
+    }
     updateProgressRing();
     applyActiveState(computeActiveIndex(), false);
   }
@@ -435,7 +458,7 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       target.getBoundingClientRect().top + window.scrollY - getScrollOffset(),
     );
 
-    history.pushState(null, "", `#${slug}`);
+    history.replaceState(null, "", `#${slug}`);
     window.scrollTo({
       top,
       behavior: prefersReducedMotion() ? "auto" : "smooth",
@@ -464,6 +487,9 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
   function handleResize() {
     syncChromeMetrics();
     syncArticleMetrics();
+    if (isDropdownOpen) {
+      syncScrimTop();
+    }
     updateProgressRing();
     applyActiveState(computeActiveIndex(), true);
   }

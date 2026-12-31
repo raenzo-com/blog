@@ -1,5 +1,6 @@
 export const LOADING_CURSOR_CLASS = "loading-cursor";
-export const LOADING_PROBE_ATTR = "data-nav-loading-probe";
+export const LOADING_BAR_ATTR = "data-nav-loading-bar";
+export const LOADING_BAR_DELAY_MS = 150;
 export const DEFAULT_NAV_LOADING_TIMEOUT_MS = 2_500;
 export const DUPLICATE_CLICK_DEBOUNCE_MS = 400;
 
@@ -64,8 +65,7 @@ export function normalizeInternalUrl(
 
   if (
     parsed.pathname === currentLocation.pathname &&
-    parsed.search === currentLocation.search &&
-    parsed.hash !== ""
+    parsed.search === currentLocation.search
   ) {
     return null;
   }
@@ -194,54 +194,34 @@ export function initNavigationLoading(
     return window.__raen0lNavLoading.destroy;
   }
 
-  let probeEl: HTMLDivElement | null = null;
-  let probeRaf1: number | null = null;
-  let probeRaf2: number | null = null;
+  let barEl: HTMLDivElement | null = null;
+  let barDelayTimer: ReturnType<typeof setTimeout> | null = null;
 
-  const removeProbe = () => {
-    if (probeRaf1 !== null) {
-      cancelAnimationFrame(probeRaf1);
-      probeRaf1 = null;
+  const removeBar = () => {
+    if (barDelayTimer !== null) {
+      clearTimeout(barDelayTimer);
+      barDelayTimer = null;
     }
-    if (probeRaf2 !== null) {
-      cancelAnimationFrame(probeRaf2);
-      probeRaf2 = null;
-    }
-    if (probeEl) {
-      probeEl.remove();
-      probeEl = null;
+    if (barEl) {
+      barEl.remove();
+      barEl = null;
     }
   };
 
-  // Chromium/Safari often skip OS cursor repaint when CSS cursor changes while
-  // the pointer is stationary. Mounting a brief transparent hit-test probe
-  // forces an immediate cursor repaint, then releases pointer-events after two
-  // animation frames so the user can still click a different link.
-  const triggerCursorRepaintProbe = () => {
-    removeProbe();
-    const host =
-      document.querySelector<HTMLElement>("dialog[open]") ?? document.body;
-    if (!host) return;
-
-    const probe = document.createElement("div");
-    probe.setAttribute(LOADING_PROBE_ATTR, "true");
-    probe.setAttribute("aria-hidden", "true");
-    probe.className = "nav-loading-cursor-probe";
-    host.appendChild(probe);
-    probeEl = probe;
-
-    // Force synchronous style/layout flush so the wait cursor paints on the next frame
-    void probe.offsetWidth;
-
-    probeRaf1 = requestAnimationFrame(() => {
-      probeRaf1 = null;
-      probeRaf2 = requestAnimationFrame(() => {
-        probeRaf2 = null;
-        if (probeEl) {
-          probeEl.style.pointerEvents = "none";
-        }
-      });
-    });
+  // Subtle 2px top-edge accent bar delayed by 150ms so instant navigations
+  // never flash while slow navigations give crisp feedback on both desktop and touch.
+  const scheduleLoadingBar = () => {
+    removeBar();
+    barDelayTimer = setTimeout(() => {
+      barDelayTimer = null;
+      if (!document.body) return;
+      const bar = document.createElement("div");
+      bar.setAttribute(LOADING_BAR_ATTR, "true");
+      bar.setAttribute("aria-hidden", "true");
+      bar.className = "nav-loading-bar";
+      document.body.appendChild(bar);
+      barEl = bar;
+    }, LOADING_BAR_DELAY_MS);
   };
 
   const setActive = (active: boolean) => {
@@ -251,9 +231,9 @@ export function initNavigationLoading(
     }
 
     if (active) {
-      triggerCursorRepaintProbe();
+      scheduleLoadingBar();
     } else {
-      removeProbe();
+      removeBar();
     }
   };
 

@@ -18,6 +18,7 @@ import { SITE } from "../../lib/site";
 export async function getStaticPaths() {
   const allPosts = getVisibleSortedPosts(await getCollection("posts"));
   const tags = collectTags(allPosts);
+  const siteNewestSlug = allPosts[0] ? getPostSlug(allPosts[0]) : "";
 
   return tags.map((tag) => ({
     params: { tag: tag.slug },
@@ -26,12 +27,12 @@ export async function getStaticPaths() {
       allTags: tags,
       totalCount: allPosts.length,
       posts: filterPostsByTagSlug(allPosts, tag.slug),
+      siteNewestSlug,
     },
   }));
 }
 
-const { tag, allTags, totalCount, posts } = Astro.props;
-const newestSlug = posts[0] ? getPostSlug(posts[0]) : "";
+const { tag, allTags, totalCount, posts, siteNewestSlug } = Astro.props;
 ---
 
 <BaseLayout
@@ -88,7 +89,12 @@ const newestSlug = posts[0] ? getPostSlug(posts[0]) : "";
           ]}
         >
           {posts.map((post) => (
-            <PostCard post={post} isNewest={getPostSlug(post) === newestSlug} />
+            <PostCard
+              post={post}
+              isNewest={
+                posts.length > 1 && getPostSlug(post) === siteNewestSlug
+              }
+            />
           ))}
         </div>
       )}

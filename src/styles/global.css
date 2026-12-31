@@ -469,7 +469,7 @@ a.zed-badge {
   }
 }
 
-/* Global wait cursor during internal page navigation */
+/* Global wait cursor & delayed top progress bar during internal page navigation */
 .loading-cursor,
 .loading-cursor *,
 .loading-cursor *::before,
@@ -478,19 +478,48 @@ a.zed-badge {
   cursor: wait !important;
 }
 
-.nav-loading-cursor-probe {
+.nav-loading-bar {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 2147483647;
-  cursor: wait !important;
-  background: transparent;
+  height: 2px;
   pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--brand-accent),
+    var(--brand-lavender)
+  );
+  transform-origin: left center;
+  animation: nav-loading-progress 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes nav-loading-progress {
+  0% {
+    transform: scaleX(0.08);
+    opacity: 0.9;
+  }
+  55% {
+    transform: scaleX(0.72);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0.92);
+    opacity: 0.85;
+  }
 }
 
 /* Intentional reduced-motion alternative (unlayered so it overrides component transitions above) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .nav-loading-bar {
+    animation: none;
+    transform: scaleX(1);
+    opacity: 0.75;
   }
 
   .zed-card,

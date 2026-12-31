@@ -170,6 +170,29 @@
   min-width: 3.25rem;
 }
 
+@media (max-width: 480px) {
+  .mermaid-header {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+    padding: 0.3rem 0.5rem;
+  }
+
+  .mermaid-header-actions {
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+  }
+
+  .mermaid-zoom-controls {
+    padding-right: 0.3rem;
+    gap: 0.25rem;
+  }
+
+  .mermaid-zoom-btn[data-mermaid-zoom-in="true"],
+  .mermaid-zoom-btn[data-mermaid-zoom-out="true"] {
+    display: none;
+  }
+}
+
 .mermaid-stage {
   position: relative;
   display: flex;
@@ -432,8 +455,8 @@
   color: var(--brand-accent);
   box-shadow: 0 1px 2px
     color-mix(in oklab, var(--catppuccin-color-crust) 8%, transparent);
-  opacity: 0;
-  transform: translateX(2px);
+  opacity: 0.35;
+  transform: translateX(0);
   transition:
     opacity 130ms ease,
     transform 130ms ease,
@@ -454,13 +477,17 @@
   transform: scale(1);
 }
 
-.article-body.heti .heading-anchor-icon-check {
+.article-body.heti .heading-anchor-icon-check,
+.article-body.heti .heading-anchor-icon-error {
   opacity: 0;
   transform: scale(0.7);
 }
 
 .article-body.heti
   .heading-anchor[data-copied="true"]
+  .heading-anchor-icon-hash,
+.article-body.heti
+  .heading-anchor[data-copy-error="true"]
   .heading-anchor-icon-hash {
   opacity: 0;
   transform: scale(0.7);
@@ -473,9 +500,19 @@
   transform: scale(1);
 }
 
+.article-body.heti
+  .heading-anchor[data-copy-error="true"]
+  .heading-anchor-icon-error {
+  opacity: 1;
+  transform: scale(1);
+}
+
 .article-body.heti :is(h2, h3, h4):hover .heading-anchor-badge,
 .article-body.heti .heading-anchor:focus-visible .heading-anchor-badge,
-.article-body.heti .heading-anchor[data-copied="true"] .heading-anchor-badge {
+.article-body.heti .heading-anchor[data-copied="true"] .heading-anchor-badge,
+.article-body.heti
+  .heading-anchor[data-copy-error="true"]
+  .heading-anchor-badge {
   opacity: 1;
   transform: translateX(0);
 }
@@ -489,12 +526,28 @@
   );
 }
 
+.article-body.heti
+  .heading-anchor[data-copy-error="true"]
+  .heading-anchor-badge {
+  border-color: color-mix(
+    in oklab,
+    var(--catppuccin-color-red) 60%,
+    transparent
+  );
+  background-color: color-mix(
+    in oklab,
+    var(--catppuccin-color-red) 14%,
+    var(--card-surface)
+  );
+  color: var(--catppuccin-color-red);
+}
+
 @media (max-width: 1023px), (pointer: coarse) {
   .article-body.heti :is(h2[id], h3[id], h4[id]) {
     padding-inline-end: 3rem;
   }
 
-  .article-body.heti .heading-anchor {
+  .article-body.heti :is(h2, h3, h4) .heading-anchor {
     left: auto;
     right: 0;
     top: 50%;
@@ -521,6 +574,22 @@
     border-color: var(--hairline-strong);
     background-color: var(--card-surface);
     color: var(--brand-accent);
+  }
+
+  .article-body.heti
+    .heading-anchor[data-copy-error="true"]
+    .heading-anchor-badge {
+    border-color: color-mix(
+      in oklab,
+      var(--catppuccin-color-red) 60%,
+      transparent
+    );
+    background-color: color-mix(
+      in oklab,
+      var(--catppuccin-color-red) 14%,
+      var(--card-surface)
+    );
+    color: var(--catppuccin-color-red);
   }
 }
 
@@ -772,18 +841,21 @@
 .article-body.heti ul.contains-task-list,
 .article-body.heti ul:has(> li.task-list-item) {
   list-style: none;
-  padding-inline-start: 0.35rem;
+  padding-inline-start: 0.25rem;
 }
 
 .article-body.heti li.task-list-item {
+  position: relative;
   list-style: none;
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
+  padding-inline-start: 1.5rem;
 }
 
-.article-body.heti li.task-list-item > input[type="checkbox"] {
-  flex-shrink: 0;
+.article-body.heti li.task-list-item > input[type="checkbox"],
+.article-body.heti li.task-list-item > p:first-child > input[type="checkbox"] {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.35em;
+  margin: 0;
   cursor: default;
   opacity: 0.9;
   accent-color: var(--brand-accent);
@@ -837,6 +909,86 @@
   overflow: hidden;
   background-color: var(--card-surface);
   box-shadow: 2px 2px 0 color-mix(in oklab, var(--brand-accent) 8%, transparent);
+}
+
+/* Native <details> disclosure blocks styled to match the blueprint frame */
+.article-body.heti details:not(.mermaid-source) {
+  margin-block: 1.5rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 4px;
+  background-color: var(--card-surface);
+  box-shadow: var(--card-inset);
+  overflow: hidden;
+}
+
+.article-body.heti details:not(.mermaid-source) > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0.5rem 0.85rem;
+  list-style: none;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--catppuccin-color-text);
+  user-select: none;
+  transition:
+    color 130ms ease,
+    background-color 130ms ease;
+}
+
+.article-body.heti
+  details:not(.mermaid-source)
+  > summary::-webkit-details-marker {
+  display: none;
+}
+
+.article-body.heti details:not(.mermaid-source) > summary::before {
+  content: "";
+  display: inline-block;
+  width: 0.42rem;
+  height: 0.42rem;
+  flex-shrink: 0;
+  border-right: 1.5px solid var(--muted-fg);
+  border-bottom: 1.5px solid var(--muted-fg);
+  transform: rotate(-45deg);
+  transition:
+    transform 150ms ease,
+    border-color 130ms ease;
+}
+
+.article-body.heti details:not(.mermaid-source)[open] > summary::before {
+  transform: rotate(45deg);
+  border-color: var(--brand-accent);
+}
+
+.article-body.heti details:not(.mermaid-source) > summary:hover::before {
+  border-color: var(--brand-accent);
+}
+
+.article-body.heti details:not(.mermaid-source) > summary:hover {
+  color: var(--brand-accent);
+}
+
+.article-body.heti details:not(.mermaid-source)[open] > summary {
+  border-bottom: 1px solid var(--hairline);
+  background-color: color-mix(
+    in oklab,
+    var(--catppuccin-color-mantle) 50%,
+    var(--card-surface)
+  );
+}
+
+.article-body.heti details:not(.mermaid-source) > :not(summary) {
+  padding-inline: 0.95rem;
+}
+
+.article-body.heti details:not(.mermaid-source) > :nth-child(2) {
+  margin-top: 0.75rem;
+}
+
+.article-body.heti details:not(.mermaid-source) > :last-child {
+  margin-bottom: 0.85rem;
 }
 
 .article-body.heti figure:not(.mermaid-figure) img,

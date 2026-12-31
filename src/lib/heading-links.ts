@@ -105,11 +105,41 @@ function createCheckIcon(): SVGSVGElement {
   return svg;
 }
 
+function createErrorIcon(): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "12");
+  svg.setAttribute("height", "12");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2.4");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("heading-anchor-icon", "heading-anchor-icon-error");
+
+  const lines: Array<[string, string, string, string]> = [
+    ["18", "6", "6", "18"],
+    ["6", "6", "18", "18"],
+  ];
+
+  for (const [x1, y1, x2, y2] of lines) {
+    const line = document.createElementNS(SVG_NS, "line");
+    line.setAttribute("x1", x1);
+    line.setAttribute("y1", y1);
+    line.setAttribute("x2", x2);
+    line.setAttribute("y2", y2);
+    svg.append(line);
+  }
+
+  return svg;
+}
+
 function createAnchorBadge(): HTMLSpanElement {
   const badge = document.createElement("span");
   badge.className = "heading-anchor-badge not-heti";
   badge.setAttribute("aria-hidden", "true");
-  badge.append(createHashIcon(), createCheckIcon());
+  badge.append(createHashIcon(), createCheckIcon(), createErrorIcon());
   return badge;
 }
 
@@ -157,20 +187,29 @@ export function initHeadingCopyLinks(
 
       copyBtn.addEventListener("click", () => {
         const url = buildHeadingUrl(id);
+        if (window.location.hash !== encodedHash) {
+          window.history.replaceState(null, "", encodedHash);
+        }
+
         void copyTextToClipboard(url).then((ok) => {
-          if (!ok) {
-            announce?.("复制章节链接失败，请手动复制");
-            return;
-          }
-
-          if (window.location.hash !== encodedHash) {
-            window.history.replaceState(null, "", encodedHash);
-          }
-
           if (resetTimer !== null) {
             window.clearTimeout(resetTimer);
           }
 
+          if (!ok) {
+            delete copyBtn.dataset.copied;
+            delete heading.dataset.copied;
+            copyBtn.dataset.copyError = "true";
+            announce?.("复制章节链接失败，地址栏已更新为章节链接，请手动复制");
+
+            resetTimer = window.setTimeout(() => {
+              delete copyBtn.dataset.copyError;
+              resetTimer = null;
+            }, 1800);
+            return;
+          }
+
+          delete copyBtn.dataset.copyError;
           copyBtn.dataset.copied = "true";
           heading.dataset.copied = "true";
           announce?.(

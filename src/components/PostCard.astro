@@ -17,8 +17,9 @@ const { post, isNewest = false, class: className = "" } = Astro.props;
 const postUrl = getPostUrl(post);
 const dateStr = formatDate(post.data.pubDate);
 const stats = estimateReadingTime(post.body);
-const visibleTags = post.data.tags.slice(0, 2);
-const extraTagCount = Math.max(0, post.data.tags.length - visibleTags.length);
+const visibleTags = post.data.tags.slice(0, 3);
+const hiddenTags = post.data.tags.slice(visibleTags.length);
+const extraTagCount = hiddenTags.length;
 ---
 
 <a
@@ -63,7 +64,9 @@ const extraTagCount = Math.max(0, post.data.tags.length - visibleTags.length);
       {visibleTags.map((tag) => (
         <span class="whitespace-nowrap">#{tag}</span>
       ))}
-      {extraTagCount > 0 && <span class="opacity-75">+{extraTagCount}</span>}
+      {extraTagCount > 0 && (
+        <span title={hiddenTags.join("、")}>+{extraTagCount}</span>
+      )}
     </div>
     <ArrowRight
       className="text-muted-foreground group-hover:text-primary size-3.5 shrink-0 transition-all group-hover:translate-x-0.5"

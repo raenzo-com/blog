@@ -8,19 +8,18 @@ import SectionDivider from "../components/SectionDivider.astro";
 import TagSidebar from "../components/TagSidebar.astro";
 import {
   collectTags,
+  getHomePaginatedPosts,
   getPostSlug,
   getVisibleSortedPosts,
-  paginatePosts,
 } from "../lib/posts";
 import { SITE } from "../lib/site";
 
 const allPosts = getVisibleSortedPosts(await getCollection("posts"));
-const showLatestBand = allPosts.length > 3;
-const latestThree = showLatestBand ? allPosts.slice(0, 3) : [];
-const browsePosts = showLatestBand ? allPosts.slice(3) : allPosts;
+const { showLatestBand, latestThree, browsePosts, slices } =
+  getHomePaginatedPosts(allPosts, SITE.postsPerPage);
 const tags = collectTags(allPosts);
 const newestSlug = allPosts[0] ? getPostSlug(allPosts[0]) : "";
-const firstPage = paginatePosts(browsePosts, SITE.postsPerPage)[0];
+const firstPage = slices[0];
 ---
 
 <BaseLayout
@@ -50,8 +49,8 @@ const firstPage = paginatePosts(browsePosts, SITE.postsPerPage)[0];
       ></span>
 
       <div class="flex flex-col items-center gap-3 text-center">
-        <h1 class="flex items-baseline gap-2.5 font-serif text-[2rem] leading-[1.2] font-semibold tracking-[0.02em] sm:text-[2.25rem]">
-          <span class="text-foreground">RaeN</span>
+        <h1 class="font-serif text-[2rem] leading-[1.2] font-semibold tracking-[0.02em] sm:text-[2.25rem]">
+          <span class="text-foreground">RaeN</span>{" "}
           <span class="text-primary font-mono text-[1.75rem] font-semibold tracking-[-0.02em] sm:text-[1.95rem]">
             0L
           </span>
@@ -72,7 +71,7 @@ const firstPage = paginatePosts(browsePosts, SITE.postsPerPage)[0];
         </p>
 
         <p class="text-body max-w-md text-[0.875rem] leading-relaxed text-balance">
-          {SITE.description}
+          一切能跑的系统，终将被推倒重构。记录系统工程、中文网页排版、工具链演进，以及重构背后的理由。
         </p>
 
         <div class="text-muted-foreground mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.04em]">
@@ -81,14 +80,20 @@ const firstPage = paginatePosts(browsePosts, SITE.postsPerPage)[0];
               aria-hidden="true"
               class="bg-primary inline-block size-1.5 rounded-full"
             ></span>
-            <span>0L 号机 // 个人日志</span>
+            <span>{SITE.author} // 个人日志</span>
           </span>
-          <span aria-hidden="true" class="opacity-45">
+          <span
+            aria-hidden="true"
+            class:list={["opacity-45", !showLatestBand && "lg:hidden"]}
+          >
             ·
           </span>
           <a
             href="#browse"
-            class="text-primary touch-target-coarse inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-0"
+            class:list={[
+              "text-primary touch-target-coarse inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-0",
+              !showLatestBand && "lg:hidden",
+            ]}
           >
             开始阅读 ↓
           </a>
@@ -124,7 +129,7 @@ const firstPage = paginatePosts(browsePosts, SITE.postsPerPage)[0];
   <section
     id="browse"
     aria-label="全部文章"
-    class="relative grid w-full grid-cols-1 lg:grid-cols-5"
+    class="relative grid w-full scroll-mt-[68px] grid-cols-1 lg:grid-cols-5"
   >
     <TagSidebar tags={tags} totalCount={allPosts.length} activeTagSlug="all" />
 

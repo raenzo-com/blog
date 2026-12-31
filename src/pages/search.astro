@@ -24,7 +24,7 @@ const recentPosts = allPosts.slice(0, 3);
         搜索文章
       </h1>
       <p class="text-body text-sm">
-        基于 Pagefind 静态中文分词索引，支持键盘方向键与回车快速跳转。
+        按标题、正文或标签全文检索本站已发布文章，支持方向键与回车快速跳转。
       </p>
     </div>
   </header>
@@ -44,7 +44,7 @@ const recentPosts = allPosts.slice(0, 3);
           aria-controls="inline-search-results"
           aria-label="搜索文章"
           data-dev={import.meta.env.DEV ? "true" : "false"}
-          placeholder="输入关键词，例如：排版、Catppuccin、Mermaid…"
+          placeholder="输入关键词，例如：排版、Mermaid…"
           autocomplete="off"
           class="text-foreground placeholder:text-muted-foreground min-h-11 w-full bg-transparent text-base focus:outline-none sm:min-h-10 sm:text-sm"
         />
@@ -83,7 +83,7 @@ const recentPosts = allPosts.slice(0, 3);
 
       <div data-search-starter class="mt-8 space-y-6">
         {popularTags.length > 0 && (
-          <div>
+          <div data-search-popular-tags>
             <h2 class="zed-subheader mb-2.5">常用标签</h2>
             <div class="flex flex-wrap gap-2">
               {popularTags.map((tag) => (
@@ -99,7 +99,7 @@ const recentPosts = allPosts.slice(0, 3);
         )}
 
         {recentPosts.length > 0 && (
-          <div>
+          <div data-search-recent>
             <h2 class="zed-subheader mb-2.5">近期文章</h2>
             <div class="-mx-2.5 divide-y divide-[var(--hairline)] space-y-0.5 lg:divide-y-0">
               {recentPosts.map((post) => (
@@ -131,6 +131,7 @@ const recentPosts = allPosts.slice(0, 3);
       variant: "inline" | "modal";
       isDev?: boolean;
       onQueryChange?: (query: string) => void;
+      onResultCount?: (count: number, query: string) => void;
     }) => SearchController | null;
   }
 
@@ -152,11 +153,30 @@ const recentPosts = allPosts.slice(0, 3);
     const starterEl = document.querySelector<HTMLElement>(
       "[data-search-starter]",
     );
+    const recentEl = document.querySelector<HTMLElement>(
+      "[data-search-recent]",
+    );
 
     const syncClearBtn = (query: string) => {
       const hasQuery = Boolean(query.trim());
       if (clearBtn) clearBtn.hidden = !hasQuery;
       if (starterEl) starterEl.hidden = hasQuery;
+      if (recentEl) recentEl.hidden = hasQuery;
+    };
+
+    const syncStarterForResults = (count: number, query: string) => {
+      const hasQuery = Boolean(query.trim());
+      if (!hasQuery) {
+        if (starterEl) starterEl.hidden = false;
+        if (recentEl) recentEl.hidden = false;
+      } else if (count === 0) {
+        // Keep popular tag chips visible as one-tap recovery on zero-match queries
+        if (starterEl) starterEl.hidden = false;
+        if (recentEl) recentEl.hidden = true;
+      } else {
+        if (starterEl) starterEl.hidden = true;
+        if (recentEl) recentEl.hidden = true;
+      }
     };
 
     const syncUrlAndClearBtn = (query: string) => {
@@ -226,6 +246,7 @@ const recentPosts = allPosts.slice(0, 3);
         variant: "inline",
         isDev: input.dataset.dev === "true",
         onQueryChange: syncUrlAndClearBtn,
+        onResultCount: syncStarterForResults,
       });
       if (!controller) return;
 

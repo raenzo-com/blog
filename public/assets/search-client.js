@@ -34,6 +34,7 @@ export function attachPagefindSearch({
   isDev = false,
   onEscape,
   onQueryChange,
+  onResultCount,
 }) {
   if (!input || !resultsEl) return null;
   if (input.__raen0lSearchController) return input.__raen0lSearchController;
@@ -56,6 +57,12 @@ export function attachPagefindSearch({
   function notifyQueryChange(raw) {
     if (typeof onQueryChange === "function") {
       onQueryChange((raw || "").trim());
+    }
+  }
+
+  function notifyResultCount(count, query) {
+    if (typeof onResultCount === "function") {
+      onResultCount(count, query);
     }
   }
 
@@ -172,6 +179,7 @@ export function attachPagefindSearch({
 
     if (items.length === 0) {
       setStatus("0 条结果");
+      notifyResultCount(0, query);
       renderNotice(`没有找到与「${query}」匹配的文章。`, [
         createActionButton("清空搜索", clearSearch),
         createActionLink("浏览标签", "/tags/"),
@@ -181,6 +189,7 @@ export function attachPagefindSearch({
     }
 
     clearNotice();
+    notifyResultCount(totalCount, query);
     setStatus(
       totalCount > items.length
         ? `找到 ${totalCount} 篇文章（显示前 ${items.length} 篇）`
@@ -250,6 +259,8 @@ export function attachPagefindSearch({
       });
       resultsEl.appendChild(link);
     });
+
+    updateActiveOption(0, { scroll: false });
   }
 
   async function runQuery(rawQuery) {
@@ -258,6 +269,7 @@ export function attachPagefindSearch({
 
     if (!query) {
       lastRenderedQuery = "";
+      notifyResultCount(-1, "");
       setStatus("输入关键词开始搜索");
       if (variant === "inline") {
         clearNotice();
@@ -299,7 +311,15 @@ export function attachPagefindSearch({
   }
 
   function warmIndex() {
-    if (input.value.trim()) {
+    const current = input.value.trim();
+    if (current) {
+      if (
+        current === lastRenderedQuery &&
+        (resultsEl.children.length > 0 ||
+          (resolvedNoticeEl && !resolvedNoticeEl.hidden))
+      ) {
+        return;
+      }
       runQuery(input.value);
       return;
     }

@@ -152,11 +152,22 @@ export function attachMermaidZoom(
   controls.replaceChildren(zoomOutBtn, pctBtn, zoomInBtn, fitBtn);
 
   // Subtle bottom horizontal pan-position indicator & drag/shortcut cue below diagram canvas
+  const finePointerMql =
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(pointer: fine)")
+      : null;
+
   const panHint = document.createElement("div");
   panHint.className = "mermaid-zoom-hint";
   panHint.setAttribute("aria-hidden", "true");
   panHint.hidden = true;
-  panHint.textContent = "双指缩放 · 拖拽平移 · 双击切换全览";
+
+  const syncPanHintCopy = () => {
+    panHint.textContent = finePointerMql?.matches
+      ? "拖拽平移 · Ctrl+滚轮缩放 · 双击切换全览"
+      : "拖拽平移 · 双指缩放 · 双击切换全览";
+  };
+  syncPanHintCopy();
 
   const panTrack = document.createElement("div");
   panTrack.className = "mermaid-pan-track";
@@ -298,7 +309,8 @@ export function attachMermaidZoom(
       "+ - 0 f ArrowUp ArrowDown ArrowLeft ArrowRight",
     );
     controls.hidden = false;
-    fitAll(false);
+    syncPanHintCopy();
+    resetToReadable(false);
   };
 
   const deactivate = () => {
@@ -331,7 +343,8 @@ export function attachMermaidZoom(
       if (!active) {
         activate();
       } else if (!userModified) {
-        fitAll(false);
+        syncPanHintCopy();
+        resetToReadable(false);
       } else if (isAtFit()) {
         fitAll(true);
       } else {
@@ -534,11 +547,14 @@ export function attachMermaidZoom(
     ro.observe(figure);
   }
 
+  finePointerMql?.addEventListener?.("change", syncPanHintCopy);
+
   syncMode();
 
   return {
     destroy() {
       ro?.disconnect();
+      finePointerMql?.removeEventListener?.("change", syncPanHintCopy);
       zoomInBtn.removeEventListener("click", onZoomInClick);
       zoomOutBtn.removeEventListener("click", onZoomOutClick);
       pctBtn.removeEventListener("click", onPctClick);

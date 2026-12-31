@@ -237,8 +237,7 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
           }
           if (
             (parsed.pathname === window.location.pathname &&
-              parsed.search === window.location.search &&
-              parsed.hash !== "") ||
+              parsed.search === window.location.search) ||
             /\.(xml|txt|json|pdf|zip|png|svg|webp|woff2)$/i.test(
               parsed.pathname,
             )
