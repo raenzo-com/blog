@@ -283,6 +283,26 @@ const ogImageAlt = `${SITE.title} — ${SITE.tagline}`;
       })();
     </script>
 
+    <!-- A fresh history entry starts at the top, but the ClientRouter only learns that by reading
+         scrollX/scrollY while writing its entry. That read forces the first full layout synchronously
+         inside the router's module task, before fonts and the prose enhancements are in place —
+         Lighthouse counts that task after FCP as blocking time. Seeding the router's entry here
+         (same shape it writes itself, minus the read) makes it restore the zero position instead.
+         Existing entries (reload, cross-document back/forward) keep their own state. See ADR-0014. -->
+    <script is:inline>
+      if (!history.state) {
+        history.replaceState(
+          {
+            index: 0,
+            sequence: Math.random().toString(36).slice(2),
+            scrollX: 0,
+            scrollY: 0,
+          },
+          "",
+        );
+      }
+    </script>
+
     <!-- Client-side navigation: fetch + DOM swap keeps the current page on screen until the next one
          is ready, so browsers without Chromium's paint holding (Safari, Firefox) no longer blank between
          Posts. `fallback="swap"` skips the fade in engines lacking View Transitions. Prefetch is

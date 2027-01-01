@@ -1,6 +1,7 @@
 import { Heti } from "tailwindcss-heti/addon";
 import { copyTextToClipboard, initHeadingCopyLinks } from "./heading-links";
 import type { MermaidZoomHandle } from "./mermaid-zoom";
+import { scrollIntoViewAndSettle } from "./scroll-settle";
 
 const COPY_SUCCESS_MS = 1600;
 const COPY_ERROR_MS = 4000;
@@ -251,6 +252,28 @@ function releaseDetachedEnhancements(): void {
   }
 }
 
+/**
+ * Aligns a deep link with its target once the Article Body is enhanced. The browser's
+ * own fragment scroll is aimed at the pre-enhancement DOM and at the placeholder sizes
+ * of `content-visibility: auto` blocks, so it lands at the wrong offset; after a
+ * client-side navigation the ClientRouter's restore or fragment scroll hits the same
+ * placeholders. `scrollIntoView` lays out the target's ancestors and scroll-anchors it
+ * under its `scroll-margin-top`.
+ */
+function scrollToHashTarget(article: HTMLElement): void {
+  const raw = window.location.hash.slice(1);
+  if (!raw) return;
+  let id: string;
+  try {
+    id = decodeURIComponent(raw);
+  } catch {
+    return;
+  }
+  const target = document.getElementById(id);
+  if (!target || !article.contains(target)) return;
+  scrollIntoViewAndSettle(target);
+}
+
 export interface EnhanceArticleOptions {
   enableToc?: boolean;
 }
@@ -277,6 +300,16 @@ export function enhanceArticleProse(options: EnhanceArticleOptions = {}): void {
   initHeadingCopyLinks(article, { announce });
   ensureFallbackCodeShells(article, announce);
   syncScrollableTables(article);
+  if (document.readyState === "complete") {
+    // A swapped page: the router has already scrolled, against the placeholders of the
+    // freshly swapped blocks. Re-align once that layout exists, not before.
+    afterNextLayout(() => {
+      if (article.isConnected) scrollToHashTarget(article);
+    });
+  } else {
+    // A loading page: before its first paint, so the correction is never seen.
+    scrollToHashTarget(article);
+  }
 
   if (
     options.enableToc &&
@@ -288,7 +321,9 @@ export function enhanceArticleProse(options: EnhanceArticleOptions = {}): void {
       afterNextLayout(() => {
         if (!article.isConnected) return;
         window.__raen0lTocController?.destroy();
-        window.__raen0lTocController = initArticleToc(article);
+        window.__raen0lTocController = initArticleToc(article, {
+          scrollToTarget: scrollIntoViewAndSettle,
+        });
         tocArticle = article;
       });
     });

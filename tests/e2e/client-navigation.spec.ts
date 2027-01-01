@@ -146,4 +146,60 @@ test.describe("client-side navigation", () => {
       .poll(() => windowListenerCount(page, "popstate"))
       .toBe(popstateListeners);
   });
+
+  test("seeds the router's history entry on a fresh load and keeps it on TOC hash entries, so Back returns to the Post", async ({
+    page,
+  }) => {
+    await page.goto(FIRST_POST);
+    // A fresh entry carries the router's state without the router having had to read the
+    // scroll position (and force the first layout) to write it
+    expect(await page.evaluate(() => history.state)).toEqual(
+      expect.objectContaining({ index: 0, scrollX: 0, scrollY: 0 }),
+    );
+    expect(await page.evaluate(() => typeof history.state?.sequence)).toBe(
+      "string",
+    );
+    await waitForTocController(page);
+
+    // A TOC link pushes a hash entry that keeps that state instead of a stateless one the
+    // router skips on traversal
+    const railLink = page
+      .locator('aside[data-toc-rail] a[data-toc-variant="rail"]')
+      .last();
+    const slug = (await railLink.getAttribute("data-toc-link")) ?? "";
+    await railLink.click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => decodeURIComponent(window.location.hash.slice(1))),
+      )
+      .toBe(slug);
+    expect(await page.evaluate(() => history.state?.index)).toBe(0);
+
+    await followLink(page, 'header a[href="/"]', /\/$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/posts\/hello-raen-0l\/#/);
+    await expect(page.locator("#article-body")).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (slug) =>
+            Math.round(
+              document.getElementById(slug)!.getBoundingClientRect().top,
+            ),
+          slug,
+        ),
+      )
+      .toBeGreaterThanOrEqual(80);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (slug) =>
+            Math.round(
+              document.getElementById(slug)!.getBoundingClientRect().top,
+            ),
+          slug,
+        ),
+      )
+      .toBeLessThanOrEqual(100);
+  });
 });
