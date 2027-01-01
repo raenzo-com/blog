@@ -6,6 +6,16 @@ export interface TocController {
   closeDropdown?: () => void;
 }
 
+export interface TocControllerOptions {
+  /**
+   * Scrolls a heading to the top of the viewport and keeps it there while the Article
+   * Body's deferred blocks render. Passed in by `enhanceArticleProse` so this lazy chunk
+   * shares no module with the page's inlined script (a shared module would become an
+   * extra request and a second copy of the enhancements).
+   */
+  scrollToTarget?: (target: HTMLElement) => void;
+}
+
 // The live controller for the current Article Body, shared with the header's search dialog.
 declare global {
   interface Window {
@@ -19,7 +29,13 @@ interface HeadingEntry {
   element: HTMLElement;
 }
 
-export function initArticleToc(articleEl: HTMLElement): TocController {
+export function initArticleToc(
+  articleEl: HTMLElement,
+  options: TocControllerOptions = {},
+): TocController {
+  const scrollToTarget =
+    options.scrollToTarget ??
+    ((target: HTMLElement) => target.scrollIntoView({ block: "start" }));
   const railLinks = Array.from(
     document.querySelectorAll<HTMLAnchorElement>(
       'a[data-toc-link][data-toc-variant="rail"]',
@@ -492,16 +508,15 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
       closeDropdown(false);
     }
 
-    const top = Math.max(
-      0,
-      target.getBoundingClientRect().top + window.scrollY - getScrollOffset(),
-    );
-
     const currentHashSlug = decodeURIComponent(window.location.hash.slice(1));
+    // The new hash entry keeps the ClientRouter's history state (index + sequence): an entry
+    // pushed with `null` is one the router skips on Back/Forward, leaving the previous page's DOM
+    // under this Post's URL.
+    const nextState = history.state;
     if (currentHashSlug !== slug) {
-      history.pushState(null, "", `#${slug}`);
+      history.pushState(nextState, "", `#${slug}`);
     } else {
-      history.replaceState(null, "", `#${slug}`);
+      history.replaceState(nextState, "", `#${slug}`);
     }
 
     if (!target.hasAttribute("tabindex")) {
@@ -509,9 +524,13 @@ export function initArticleToc(articleEl: HTMLElement): TocController {
     }
     target.focus({ preventScroll: true });
 
-    window.scrollTo({
-      top,
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    // scrollIntoView lets the browser lay out the target's skipped ancestors and
+    // scroll-anchor the target under its scroll-margin-top. A computed scrollTo offset
+    // (or a smooth animation) would aim at the estimated position of unrendered blocks
+    // and land hundreds of pixels off once they render. Deferred to the next frame so
+    // the click's own focus/close state settles before the browser picks the scroll anchor.
+    window.requestAnimationFrame(() => {
+      scrollToTarget(target);
     });
   }
 

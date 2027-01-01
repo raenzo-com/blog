@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const ARTICLE_PATH = "/posts/hello-raen-0l/";
+const LONG_POST_PATH = "/posts/markdown-syntax-test/";
 
 test.describe("routes and feeds", () => {
   test("exposes the RaeN 0L brand metadata and assets", async ({
@@ -476,6 +477,30 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
         railIndicator.evaluate((el) => parseFloat(el.style.top || "0")),
       )
       .toBeGreaterThan(firstIndicatorTop);
+    // The jump lands on the heading itself (under the sticky header), not on an estimated
+    // offset of the Post's deferred blocks
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (slug) =>
+            Math.round(
+              document.getElementById(slug)!.getBoundingClientRect().top,
+            ),
+          lastRailSlug ?? "",
+        ),
+      )
+      .toBeGreaterThanOrEqual(80);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (slug) =>
+            Math.round(
+              document.getElementById(slug)!.getBoundingClientRect().top,
+            ),
+          lastRailSlug ?? "",
+        ),
+      )
+      .toBeLessThanOrEqual(100);
 
     // Footnote localized to 脚注 and excluded from TOC
     await expect(page.locator("#footnote-label")).toHaveText("脚注");
@@ -623,6 +648,82 @@ test.describe("Mermaid diagrams, article QoL, and Heti spacing", () => {
     await expect(
       page.locator("#article-body .table-scroll-wrap table"),
     ).toHaveCount(1);
+  });
+  test("defers off-screen Article Body blocks on long Posts while anchor jumps and the scrollbar stay accurate", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(LONG_POST_PATH);
+    await page.waitForFunction(
+      () => typeof window.__raen0lTocController?.destroy === "function",
+    );
+
+    // Every top-level Article Body block except headings skips its layout until it is
+    // near the viewport; headings stay rendered so content-visibility's paint containment
+    // cannot clip their hover anchor button
+    const blocks = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("#article-body > *")].map(
+        (el) => ({
+          heading: /^H[1-6]$/.test(el.tagName),
+          visibility: getComputedStyle(el).contentVisibility,
+        }),
+      ),
+    );
+    expect(blocks.length).toBeGreaterThan(30);
+    expect(
+      new Set(blocks.filter((b) => !b.heading).map((b) => b.visibility)),
+    ).toEqual(new Set(["auto"]));
+    expect(
+      new Set(blocks.filter((b) => b.heading).map((b) => b.visibility)),
+    ).toEqual(new Set(["visible"]));
+
+    // The per-tag placeholder sizes keep the initial scroll height close to the rendered one
+    const heights = await page.evaluate(() => {
+      const estimated = document.documentElement.scrollHeight;
+      const style = document.createElement("style");
+      style.textContent =
+        ".post-article-col .article-body > * { content-visibility: visible; }";
+      document.head.append(style);
+      const rendered = document.documentElement.scrollHeight;
+      style.remove();
+      return { estimated, rendered };
+    });
+    expect(
+      Math.abs(heights.estimated - heights.rendered) / heights.rendered,
+    ).toBeLessThan(0.1);
+
+    // A TOC jump to a far heading lands on the heading under the sticky bar, not at the
+    // estimated offset of the deferred blocks above it
+    await page.locator("[data-toc-top-summary]").click();
+    const lastLink = page.locator('a[data-toc-variant="top"]').last();
+    const slug = (await lastLink.getAttribute("data-toc-link")) ?? "";
+    await lastLink.click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => decodeURIComponent(window.location.hash.slice(1))),
+      )
+      .toBe(slug);
+    const headingTop = () =>
+      page.evaluate(
+        (slug) =>
+          Math.round(
+            document.getElementById(slug)!.getBoundingClientRect().top,
+          ),
+        slug,
+      );
+    await expect.poll(headingTop).toBeGreaterThanOrEqual(100);
+    await expect.poll(headingTop).toBeLessThanOrEqual(140);
+
+    // The hash entry keeps the router's history state, so Back/Forward still resolve to this Post
+    expect(await page.evaluate(() => history.state?.index)).toBe(0);
+
+    // A fresh deep link lands the same way
+    await page.goto(`${LONG_POST_PATH}#${encodeURIComponent(slug)}`);
+    await page.waitForFunction(
+      () => typeof window.__raen0lTocController?.destroy === "function",
+    );
+    await expect.poll(headingTop).toBeGreaterThanOrEqual(100);
+    await expect.poll(headingTop).toBeLessThanOrEqual(140);
   });
 });
 

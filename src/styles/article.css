@@ -411,6 +411,76 @@
   }
 }
 
+/* Posts defer layout of off-viewport Article Body blocks with content-visibility, so
+   the first layout only covers the first screenful. `contain-intrinsic-size: auto`
+   remembers each block's real block-size once it has rendered; the per-tag estimates
+   below keep the initial scrollbar and anchor geometry close before that. Anchor
+   navigation scrolls with `scrollIntoView` (never a computed scroll offset) so the
+   target's skipped ancestors are laid out before the scroll lands. Headings opt out:
+   content-visibility adds paint containment, which would clip their hover anchor button
+   (absolutely positioned outside the heading box), and a heading is too small to save
+   anything. */
+.post-article-col .article-body > :not(h2, h3, h4, h5, h6) {
+  content-visibility: auto;
+  contain-intrinsic-size: none auto 60px;
+}
+
+.post-article-col .article-body > :is(blockquote) {
+  contain-intrinsic-size: none auto 115px;
+}
+
+.post-article-col .article-body > :is(ul, ol) {
+  contain-intrinsic-size: none auto 160px;
+}
+
+.post-article-col .article-body > :is(figure) {
+  contain-intrinsic-size: none auto 340px;
+}
+
+.post-article-col .article-body > :is(div, pre, table) {
+  contain-intrinsic-size: none auto 310px;
+}
+
+.post-article-col .article-body > :is(details) {
+  contain-intrinsic-size: none auto 44px;
+}
+
+.post-article-col .article-body > :is(hr) {
+  contain-intrinsic-size: none auto 1px;
+}
+
+.post-article-col .article-body > :is(section) {
+  contain-intrinsic-size: none auto 140px;
+}
+
+@media (min-width: 768px) {
+  .post-article-col .article-body > :not(h2, h3, h4, h5, h6) {
+    contain-intrinsic-size: none auto 42px;
+  }
+
+  .post-article-col .article-body > :is(blockquote) {
+    contain-intrinsic-size: none auto 80px;
+  }
+
+  .post-article-col .article-body > :is(ul, ol) {
+    contain-intrinsic-size: none auto 140px;
+  }
+
+  .post-article-col .article-body > :is(figure) {
+    contain-intrinsic-size: none auto 360px;
+  }
+
+  .post-article-col .article-body > :is(section) {
+    contain-intrinsic-size: none auto 120px;
+  }
+}
+
+@media print {
+  .post-article-col .article-body > * {
+    content-visibility: visible;
+  }
+}
+
 /* Headings: Zed article scale + Noto Serif SC 600 + subtle CJK tracking */
 .article-body.heti h1,
 .article-body.heti h2,
